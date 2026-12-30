@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check } from 'lucide-react';
+import { SUNTOUP_QUIZ_LINES } from '../data/bakeryExtras';
 import {
   IDLE_MASCOT_WHISPERS,
   MASCOT_REACTIONS,
@@ -10,6 +11,7 @@ import {
 } from '../data/quizData';
 import { bakeryAudio } from '../utils/bakeryAudio';
 import { BakingTrayProgress } from './BakingTrayProgress';
+import { ChefKittyArt } from './ChefKittyStamp';
 import { DessertArt } from './DessertArt';
 
 interface QuestionScreenProps {
@@ -51,8 +53,11 @@ export function QuestionScreen({
   const [reactionText, setReactionText] = useState<string>(IDLE_MASCOT_WHISPERS[0]);
   const [reactionKey, setReactionKey] = useState(0);
   const [peekingDessertId, setPeekingDessertId] = useState<DessertId>(mode === 'chaotic' ? 7 : 1);
+  const [suntoupHopKey, setSuntoupHopKey] = useState(0);
   const advanceTimerRef = useRef<number | null>(null);
   const isAdvancingRef = useRef(false);
+  const showSuntoupCameo = questionIndex === 2 || questionIndex === 6 || questionIndex === 10 || questionIndex === 13;
+  const suntoupLine = SUNTOUP_QUIZ_LINES[(questionIndex + suntoupHopKey) % SUNTOUP_QUIZ_LINES.length];
 
   // Reset transition lock when question changes
   useEffect(() => {
@@ -175,7 +180,30 @@ export function QuestionScreen({
             </div>
           </div>
 
-          <div key={`prompt-${question.id}`} className="animate-fade-rise text-center my-2 sm:my-3">
+          <div key={`prompt-${question.id}`} className="animate-fade-rise relative text-center my-2 sm:my-3">
+            {/* Playful Suntoup guest appearance sneaking in on select questions */}
+            {showSuntoupCameo && (
+              <div className="mb-2 flex items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSuntoupHopKey((k) => k + 1);
+                    bakeryAudio.playPurr();
+                  }}
+                  aria-label="Tap Suntoup peeking into the quiz for a purr"
+                  title="psst! tap Suntoup!"
+                  className="cursor-pointer rounded-full transition-transform hover:scale-110 focus-visible:outline-offset-2"
+                >
+                  <div key={suntoupHopKey} className={suntoupHopKey > 0 ? 'animate-chosen-bounce' : ''}>
+                    <ChefKittyArt size={44} blink />
+                  </div>
+                </button>
+                <span className="animate-speech-pop rounded-full border-2 border-[#4A2F27] bg-[#F8E7C4] px-3 py-0.5 font-display text-sm font-bold text-[#4A2F27] shadow-bakery-sm">
+                  {suntoupLine}
+                </span>
+              </div>
+            )}
+
             <p className="text-base font-bold text-[#6C4B40]">
               Question {questionIndex + 1} of {totalQuestions}
             </p>

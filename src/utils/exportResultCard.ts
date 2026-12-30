@@ -1,3 +1,4 @@
+import { RECEIPT_EXTRAS } from '../data/bakeryExtras';
 import { DESSERT_CARD_THEMES, type CornerMotifKind, type DessertCardTheme } from '../data/dessertThemes';
 import { DESSERTS, type Dessert, type QuizMode } from '../data/quizData';
 
@@ -766,6 +767,239 @@ export async function downloadResultCardPng({
     const fileName = nameSlug
       ? `which-dessert-${nameSlug}-${dessertSlug}.png`
       : `which-dessert-${dessertSlug}.png`;
+
+    const dataUrl = canvas.toDataURL('image/png');
+    const link = document.createElement('a');
+    link.download = fileName;
+    link.href = dataUrl;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export interface ExportReceiptOptions {
+  dessert: Dessert;
+  mode: QuizMode;
+  playerName?: string;
+  bites?: number;
+  dessertSvgEl: SVGSVGElement | null;
+}
+
+/**
+ * Generates a crinkled zigzag-edged Bakery Receipt PNG with transparent margins.
+ */
+export async function downloadReceiptCardPng({
+  dessert,
+  mode,
+  playerName = '',
+  bites = 0,
+  dessertSvgEl,
+}: ExportReceiptOptions): Promise<boolean> {
+  try {
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
+
+    const cleanName = playerName.trim().slice(0, 24);
+    const friend = DESSERTS[dessert.bestFriendId];
+    const rival = DESSERTS[dessert.rivalId];
+    const extra = RECEIPT_EXTRAS[dessert.id];
+    const orderNumber = String(100 + dessert.id * 37 + (mode === 'chaotic' ? 99 : 0)).padStart(4, '0');
+
+    const canvasW = 780;
+    const canvasH = bites > 0 ? 1290 : 1244;
+    const padX = 36;
+    const padTop = 34;
+    const paperW = canvasW - padX * 2;
+    const toothH = 22;
+    const teethCount = 16;
+    const toothW = paperW / teethCount;
+    const paperBottomY = canvasH - 36;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = canvasW;
+    canvas.height = canvasH;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return false;
+
+    ctx.clearRect(0, 0, canvasW, canvasH);
+
+    // Draw zigzag thermal-paper receipt silhouette
+    ctx.beginPath();
+    ctx.moveTo(padX, padTop + toothH);
+    for (let i = 0; i < teethCount; i++) {
+      ctx.lineTo(padX + i * toothW + toothW / 2, padTop);
+      ctx.lineTo(padX + (i + 1) * toothW, padTop + toothH);
+    }
+    ctx.lineTo(padX + paperW, paperBottomY - toothH);
+    for (let i = teethCount; i > 0; i--) {
+      ctx.lineTo(padX + i * toothW - toothW / 2, paperBottomY);
+      ctx.lineTo(padX + (i - 1) * toothW, paperBottomY - toothH);
+    }
+    ctx.closePath();
+
+    ctx.fillStyle = '#FFFBF2';
+    ctx.fill();
+    ctx.lineWidth = 6;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#4A2F27';
+    ctx.stroke();
+
+    const drawDashLine = (y: number) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.setLineDash([10, 9]);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(74, 47, 39, 0.34)';
+      ctx.moveTo(padX + 44, y);
+      ctx.lineTo(padX + paperW - 44, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    };
+
+    // Header
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#4A2F27';
+    ctx.font = '700 42px Fredoka, system-ui, sans-serif';
+    ctx.fillText('SWEET TWIN BAKERY', canvasW / 2, 128);
+
+    ctx.fillStyle = '#6C4B40';
+    ctx.font = '700 22px Nunito, system-ui, sans-serif';
+    ctx.fillText(
+      `${mode === 'chaotic' ? 'CHAOTIC COUNTER' : 'COZY COUNTER'} · ORDER #${orderNumber}`,
+      canvasW / 2,
+      166
+    );
+
+    let cursorY = 198;
+    if (cleanName) {
+      ctx.fillStyle = '#9B5E2A';
+      ctx.font = '700 26px Fredoka, system-ui, sans-serif';
+      ctx.fillText(`FOR: ${cleanName.toUpperCase()}`, canvasW / 2, 206);
+      cursorY = 230;
+    }
+
+    drawDashLine(cursorY);
+
+    // Mini hero dessert SVG
+    if (dessertSvgEl) {
+      try {
+        const img = await loadSvgElementToImage(dessertSvgEl, 320);
+        ctx.drawImage(img, canvasW / 2 - 108, cursorY + 18, 216, 216);
+      } catch {
+        // Keep clean receipt typography if SVG fails
+      }
+    }
+
+    ctx.fillStyle = '#4A2F27';
+    ctx.font = '700 50px Fredoka, system-ui, sans-serif';
+    ctx.fillText(dessert.name, canvasW / 2, cursorY + 278);
+
+    ctx.fillStyle = '#9B5E2A';
+    ctx.font = '600 26px Fredoka, system-ui, sans-serif';
+    ctx.fillText(dessert.title, canvasW / 2, cursorY + 318);
+
+    const itemsStartY = cursorY + 350;
+    drawDashLine(itemsStartY);
+
+    const rows: Array<[string, string, string?]> = [
+      ['1x Fluffiness', `${dessert.fluffiness}%`],
+      ['1x Chaos vibe', dessert.chaosLabel],
+      ['1x Best time', dessert.bestTimeToEat],
+      [`1x ${extra.lineItem}`, 'FREE'],
+    ];
+    if (bites > 0) {
+      rows.push([`${bites}x Sneaky nibble${bites > 1 ? 's' : ''}`, 'CAUGHT', '#9B5E2A']);
+    }
+
+    let rowY = itemsStartY + 46;
+    rows.forEach(([left, right, color]) => {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = color ?? '#6C4B40';
+      ctx.font = '700 22px Nunito, system-ui, sans-serif';
+      ctx.fillText(left, padX + 48, rowY, 370);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = color ?? '#4A2F27';
+      ctx.font = '700 22px Nunito, system-ui, sans-serif';
+      ctx.fillText(right, padX + paperW - 48, rowY, 270);
+      rowY += 44;
+    });
+
+    drawDashLine(rowY - 6);
+
+    const metaY = rowY + 38;
+    ctx.textAlign = 'left';
+    ctx.font = '700 22px Nunito, system-ui, sans-serif';
+    ctx.fillStyle = '#4A2F27';
+    ctx.fillText(`Best friend: ${friend.name}`, padX + 48, metaY);
+    ctx.fillText(`Bakery rival: ${rival.name}`, padX + 48, metaY + 38);
+    ctx.fillStyle = '#6C4B40';
+    ctx.font = 'italic 600 21px Nunito, system-ui, sans-serif';
+    ctx.fillText(`Note: ${extra.orderNote}`, padX + 48, metaY + 76, paperW - 96);
+
+    drawDashLine(metaY + 106);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#6C4B40';
+    ctx.font = '700 21px Nunito, system-ui, sans-serif';
+    ctx.fillText('TOTAL DUE', canvasW / 2, metaY + 148);
+
+    ctx.fillStyle = '#4A2F27';
+    ctx.font = '700 32px Fredoka, system-ui, sans-serif';
+    ctx.fillText(extra.totalLine, canvasW / 2, metaY + 190, paperW - 90);
+
+    // Playful barcode
+    const barcodeWidths = [6, 3, 4, 8, 3, 5, 3, 7, 4, 3, 8, 3, 5, 6, 3, 4, 3, 7, 4, 3, 5, 8, 3, 6];
+    const barGap = 5;
+    const totalBarW = barcodeWidths.reduce((s, w) => s + w, 0) + barGap * (barcodeWidths.length - 1);
+    let bx = (canvasW - totalBarW) / 2;
+    const by = metaY + 218;
+    barcodeWidths.forEach((bw, idx) => {
+      ctx.fillStyle = idx % 3 === 0 ? '#4A2F27' : 'rgba(74, 47, 39, 0.72)';
+      ctx.fillRect(bx, by, bw, 56);
+      bx += bw + barGap;
+    });
+
+    // Matching mini Suntoup + © 2026 M&M stamp
+    const kittySvg = `<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 88 88" fill="none">
+      <rect x="8" y="68" width="12" height="7" rx="3.5" fill="#D99A5B" stroke="#4A2F27" stroke-width="2.8"/>
+      <rect x="68" y="68" width="12" height="7" rx="3.5" fill="#D99A5B" stroke="#4A2F27" stroke-width="2.8"/>
+      <rect x="18" y="65" width="52" height="13" rx="5" fill="#E9C393" stroke="#4A2F27" stroke-width="3"/>
+      <path d="M24 41 L20 22 Q20 19 24 21 L36 31 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M64 41 L68 22 Q68 19 64 21 L52 31 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M20 54 C20 35 30 28 44 28 C58 28 68 35 68 54 C68 65 62 69 44 69 C26 69 20 65 20 54 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2"/>
+      <ellipse cx="44" cy="57" rx="14" ry="8.5" fill="#FFFBF2"/>
+      <path d="M31 28 C26 24 27 16 34 15 C36 9 43 8 44 12 C45 8 52 9 54 15 C61 16 62 24 57 28 Z" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.8" stroke-linejoin="round"/>
+      <rect x="33" y="25" width="22" height="6" rx="3" fill="#F8E7C4" stroke="#4A2F27" stroke-width="2.6"/>
+      <circle cx="34" cy="48" r="3.4" fill="#4A2F27"/>
+      <circle cx="54" cy="48" r="3.4" fill="#4A2F27"/>
+      <path d="M39.5 57.5 Q42 60.5 44 57.5 Q46 60.5 48.5 57.5" fill="none" stroke="#4A2F27" stroke-width="2.1" stroke-linecap="round"/>
+    </svg>`;
+
+    const stampText = '© 2026 M&M · Suntoup';
+    ctx.font = '700 22px Fredoka, system-ui, sans-serif';
+    const stampTextW = ctx.measureText(stampText).width;
+    const iconSize = 46;
+    const iconGap = 10;
+    const stampStartX = (canvasW - (iconSize + iconGap + stampTextW)) / 2;
+    const stampY = by + 76;
+
+    await drawSvgMarkup(ctx, kittySvg, stampStartX, stampY, iconSize, iconSize);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#4A2F27';
+    ctx.fillText(stampText, stampStartX + iconSize + iconGap, stampY + 32);
+
+    const dessertSlug = dessert.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const nameSlug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const fileName = nameSlug
+      ? `bakery-receipt-${nameSlug}-${dessertSlug}.png`
+      : `bakery-receipt-${dessertSlug}.png`;
 
     const dataUrl = canvas.toDataURL('image/png');
     const link = document.createElement('a');

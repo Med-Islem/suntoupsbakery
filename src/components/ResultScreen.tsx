@@ -1,14 +1,29 @@
-import { useRef, useState } from 'react';
-import { Check, Copy, Download, Heart, LayoutGrid, RotateCcw, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  BookOpen,
+  Check,
+  Copy,
+  Download,
+  Heart,
+  LayoutGrid,
+  Receipt,
+  RotateCcw,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import { PEP_TALKS } from '../data/bakeryExtras';
 import { DESSERT_CARD_THEMES } from '../data/dessertThemes';
-import { DESSERTS, type Dessert, type QuizMode } from '../data/quizData';
+import { DESSERTS, type Dessert, type DessertId, type QuizMode } from '../data/quizData';
 import { bakeryAudio } from '../utils/bakeryAudio';
-import { downloadResultCardPng } from '../utils/exportResultCard';
+import { downloadReceiptCardPng, downloadResultCardPng } from '../utils/exportResultCard';
+import { unlockSticker } from '../utils/stickerBook';
 import { CardPatternLayer, CornerMotif } from './CardThemeDecor';
 import { ChefKittyStamp } from './ChefKittyStamp';
 import { ConfettiBurst } from './ConfettiBurst';
 import { DESSERT_CRUMB_COLORS, DessertArt, type TossedSprinkle } from './DessertArt';
 import { DisplayCaseModal } from './DisplayCaseModal';
+import { FriendCompareCard } from './FriendCompareCard';
+import { ReceiptCardView } from './ReceiptCardView';
 
 interface ResultScreenProps {
   dessert: Dessert;
@@ -35,12 +50,26 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
   const [bites, setBites] = useState(0);
   const [crumbBurstKey, setCrumbBurstKey] = useState(0);
   const [tossedSprinkles, setTossedSprinkles] = useState<TossedSprinkle[]>([]);
-  const [showDisplayCase, setShowDisplayCase] = useState(false);
+  const [modalTab, setModalTab] = useState<'display' | 'stickers' | null>(null);
+  const [cardStyle, setCardStyle] = useState<'postcard' | 'receipt'>('postcard');
+  const [unlockedIds, setUnlockedIds] = useState<DessertId[]>([]);
+  const [pepIndex, setPepIndex] = useState<number | null>(null);
+  const [pepKey, setPepKey] = useState(0);
 
   const dessertSvgRef = useRef<SVGSVGElement | null>(null);
   const friendSvgRef = useRef<SVGSVGElement | null>(null);
   const rivalSvgRef = useRef<SVGSVGElement | null>(null);
   const sprinkleCounterRef = useRef(0);
+
+  useEffect(() => {
+    setUnlockedIds(unlockSticker(dessert.id));
+  }, [dessert.id]);
+
+  useEffect(() => {
+    if (pepIndex === null) return;
+    const timer = window.setTimeout(() => setPepIndex(null), 4200);
+    return () => window.clearTimeout(timer);
+  }, [pepIndex, pepKey]);
 
   const cleanName = playerName.trim();
   const bestFriend = DESSERTS[dessert.bestFriendId];
@@ -86,17 +115,34 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
     }
   };
 
+  const handleMoodBoost = () => {
+    const nextIdx = pepIndex === null ? 0 : (pepIndex + 1) % PEP_TALKS[dessert.id].length;
+    setPepIndex(nextIdx);
+    setPepKey((k) => k + 1);
+    setHopKey((k) => k + 1);
+    bakeryAudio.playSprinkle();
+  };
+
   const handleSaveCard = async () => {
     if (savingCard) return;
     setSavingCard(true);
-    const ok = await downloadResultCardPng({
-      dessert,
-      mode,
-      playerName: cleanName,
-      dessertSvgEl: dessertSvgRef.current,
-      friendSvgEl: friendSvgRef.current,
-      rivalSvgEl: rivalSvgRef.current,
-    });
+    const ok =
+      cardStyle === 'receipt'
+        ? await downloadReceiptCardPng({
+            dessert,
+            mode,
+            playerName: cleanName,
+            bites,
+            dessertSvgEl: dessertSvgRef.current,
+          })
+        : await downloadResultCardPng({
+            dessert,
+            mode,
+            playerName: cleanName,
+            dessertSvgEl: dessertSvgRef.current,
+            friendSvgEl: friendSvgRef.current,
+            rivalSvgEl: rivalSvgRef.current,
+          });
     setSavingCard(false);
     if (ok) {
       setSavedCard(true);
@@ -188,7 +234,107 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
           </div>
         </div>
 
-        {/* Main dessert-themed postcard result card */}
+        {/* Card style switcher: Postcard vs Bakery Receipt */}
+        <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
+          <div
+            className="inline-flex items-center gap-1 rounded-full border-[2.5px] border-[#4A2F27] bg-[#F8E7C4] p-1 shadow-bakery-sm"
+            role="group"
+            aria-label="Result card style"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setCardStyle('postcard');
+                bakeryAudio.playPop();
+              }}
+              aria-pressed={cardStyle === 'postcard'}
+              className={`cursor-pointer rounded-full px-4 py-1.5 font-display text-base font-semibold transition-colors whitespace-nowrap ${
+                cardStyle === 'postcard'
+                  ? 'bg-[#FFFBF2] text-[#4A2F27] shadow-bakery-sm'
+                  : 'text-[#6C4B40] hover:text-[#4A2F27]'
+              }`}
+            >
+              Postcard
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCardStyle('receipt');
+                bakeryAudio.playPop();
+              }}
+              aria-pressed={cardStyle === 'receipt'}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-1.5 font-display text-base font-semibold transition-colors whitespace-nowrap ${
+                cardStyle === 'receipt'
+                  ? 'bg-[#FFFBF2] text-[#4A2F27] shadow-bakery-sm'
+                  : 'text-[#6C4B40] hover:text-[#4A2F27]'
+              }`}
+            >
+              <Receipt className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+              <span>Bakery receipt</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Floating Mood boost speech bubble */}
+        {pepIndex !== null && (
+          <div
+            key={pepKey}
+            role="status"
+            aria-live="polite"
+            className="animate-speech-pop mx-auto mb-4 flex w-fit max-w-md items-center gap-2 rounded-2xl border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] px-5 py-2.5 text-center font-display text-base sm:text-lg font-semibold text-[#4A2F27] shadow-bakery-sm"
+          >
+            <Sparkles className="h-5 w-5 shrink-0 text-[#D99A5B]" aria-hidden="true" />
+            <span>{PEP_TALKS[dessert.id][pepIndex]}</span>
+          </div>
+        )}
+
+        {/* Alternate Bakery Receipt view */}
+        {cardStyle === 'receipt' ? (
+          <div className="space-y-4">
+            <ReceiptCardView
+              dessert={dessert}
+              mode={mode}
+              playerName={cleanName}
+              bites={bites}
+              tossedSprinkles={tossedSprinkles}
+              svgRef={dessertSvgRef}
+              onBounce={() => {
+                setHopKey((k) => k + 1);
+                bakeryAudio.playBounce();
+              }}
+            />
+
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={handleTossSprinkles}
+                className="jelly-btn cursor-pointer rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#F2B8A8] shadow-bakery-sm"
+              >
+                Toss sprinkles
+              </button>
+              <button
+                type="button"
+                onClick={handleBiteToggle}
+                className="jelly-btn cursor-pointer rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#FBF0D9] shadow-bakery-sm"
+              >
+                {bites >= 3
+                  ? 'Bake whole again'
+                  : bites === 0
+                    ? 'Take a bite'
+                    : `Take another bite (${3 - bites} left)`}
+              </button>
+              <button
+                type="button"
+                onClick={handleMoodBoost}
+                className="jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#4A2F27] bg-[#C7D6B0] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#D5E1C2] shadow-bakery-sm"
+              >
+                <Sparkles className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+                <span>Mood boost</span>
+              </button>
+            </div>
+          </div>
+        ) : (
+        /* Main dessert-themed postcard result card */
         <section
           className="relative overflow-hidden rounded-[2.25rem] border-[3.5px] border-[#4A2F27] p-3 sm:p-4 shadow-bakery text-center transition-colors duration-300"
           style={{ backgroundColor: theme.cardBg }}
@@ -319,6 +465,14 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
                     ? 'Take a bite'
                     : `Take another bite (${3 - bites} left)`}
               </button>
+              <button
+                type="button"
+                onClick={handleMoodBoost}
+                className="jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#4A2F27] bg-[#C7D6B0] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#D5E1C2] shadow-bakery-sm"
+              >
+                <Sparkles className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+                <span>Mood boost</span>
+              </button>
             </div>
 
             {/* Dessert name & cute cream title pill */}
@@ -447,6 +601,7 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
             </div>
           </div>
         </section>
+        )}
 
         {/* Action buttons */}
         <div className="mt-7 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3.5">
@@ -459,12 +614,18 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
             {savedCard ? (
               <>
                 <Check className="h-5 w-5 stroke-[2.8]" aria-hidden="true" />
-                <span>Card saved!</span>
+                <span>{cardStyle === 'receipt' ? 'Receipt saved!' : 'Card saved!'}</span>
               </>
             ) : (
               <>
                 <Download className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
-                <span>{savingCard ? 'Baking PNG...' : 'Save card'}</span>
+                <span>
+                  {savingCard
+                    ? 'Baking PNG...'
+                    : cardStyle === 'receipt'
+                      ? 'Save receipt'
+                      : 'Save card'}
+                </span>
               </>
             )}
           </button>
@@ -497,11 +658,29 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
           </button>
         </div>
 
-        {/* Display case & home links */}
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-4">
+        {/* Compare with a friend panel */}
+        <FriendCompareCard myDessertId={dessert.id} />
+
+        {/* Display case, Sticker book & home links */}
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3.5">
           <button
             type="button"
-            onClick={() => setShowDisplayCase(true)}
+            onClick={() => {
+              setModalTab('stickers');
+              bakeryAudio.playPop();
+            }}
+            className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#4A2F27] bg-[#C7D6B0] px-4 py-2 text-base font-bold text-[#4A2F27] hover:bg-[#D5E1C2] shadow-bakery-sm tabular-nums"
+          >
+            <BookOpen className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+            <span>Sticker book ({unlockedIds.length}/12)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setModalTab('display');
+              bakeryAudio.playPop();
+            }}
             className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#4A2F27]/40 bg-[#FFFBF2] px-4 py-2 text-base font-bold text-[#4A2F27] hover:border-[#4A2F27] hover:bg-[#F8E7C4]"
           >
             <LayoutGrid className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
@@ -520,10 +699,12 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
         <ChefKittyStamp />
       </main>
 
-      {showDisplayCase && (
+      {modalTab !== null && (
         <DisplayCaseModal
           currentDessertId={dessert.id}
-          onClose={() => setShowDisplayCase(false)}
+          unlockedIds={unlockedIds}
+          initialTab={modalTab}
+          onClose={() => setModalTab(null)}
         />
       )}
     </div>

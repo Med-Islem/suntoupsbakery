@@ -1,8 +1,11 @@
 import { useState } from 'react';
+import { BookOpen } from 'lucide-react';
 import { DESSERTS, type DessertId, type QuizMode } from '../data/quizData';
 import { bakeryAudio } from '../utils/bakeryAudio';
-import { DessertArt } from './DessertArt';
+import { loadUnlockedStickers } from '../utils/stickerBook';
 import { ChefKittyStamp } from './ChefKittyStamp';
+import { DessertArt } from './DessertArt';
+import { DisplayCaseModal } from './DisplayCaseModal';
 import { SprinklesBackground } from './SprinklesBackground';
 
 interface WelcomeScreenProps {
@@ -15,6 +18,8 @@ const MASCOT_ROTATION: DessertId[] = [1, 7, 3, 4, 12, 9];
 
 export function WelcomeScreen({ mode, onModeChange, onStart }: WelcomeScreenProps) {
   const [mascotIndex, setMascotIndex] = useState(0);
+  const [showStickers, setShowStickers] = useState(false);
+  const unlockedIds = loadUnlockedStickers();
   const mascotId = MASCOT_ROTATION[mascotIndex];
   const mascotDessert = DESSERTS[mascotId];
   const isChaotic = mode === 'chaotic';
@@ -132,8 +137,25 @@ export function WelcomeScreen({ mode, onModeChange, onStart }: WelcomeScreenProp
           </button>
         </div>
 
+        {/* Returning visitor sticker book shortcut */}
+        {unlockedIds.length > 0 && (
+          <div className="mt-4">
+            <button
+              type="button"
+              onClick={() => {
+                setShowStickers(true);
+                bakeryAudio.playPop();
+              }}
+              className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#4A2F27]/45 bg-[#FFFBF2] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:border-[#4A2F27] hover:bg-[#C7D6B0] tabular-nums"
+            >
+              <BookOpen className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+              <span>Sticker book ({unlockedIds.length}/12)</span>
+            </button>
+          </div>
+        )}
+
         {/* Gentle interaction hint */}
-        <p className="mt-6 text-base font-medium text-[#6C4B40]/85">
+        <p className="mt-5 text-base font-medium text-[#6C4B40]/85">
           {isChaotic
             ? `Hover the ${mascotDessert.name.toLowerCase()} to flip it upside down.`
             : `Psst: tap the ${mascotDessert.name.toLowerCase()} to meet more friends.`}
@@ -141,6 +163,15 @@ export function WelcomeScreen({ mode, onModeChange, onStart }: WelcomeScreenProp
 
         <ChefKittyStamp />
       </main>
+
+      {showStickers && (
+        <DisplayCaseModal
+          currentDessertId={unlockedIds[unlockedIds.length - 1] ?? 1}
+          unlockedIds={unlockedIds}
+          initialTab="stickers"
+          onClose={() => setShowStickers(false)}
+        />
+      )}
     </div>
   );
 }

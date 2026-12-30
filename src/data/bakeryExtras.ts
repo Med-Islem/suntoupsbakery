@@ -1,0 +1,254 @@
+import { DESSERTS, type DessertId } from './quizData';
+
+/**
+ * 3 silly, cozy pep talks for every dessert (36 total!)
+ */
+export const PEP_TALKS: Record<DessertId, [string, string, string]> = {
+  1: [
+    'Even tiny cupcakes steal the whole birthday table!',
+    'You are legally allowed to celebrate finishing one email.',
+    'Go sparkle aggressively at the nearest mirror.',
+  ],
+  2: [
+    'Rest is productive—even espresso needs a moment to brew.',
+    'You look mysterious and brilliant even in fuzzy socks.',
+    'Sip something warm. The drama can wait 10 minutes.',
+  ],
+  3: [
+    'Reminder: you are the cozy blanket in someone’s week.',
+    'You deserve the softest pillow and zero unanswered texts.',
+    'It is okay to say no and stay warm inside your swirl.',
+  ],
+  4: [
+    'Done and cute beats stressed and perfect every single time.',
+    'Your attention to detail makes the world noticeably prettier.',
+    'Even a tiny crack just shows how delicate your craft is.',
+  ],
+  5: [
+    'You are the reliable friend everyone secretly brags about.',
+    'Never doubt the power of showing up warm and golden.',
+    'Take a break—you already helped everyone else first.',
+  ],
+  6: [
+    'Being soft on the inside is actually your coolest feature.',
+    'You do not have to act unbothered to stay iconic.',
+    'Crack the tough shell gently—good things are underneath.',
+  ],
+  7: [
+    'Forgetting the plan just leaves room for a funnier story!',
+    'Your laugh literally fixes the mood of any room.',
+    'Keys are temporary. Immaculate vibes are forever.',
+  ],
+  8: [
+    'Every layer you survived made you twice as wise.',
+    'You hold people together like warm honey holds phyllo.',
+    'Pour yourself some tea—you have earned a quiet hour.',
+  ],
+  9: [
+    'Daydreaming counts as creative research. Keep floating.',
+    'Slow, squishy progress is still lovely progress.',
+    'Drink some water and claim the sunniest blanket spot.',
+  ],
+  10: [
+    'You are holding way more together than people realize.',
+    'Delegate one tiny thing today and relax like a boss.',
+    'Your calm brain is honestly a whole superpower.',
+  ],
+  11: [
+    'You do not have to pretend to be vanilla for anybody.',
+    'The corner piece is the best piece—and that is you.',
+    'Put your headphones on. You are doing way better than you think.',
+  ],
+  12: [
+    'Your optimism is contagious in the very best way.',
+    'Stack one small win today—syrup comes right after.',
+    'Thank you for being everybody’s favourite morning hype person.',
+  ],
+};
+
+/**
+ * Playful whispers when Suntoup sneaks into the quiz.
+ */
+export const SUNTOUP_QUIZ_LINES: string[] = [
+  'psst... pick the snack one',
+  'don’t tell the oven i’m here',
+  'batting at a stray sprinkle!',
+  'holding the secret whisk',
+  'meow! great taste so far',
+];
+
+/**
+ * Playful receipt lines unique to each dessert.
+ */
+export const RECEIPT_EXTRAS: Record<
+  DessertId,
+  { lineItem: string; totalLine: string; orderNote: string }
+> = {
+  1: {
+    lineItem: 'Emergency confetti refill',
+    totalLine: '1 celebration & 42 sparkles',
+    orderNote: 'Handle gently—too cheerful.',
+  },
+  2: {
+    lineItem: 'Double espresso & velvet sigh',
+    totalLine: '1 nap & 2 poetic thoughts',
+    orderNote: 'Best served with rainy windows.',
+  },
+  3: {
+    lineItem: 'Warm blanket hug (extra swirl)',
+    totalLine: '1 big hug & zero regrets',
+    orderNote: 'May cause instant comfort.',
+  },
+  4: {
+    lineItem: 'Colour-coded tiny fork',
+    totalLine: '100% polish & 1 tiny gasp',
+    orderNote: 'Do not smudge the frosting.',
+  },
+  5: {
+    lineItem: 'Emergency friend check-in',
+    totalLine: '1 warm cookie & pure loyalty',
+    orderNote: 'Fresh off the trusty rack.',
+  },
+  6: {
+    lineItem: 'Dramatic caramel spoon tap',
+    totalLine: '1 cool mask & 1 soft heart',
+    orderNote: 'Secretly cries at cartoons.',
+  },
+  7: {
+    lineItem: 'Side-quest snack detour',
+    totalLine: '12% chill & 100% story time',
+    orderNote: 'Check under the couch for keys.',
+  },
+  8: {
+    lineItem: 'Forty layers of wise advice',
+    totalLine: '1 teacup & 3 extra takeout boxes',
+    orderNote: 'Feed the whole neighbourhood.',
+  },
+  9: {
+    lineItem: 'Sunbeam nap reservation',
+    totalLine: '1 pink cloud & 0 deadlines',
+    orderNote: 'Please whisper gently.',
+  },
+  10: {
+    lineItem: 'Laminated crisis plan',
+    totalLine: '1 steady vibe & 0 panic',
+    orderNote: 'Everything is backed up twice.',
+  },
+  11: {
+    lineItem: 'Oversized hoodie & bassline',
+    totalLine: '1 honest opinion & 1 big heart',
+    orderNote: 'Premium corner piece energy.',
+  },
+  12: {
+    lineItem: 'Sunrise pep talk (double syrup)',
+    totalLine: '1 brunch & 3 cheering fans',
+    orderNote: 'Golden stack energy included.',
+  },
+};
+
+export interface FriendVerdict {
+  badge: string;
+  score: number;
+  line: string;
+}
+
+const SOFTIES: DessertId[] = [3, 9, 5, 6];
+const CHAOS_CREW: DessertId[] = [1, 7, 12];
+const PLANNERS: DessertId[] = [4, 10, 8];
+const COZY_MOODY: DessertId[] = [2, 11, 6];
+
+/**
+ * Generates a witty, warm friendship verdict for any pair of desserts.
+ */
+export function getFriendVerdict(myId: DessertId, friendId: DessertId): FriendVerdict {
+  const me = DESSERTS[myId];
+  const them = DESSERTS[friendId];
+
+  if (myId === friendId) {
+    return {
+      badge: 'Double-baked twins',
+      score: 99,
+      line: `Two ${me.name.toLowerCase()}s in one kitchen? Dangerous levels of shared brain cells and instant inside jokes.`,
+    };
+  }
+
+  if (me.bestFriendId === friendId) {
+    return {
+      badge: 'Official bakery soulmates',
+      score: 100,
+      line: `${me.name} + ${them.name} belong on the same ceramic plate. Effortless laughs, elite snack sharing, zero awkward silence.`,
+    };
+  }
+
+  if (me.rivalId === friendId) {
+    return {
+      badge: 'Chaotic frenemies',
+      score: 68,
+      line: `${me.name} + ${them.name}: 12% chill, 100% drama, somehow inseparable. You roast each other out of pure affection.`,
+    };
+  }
+
+  const pairKey = [myId, friendId].sort((a, b) => a - b).join('-');
+  const hash = (myId * 17 + friendId * 31) % 21; // deterministic 0..20
+
+  const bothChaos = CHAOS_CREW.includes(myId) && CHAOS_CREW.includes(friendId);
+  const bothSoft = SOFTIES.includes(myId) && SOFTIES.includes(friendId);
+  const bothPlan = PLANNERS.includes(myId) && PLANNERS.includes(friendId);
+  const bothMoody = COZY_MOODY.includes(myId) && COZY_MOODY.includes(friendId);
+
+  if (bothChaos) {
+    return {
+      badge: 'Sprinkle tornado squad',
+      score: 86 + (hash % 11),
+      line: `One quick coffee run turns into a three-hour adventure with ${them.name}. Neither of you remembers who started the giggling.`,
+    };
+  }
+
+  if (bothSoft) {
+    return {
+      badge: 'Blanket-fort besties',
+      score: 88 + (hash % 10),
+      line: `Hanging out with ${them.name} feels like fuzzy socks and quiet understanding. Ten out of ten comfort duo.`,
+    };
+  }
+
+  if (bothPlan) {
+    return {
+      badge: 'Elite brunch committee',
+      score: 84 + (hash % 12),
+      line: `You and ${them.name} already agree on the playlist, the time, and the backup café. Smooth, iconic, unstoppable.`,
+    };
+  }
+
+  if (bothMoody) {
+    return {
+      badge: 'Late-night playlist club',
+      score: 85 + (hash % 12),
+      line: `You and ${them.name} skip the small talk and go straight to deep thoughts, cozy hoodies, and top-tier snacks.`,
+    };
+  }
+
+  const chaosMeetsPlanner =
+    (CHAOS_CREW.includes(myId) && PLANNERS.includes(friendId)) ||
+    (PLANNERS.includes(myId) && CHAOS_CREW.includes(friendId));
+
+  if (chaosMeetsPlanner) {
+    return {
+      badge: 'Plot twist partnership',
+      score: 79 + (hash % 14),
+      line: `One of you brings the laminated itinerary, the other brings confetti and a detour. Somehow the trip works out great.`,
+    };
+  }
+
+  const fallbackLines: Record<number, string> = {
+    0: `Sweet contrast! ${me.name} brings the sparkle while ${them.name} keeps the vibe grounded and delicious.`,
+    1: `Unexpectedly great balance—you two would dominate trivia night and split the last dessert fairly.`,
+    2: `You and ${them.name} swap roles every week: one plans the chaos, the other calmly brings the snacks.`,
+  };
+
+  return {
+    badge: 'Golden bakery combo',
+    score: 80 + ((pairKey.charCodeAt(0) + hash) % 15),
+    line: fallbackLines[(myId + friendId) % 3],
+  };
+}

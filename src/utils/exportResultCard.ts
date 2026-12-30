@@ -498,6 +498,8 @@ export interface ExportCardOptions {
   dessertSvgEl: SVGSVGElement | null;
   friendSvgEl?: SVGSVGElement | null;
   rivalSvgEl?: SVGSVGElement | null;
+  /** Only enabled for Share so Save card stays clean and QR-free. */
+  includeQr?: boolean;
 }
 
 /**
@@ -511,6 +513,7 @@ export async function buildResultCardPngBlob({
   dessertSvgEl,
   friendSvgEl = null,
   rivalSvgEl = null,
+  includeQr = false,
 }: ExportCardOptions): Promise<GeneratedCardPng | null> {
   try {
     if (document.fonts && document.fonts.ready) {
@@ -518,14 +521,15 @@ export async function buildResultCardPngBlob({
     }
 
     const cleanName = playerName.trim().slice(0, 24);
-    // Internal layout assumes width=1080, height=1386 with card at x=64..1016, y=66..1316.
+    // Internal layout assumes width=1080 with card at x=64..1016, y=66..(height-70).
+    // When sharing with the themed QR code, add 44px of footer room so it breathes nicely.
     // Give equal 20px warm bakery margins around the rounded 8px border stroke (100% opaque).
     const width = 1080;
-    const height = 1386;
+    const height = includeQr ? 1430 : 1386;
     const offsetX = 40;
     const offsetY = 42;
     const exportWidth = 1000;
-    const exportHeight = 1298;
+    const exportHeight = includeQr ? 1342 : 1298;
 
     const canvas = document.createElement('canvas');
     canvas.width = exportWidth;
@@ -860,30 +864,119 @@ export async function buildResultCardPngBlob({
       : '© 2026 M&M · Baked with Suntoup';
     ctx.font = '700 22px Fredoka, system-ui, sans-serif';
     const stampTextW = ctx.measureText(stampText).width;
-    const iconSize = 48;
-    const iconGap = 12;
-    const stampStartX = (width - (iconSize + iconGap + stampTextW)) / 2;
-    const stampIconY = SHARE_SITE_URL ? 1192 : 1206;
 
-    await drawSvgMarkup(
-      ctx,
-      isChaotic ? SUNTOUP_CHAOTIC_SEAL_SVG : SUNTOUP_SEAL_SVG,
-      stampStartX,
-      stampIconY,
-      iconSize,
-      iconSize
-    );
+    if (includeQr) {
+      // Split footer: Suntoup seal + site URL on left, dessert-themed scannable QR stamp on right
+      const iconSize = 50;
+      const iconGap = 12;
+      const leftX = 184;
+      const stampIconY = 1212;
 
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#4A2F27';
-    ctx.font = '700 22px Fredoka, system-ui, sans-serif';
-    ctx.fillText(stampText, stampStartX + iconSize + iconGap, stampIconY + 31);
+      await drawSvgMarkup(
+        ctx,
+        isChaotic ? SUNTOUP_CHAOTIC_SEAL_SVG : SUNTOUP_SEAL_SVG,
+        leftX,
+        stampIconY,
+        iconSize,
+        iconSize
+      );
 
-    if (SHARE_SITE_URL) {
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#6C4B40';
-      ctx.font = '700 19px Nunito, system-ui, sans-serif';
-      ctx.fillText(SHARE_SITE_URL, width / 2, stampIconY + 70);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#4A2F27';
+      ctx.font = '700 22px Fredoka, system-ui, sans-serif';
+      ctx.fillText(stampText, leftX + iconSize + iconGap, stampIconY + 32, 460);
+
+      if (SHARE_SITE_URL) {
+        ctx.fillStyle = theme.titleColor;
+        ctx.font = '700 19px Nunito, system-ui, sans-serif';
+        ctx.fillText(SHARE_SITE_URL, leftX + iconSize + iconGap, stampIconY + 64, 460);
+      }
+
+      // Vertical soft dashed postage divider
+      ctx.save();
+      ctx.beginPath();
+      ctx.setLineDash([6, 7]);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = theme.accentStroke;
+      ctx.moveTo(732, 1202);
+      ctx.lineTo(732, 1310);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // Dessert-themed rounded QR badge on the right (high-contrast theme ink on cream)
+      const qrBoxSize = 98;
+      const qrBoxX = 782;
+      const qrBoxY = 1196;
+      const qrSize = 84;
+      const qrX = qrBoxX + (qrBoxSize - qrSize) / 2;
+      const qrY = qrBoxY + (qrBoxSize - qrSize) / 2;
+
+      try {
+        const qrDataUrl = await QRCode.toDataURL(SHARE_SITE_LINK, {
+          width: 240,
+          margin: 1,
+          color: {
+            dark: theme.titleColor,
+            light: '#FFFBF2',
+          },
+          errorCorrectionLevel: 'M',
+        });
+
+        drawRoundedRect(ctx, qrBoxX - 4, qrBoxY - 4, qrBoxSize + 8, qrBoxSize + 8, 20);
+        ctx.fillStyle = theme.ribbonBg;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = theme.titleColor;
+        ctx.stroke();
+
+        await new Promise<void>((resolve) => {
+          const qrImg = new Image();
+          qrImg.onload = () => {
+            ctx.save();
+            drawRoundedRect(ctx, qrX, qrY, qrSize, qrSize, 10);
+            ctx.clip();
+            ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+            ctx.restore();
+            resolve();
+          };
+          qrImg.onerror = () => resolve();
+          qrImg.src = qrDataUrl;
+        });
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = theme.titleColor;
+        ctx.font = '700 16px Fredoka, system-ui, sans-serif';
+        ctx.fillText('Scan to play', qrBoxX + qrBoxSize / 2, qrBoxY + qrBoxSize + 24);
+      } catch {
+        // Keep clean postcard footer if QR generation fails
+      }
+    } else {
+      const iconSize = 48;
+      const iconGap = 12;
+      const stampStartX = (width - (iconSize + iconGap + stampTextW)) / 2;
+      const stampIconY = SHARE_SITE_URL ? 1192 : 1206;
+
+      await drawSvgMarkup(
+        ctx,
+        isChaotic ? SUNTOUP_CHAOTIC_SEAL_SVG : SUNTOUP_SEAL_SVG,
+        stampStartX,
+        stampIconY,
+        iconSize,
+        iconSize
+      );
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#4A2F27';
+      ctx.font = '700 22px Fredoka, system-ui, sans-serif';
+      ctx.fillText(stampText, stampStartX + iconSize + iconGap, stampIconY + 31);
+
+      if (SHARE_SITE_URL) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#6C4B40';
+        ctx.font = '700 19px Nunito, system-ui, sans-serif';
+        ctx.fillText(SHARE_SITE_URL, width / 2, stampIconY + 70);
+      }
     }
 
     ctx.restore();

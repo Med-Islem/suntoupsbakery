@@ -202,6 +202,7 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
                 dessertSvgEl: dessertSvgRef.current,
                 friendSvgEl: friendSvgRef.current,
                 rivalSvgEl: rivalSvgRef.current,
+                includeQr: true,
               });
 
         const file = generated

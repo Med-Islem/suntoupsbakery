@@ -9,6 +9,53 @@ import { DESSERTS, type Dessert, type QuizMode } from '../data/quizData';
 export const SHARE_SITE_URL = 'suntoupsbakery.netlify.app';
 export const SHARE_SITE_LINK = 'https://suntoupsbakery.netlify.app';
 
+const SUNTOUP_SEAL_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 88 88" fill="none">
+  <rect x="8" y="68" width="12" height="7" rx="3.5" fill="#D99A5B" stroke="#4A2F27" stroke-width="2.8"/>
+  <rect x="68" y="68" width="12" height="7" rx="3.5" fill="#D99A5B" stroke="#4A2F27" stroke-width="2.8"/>
+  <rect x="18" y="65" width="52" height="13" rx="5" fill="#E9C393" stroke="#4A2F27" stroke-width="3"/>
+  <path d="M66 64 C77 62 79 49 71 46 C67 45 66 50 69 52" stroke="#4A2F27" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M66 64 C77 62 79 49 71 46 C67 45 66 50 69 52" stroke="#F3B77B" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M24 41 L20 22 Q20 19 24 21 L36 31 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M25 36 L24 26 L31 32 Z" fill="#F2B8A8"/>
+  <path d="M64 41 L68 22 Q68 19 64 21 L52 31 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M63 36 L64 26 L57 32 Z" fill="#F2B8A8"/>
+  <path d="M20 54 C20 35 30 28 44 28 C58 28 68 35 68 54 C68 65 62 69 44 69 C26 69 20 65 20 54 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2"/>
+  <ellipse cx="44" cy="57" rx="14" ry="8.5" fill="#FFFBF2"/>
+  <path d="M39 30 V35 M44 29 V36 M49 30 V35" stroke="#D98B4E" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M31 28 C26 24 27 16 34 15 C36 9 43 8 44 12 C45 8 52 9 54 15 C61 16 62 24 57 28 Z" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.8" stroke-linejoin="round"/>
+  <rect x="33" y="25" width="22" height="6" rx="3" fill="#F8E7C4" stroke="#4A2F27" stroke-width="2.6"/>
+  <ellipse cx="27" cy="54" rx="5.2" ry="3.2" fill="#F2B8A8" opacity="0.9"/>
+  <ellipse cx="61" cy="54" rx="5.2" ry="3.2" fill="#F2B8A8" opacity="0.9"/>
+  <circle cx="34" cy="48" r="3.4" fill="#4A2F27"/><circle cx="32.9" cy="46.9" r="1.2" fill="#FFFBF2"/>
+  <circle cx="54" cy="48" r="3.4" fill="#4A2F27"/><circle cx="52.9" cy="46.9" r="1.2" fill="#FFFBF2"/>
+  <path d="M42.2 53 L45.8 53 L44 55.2 Z" fill="#E68A7B" stroke="#4A2F27" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M39.5 57.5 Q42 60.5 44 57.5 Q46 60.5 48.5 57.5" fill="none" stroke="#4A2F27" stroke-width="2.1" stroke-linecap="round"/>
+  <ellipse cx="32" cy="67" rx="5.5" ry="4" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.6"/>
+  <ellipse cx="56" cy="67" rx="5.5" ry="4" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.6"/>
+</svg>`;
+
+export interface GeneratedCardPng {
+  blob: Blob;
+  fileName: string;
+}
+
+function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => resolve(blob), 'image/png');
+  });
+}
+
+function triggerBlobDownload(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.download = fileName;
+  link.href = url;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function drawRoundedRect(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -385,36 +432,36 @@ export interface ExportCardOptions {
 }
 
 /**
- * Generates a cute collectible 1080×1350 PNG bakery postcard for sharing.
+ * Builds the collectible transparent-margin PNG bakery postcard as a Blob for sharing or download.
  */
-export async function downloadResultCardPng({
+export async function buildResultCardPngBlob({
   dessert,
   mode,
   playerName = '',
   dessertSvgEl,
   friendSvgEl = null,
   rivalSvgEl = null,
-}: ExportCardOptions): Promise<boolean> {
+}: ExportCardOptions): Promise<GeneratedCardPng | null> {
   try {
     if (document.fonts && document.fonts.ready) {
       await document.fonts.ready;
     }
 
     const cleanName = playerName.trim().slice(0, 24);
-    // Original internal layout assumes width=1080, height=1350 with card at x=64..1016, y=66..1280.
-    // Crop tightly around the rounded card with transparent margins and rounded corners.
+    // Internal layout assumes width=1080, height=1386 with card at x=64..1016, y=66..1316.
+    // Crop tightly with equal 10px transparent margins around the rounded 8px border stroke.
     const width = 1080;
-    const height = 1350;
+    const height = 1386;
     const offsetX = 50;
     const offsetY = 52;
     const exportWidth = 980;
-    const exportHeight = 1242;
+    const exportHeight = 1278;
 
     const canvas = document.createElement('canvas');
     canvas.width = exportWidth;
     canvas.height = exportHeight;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return false;
+    if (!ctx) return null;
 
     const friend = DESSERTS[dessert.bestFriendId];
     const rival = DESSERTS[dessert.rivalId];
@@ -451,11 +498,11 @@ export async function downloadResultCardPng({
     ctx.setLineDash([]);
     ctx.restore();
 
-    // Cute dessert-themed corner motifs inside postcard
+    // Cute dessert-themed corner motifs inside postcard (symmetrical inside dashed frame)
     drawCornerMotif(ctx, theme.cornerMotif, 134, 138, 14, theme.cornerLeftColor);
     drawCornerMotif(ctx, theme.cornerMotif, width - 134, 138, 14, theme.cornerRightColor);
-    drawCornerMotif(ctx, theme.cornerMotif, 134, height - 138, 12, theme.cornerRightColor);
-    drawCornerMotif(ctx, theme.cornerMotif, width - 134, height - 138, 12, theme.cornerLeftColor);
+    drawCornerMotif(ctx, theme.cornerMotif, 134, height - 142, 12, theme.cornerRightColor);
+    drawCornerMotif(ctx, theme.cornerMotif, width - 134, height - 142, 12, theme.cornerLeftColor);
 
     // Subtle quiz subtitle
     ctx.textAlign = 'center';
@@ -721,57 +768,32 @@ export async function downloadResultCardPng({
     ctx.setLineDash([8, 8]);
     ctx.lineWidth = 2.5;
     ctx.strokeStyle = 'rgba(74, 47, 39, 0.22)';
-    ctx.moveTo(156, 1182);
-    ctx.lineTo(width - 156, 1182);
+    ctx.moveTo(156, 1178);
+    ctx.lineTo(width - 156, 1178);
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.restore();
 
-    // Matching mini Suntoup + © 2026 M&M seal
-    const kittySvg = `<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 88 88" fill="none">
-      <rect x="8" y="68" width="12" height="7" rx="3.5" fill="#D99A5B" stroke="#4A2F27" stroke-width="2.8"/>
-      <rect x="68" y="68" width="12" height="7" rx="3.5" fill="#D99A5B" stroke="#4A2F27" stroke-width="2.8"/>
-      <rect x="18" y="65" width="52" height="13" rx="5" fill="#E9C393" stroke="#4A2F27" stroke-width="3"/>
-      <path d="M66 64 C77 62 79 49 71 46 C67 45 66 50 69 52" stroke="#4A2F27" stroke-width="6.5" stroke-linecap="round"/>
-      <path d="M66 64 C77 62 79 49 71 46 C67 45 66 50 69 52" stroke="#F3B77B" stroke-width="3.2" stroke-linecap="round"/>
-      <path d="M24 41 L20 22 Q20 19 24 21 L36 31 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2" stroke-linejoin="round"/>
-      <path d="M25 36 L24 26 L31 32 Z" fill="#F2B8A8"/>
-      <path d="M64 41 L68 22 Q68 19 64 21 L52 31 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2" stroke-linejoin="round"/>
-      <path d="M63 36 L64 26 L57 32 Z" fill="#F2B8A8"/>
-      <path d="M20 54 C20 35 30 28 44 28 C58 28 68 35 68 54 C68 65 62 69 44 69 C26 69 20 65 20 54 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2"/>
-      <ellipse cx="44" cy="57" rx="14" ry="8.5" fill="#FFFBF2"/>
-      <path d="M39 30 V35 M44 29 V36 M49 30 V35" stroke="#D98B4E" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M31 28 C26 24 27 16 34 15 C36 9 43 8 44 12 C45 8 52 9 54 15 C61 16 62 24 57 28 Z" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.8" stroke-linejoin="round"/>
-      <rect x="33" y="25" width="22" height="6" rx="3" fill="#F8E7C4" stroke="#4A2F27" stroke-width="2.6"/>
-      <ellipse cx="27" cy="54" rx="5.2" ry="3.2" fill="#F2B8A8" opacity="0.9"/>
-      <ellipse cx="61" cy="54" rx="5.2" ry="3.2" fill="#F2B8A8" opacity="0.9"/>
-      <circle cx="34" cy="48" r="3.4" fill="#4A2F27"/><circle cx="32.9" cy="46.9" r="1.2" fill="#FFFBF2"/>
-      <circle cx="54" cy="48" r="3.4" fill="#4A2F27"/><circle cx="52.9" cy="46.9" r="1.2" fill="#FFFBF2"/>
-      <path d="M42.2 53 L45.8 53 L44 55.2 Z" fill="#E68A7B" stroke="#4A2F27" stroke-width="1.2" stroke-linejoin="round"/>
-      <path d="M39.5 57.5 Q42 60.5 44 57.5 Q46 60.5 48.5 57.5" fill="none" stroke="#4A2F27" stroke-width="2.1" stroke-linecap="round"/>
-      <ellipse cx="32" cy="67" rx="5.5" ry="4" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.6"/>
-      <ellipse cx="56" cy="67" rx="5.5" ry="4" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.6"/>
-    </svg>`;
-
     const stampText = '© 2026 M&M · Baked with Suntoup';
     ctx.font = '700 22px Fredoka, system-ui, sans-serif';
     const stampTextW = ctx.measureText(stampText).width;
-    const iconSize = 52;
+    const iconSize = 48;
     const iconGap = 12;
     const stampStartX = (width - (iconSize + iconGap + stampTextW)) / 2;
+    const stampIconY = SHARE_SITE_URL ? 1192 : 1206;
 
-    await drawSvgMarkup(ctx, kittySvg, stampStartX, 1196, iconSize, iconSize);
+    await drawSvgMarkup(ctx, SUNTOUP_SEAL_SVG, stampStartX, stampIconY, iconSize, iconSize);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = '#4A2F27';
     ctx.font = '700 22px Fredoka, system-ui, sans-serif';
-    ctx.fillText(stampText, stampStartX + iconSize + iconGap, SHARE_SITE_URL ? 1222 : 1230);
+    ctx.fillText(stampText, stampStartX + iconSize + iconGap, stampIconY + 31);
 
     if (SHARE_SITE_URL) {
       ctx.textAlign = 'center';
       ctx.fillStyle = '#6C4B40';
-      ctx.font = '700 18px Nunito, system-ui, sans-serif';
-      ctx.fillText(SHARE_SITE_URL, width / 2, 1252);
+      ctx.font = '700 19px Nunito, system-ui, sans-serif';
+      ctx.fillText(SHARE_SITE_URL, width / 2, stampIconY + 70);
     }
 
     ctx.restore();
@@ -782,17 +804,19 @@ export async function downloadResultCardPng({
       ? `which-dessert-${nameSlug}-${dessertSlug}.png`
       : `which-dessert-${dessertSlug}.png`;
 
-    const dataUrl = canvas.toDataURL('image/png');
-    const link = document.createElement('a');
-    link.download = fileName;
-    link.href = dataUrl;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    return true;
+    const blob = await canvasToBlob(canvas);
+    if (!blob) return null;
+    return { blob, fileName };
   } catch {
-    return false;
+    return null;
   }
+}
+
+export async function downloadResultCardPng(options: ExportCardOptions): Promise<boolean> {
+  const result = await buildResultCardPngBlob(options);
+  if (!result) return false;
+  triggerBlobDownload(result.blob, result.fileName);
+  return true;
 }
 
 export interface ExportReceiptOptions {
@@ -804,15 +828,15 @@ export interface ExportReceiptOptions {
 }
 
 /**
- * Generates a crinkled zigzag-edged Bakery Receipt PNG with transparent margins.
+ * Builds the crinkled zigzag-edged Bakery Receipt PNG as a Blob for sharing or download.
  */
-export async function downloadReceiptCardPng({
+export async function buildReceiptCardPngBlob({
   dessert,
   mode,
   playerName = '',
   bites = 0,
   dessertSvgEl,
-}: ExportReceiptOptions): Promise<boolean> {
+}: ExportReceiptOptions): Promise<GeneratedCardPng | null> {
   try {
     if (document.fonts && document.fonts.ready) {
       await document.fonts.ready;
@@ -824,21 +848,36 @@ export async function downloadReceiptCardPng({
     const extra = RECEIPT_EXTRAS[dessert.id];
     const orderNumber = String(100 + dessert.id * 37 + (mode === 'chaotic' ? 99 : 0)).padStart(4, '0');
 
+    // Pre-compute vertical layout so every combination (name on/off, bites 0..3)
+    // has exact balanced margins above the bottom zigzag edge.
+    const rowCount = bites > 0 ? 5 : 4;
+    const cursorY = cleanName ? 228 : 194;
+    const itemsStartY = cursorY + 350;
+    const rowEndY = itemsStartY + 46 + rowCount * 44;
+    const metaY = rowEndY + 38;
+    const qrY = metaY + 220;
+    const qrSize = 136;
+    const scanLabelY = qrY + qrSize + 40;
+    const stampDividerY = scanLabelY + 24;
+    const stampY = stampDividerY + 18;
+    const siteUrlY = stampY + 66;
+
     const canvasW = 780;
-    const canvasH = bites > 0 ? 1390 : 1344;
     const padX = 36;
     const padTop = 34;
     const paperW = canvasW - padX * 2;
     const toothH = 22;
     const teethCount = 16;
     const toothW = paperW / teethCount;
-    const paperBottomY = canvasH - 36;
+    const bottomContentClearance = 38;
+    const paperBottomY = (SHARE_SITE_URL ? siteUrlY + 6 : stampY + 44) + bottomContentClearance + toothH;
+    const canvasH = paperBottomY + 36;
 
     const canvas = document.createElement('canvas');
     canvas.width = canvasW;
     canvas.height = canvasH;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return false;
+    if (!ctx) return null;
 
     ctx.clearRect(0, 0, canvasW, canvasH);
 
@@ -863,12 +902,12 @@ export async function downloadReceiptCardPng({
     ctx.strokeStyle = '#4A2F27';
     ctx.stroke();
 
-    const drawDashLine = (y: number) => {
+    const drawDashLine = (y: number, alpha = 0.34) => {
       ctx.save();
       ctx.beginPath();
       ctx.setLineDash([10, 9]);
       ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(74, 47, 39, 0.34)';
+      ctx.strokeStyle = `rgba(74, 47, 39, ${alpha})`;
       ctx.moveTo(padX + 44, y);
       ctx.lineTo(padX + paperW - 44, y);
       ctx.stroke();
@@ -880,22 +919,20 @@ export async function downloadReceiptCardPng({
     ctx.textAlign = 'center';
     ctx.fillStyle = '#4A2F27';
     ctx.font = '700 42px Fredoka, system-ui, sans-serif';
-    ctx.fillText("SUNTOUP'S BAKERY", canvasW / 2, 128);
+    ctx.fillText('SUNTOUP’S BAKERY', canvasW / 2, 124);
 
     ctx.fillStyle = '#6C4B40';
     ctx.font = '700 22px Nunito, system-ui, sans-serif';
     ctx.fillText(
       `${mode === 'chaotic' ? 'CHAOTIC COUNTER' : 'COZY COUNTER'} · ORDER #${orderNumber}`,
       canvasW / 2,
-      166
+      162
     );
 
-    let cursorY = 198;
     if (cleanName) {
       ctx.fillStyle = '#9B5E2A';
       ctx.font = '700 26px Fredoka, system-ui, sans-serif';
-      ctx.fillText(`FOR: ${cleanName.toUpperCase()}`, canvasW / 2, 206);
-      cursorY = 230;
+      ctx.fillText(`FOR: ${cleanName.toUpperCase()}`, canvasW / 2, 202);
     }
 
     drawDashLine(cursorY);
@@ -918,7 +955,6 @@ export async function downloadReceiptCardPng({
     ctx.font = '600 26px Fredoka, system-ui, sans-serif';
     ctx.fillText(dessert.title, canvasW / 2, cursorY + 318);
 
-    const itemsStartY = cursorY + 350;
     drawDashLine(itemsStartY);
 
     const rows: Array<[string, string, string?]> = [
@@ -947,7 +983,6 @@ export async function downloadReceiptCardPng({
 
     drawDashLine(rowY - 6);
 
-    const metaY = rowY + 38;
     ctx.textAlign = 'left';
     ctx.font = '700 22px Nunito, system-ui, sans-serif';
     ctx.fillStyle = '#4A2F27';
@@ -962,18 +997,16 @@ export async function downloadReceiptCardPng({
     ctx.textAlign = 'center';
     ctx.fillStyle = '#6C4B40';
     ctx.font = '700 21px Nunito, system-ui, sans-serif';
-    ctx.fillText('TOTAL DUE', canvasW / 2, metaY + 148);
+    ctx.fillText('TOTAL DUE', canvasW / 2, metaY + 146);
 
     ctx.fillStyle = '#4A2F27';
     ctx.font = '700 32px Fredoka, system-ui, sans-serif';
-    ctx.fillText(extra.totalLine, canvasW / 2, metaY + 190, paperW - 90);
+    ctx.fillText(extra.totalLine, canvasW / 2, metaY + 188, paperW - 90);
 
     // Real scannable cocoa-brown QR code pointing to Suntoup's Bakery
-    const qrY = metaY + 216;
-    const qrSize = 132;
     try {
       const qrDataUrl = await QRCode.toDataURL(SHARE_SITE_LINK, {
-        width: 264,
+        width: 272,
         margin: 1,
         color: {
           dark: '#4A2F27',
@@ -985,11 +1018,11 @@ export async function downloadReceiptCardPng({
         const qrImg = new Image();
         qrImg.onload = () => {
           const qx = (canvasW - qrSize) / 2;
-          drawRoundedRect(ctx, qx - 8, qrY - 8, qrSize + 16, qrSize + 16, 16);
+          drawRoundedRect(ctx, qx - 10, qrY - 10, qrSize + 20, qrSize + 20, 18);
           ctx.fillStyle = '#FFFBF2';
           ctx.fill();
           ctx.lineWidth = 3;
-          ctx.strokeStyle = 'rgba(74, 47, 39, 0.28)';
+          ctx.strokeStyle = 'rgba(74, 47, 39, 0.25)';
           ctx.stroke();
           ctx.drawImage(qrImg, qx, qrY, qrSize, qrSize);
           resolve();
@@ -1004,23 +1037,9 @@ export async function downloadReceiptCardPng({
     ctx.textAlign = 'center';
     ctx.fillStyle = '#6C4B40';
     ctx.font = '700 19px Nunito, system-ui, sans-serif';
-    ctx.fillText('Scan to bake your twin!', canvasW / 2, qrY + qrSize + 32);
+    ctx.fillText('Scan to bake your twin!', canvasW / 2, scanLabelY);
 
-    // Matching mini Suntoup + © 2026 M&M stamp
-    const kittySvg = `<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 88 88" fill="none">
-      <rect x="8" y="68" width="12" height="7" rx="3.5" fill="#D99A5B" stroke="#4A2F27" stroke-width="2.8"/>
-      <rect x="68" y="68" width="12" height="7" rx="3.5" fill="#D99A5B" stroke="#4A2F27" stroke-width="2.8"/>
-      <rect x="18" y="65" width="52" height="13" rx="5" fill="#E9C393" stroke="#4A2F27" stroke-width="3"/>
-      <path d="M24 41 L20 22 Q20 19 24 21 L36 31 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2" stroke-linejoin="round"/>
-      <path d="M64 41 L68 22 Q68 19 64 21 L52 31 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2" stroke-linejoin="round"/>
-      <path d="M20 54 C20 35 30 28 44 28 C58 28 68 35 68 54 C68 65 62 69 44 69 C26 69 20 65 20 54 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2"/>
-      <ellipse cx="44" cy="57" rx="14" ry="8.5" fill="#FFFBF2"/>
-      <path d="M31 28 C26 24 27 16 34 15 C36 9 43 8 44 12 C45 8 52 9 54 15 C61 16 62 24 57 28 Z" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.8" stroke-linejoin="round"/>
-      <rect x="33" y="25" width="22" height="6" rx="3" fill="#F8E7C4" stroke="#4A2F27" stroke-width="2.6"/>
-      <circle cx="34" cy="48" r="3.4" fill="#4A2F27"/>
-      <circle cx="54" cy="48" r="3.4" fill="#4A2F27"/>
-      <path d="M39.5 57.5 Q42 60.5 44 57.5 Q46 60.5 48.5 57.5" fill="none" stroke="#4A2F27" stroke-width="2.1" stroke-linecap="round"/>
-    </svg>`;
+    drawDashLine(stampDividerY, 0.2);
 
     const stampText = '© 2026 M&M · Suntoup';
     ctx.font = '700 22px Fredoka, system-ui, sans-serif';
@@ -1028,17 +1047,19 @@ export async function downloadReceiptCardPng({
     const iconSize = 46;
     const iconGap = 10;
     const stampStartX = (canvasW - (iconSize + iconGap + stampTextW)) / 2;
-    const stampY = qrY + qrSize + 52;
 
-    await drawSvgMarkup(ctx, kittySvg, stampStartX, stampY, iconSize, iconSize);
+    await drawSvgMarkup(ctx, SUNTOUP_SEAL_SVG, stampStartX, stampY, iconSize, iconSize);
     ctx.textAlign = 'left';
     ctx.fillStyle = '#4A2F27';
-    ctx.fillText(stampText, stampStartX + iconSize + iconGap, stampY + 24);
+    ctx.font = '700 22px Fredoka, system-ui, sans-serif';
+    ctx.fillText(stampText, stampStartX + iconSize + iconGap, stampY + 29);
 
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#6C4B40';
-    ctx.font = '700 18px Nunito, system-ui, sans-serif';
-    ctx.fillText(SHARE_SITE_URL, canvasW / 2, stampY + 50);
+    if (SHARE_SITE_URL) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#6C4B40';
+      ctx.font = '700 18px Nunito, system-ui, sans-serif';
+      ctx.fillText(SHARE_SITE_URL, canvasW / 2, siteUrlY);
+    }
 
     const dessertSlug = dessert.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const nameSlug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -1046,15 +1067,17 @@ export async function downloadReceiptCardPng({
       ? `bakery-receipt-${nameSlug}-${dessertSlug}.png`
       : `bakery-receipt-${dessertSlug}.png`;
 
-    const dataUrl = canvas.toDataURL('image/png');
-    const link = document.createElement('a');
-    link.download = fileName;
-    link.href = dataUrl;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    return true;
+    const blob = await canvasToBlob(canvas);
+    if (!blob) return null;
+    return { blob, fileName };
   } catch {
-    return false;
+    return null;
   }
+}
+
+export async function downloadReceiptCardPng(options: ExportReceiptOptions): Promise<boolean> {
+  const result = await buildReceiptCardPngBlob(options);
+  if (!result) return false;
+  triggerBlobDownload(result.blob, result.fileName);
+  return true;
 }

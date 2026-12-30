@@ -8,6 +8,7 @@ import {
   LayoutGrid,
   Receipt,
   RotateCcw,
+  Share2,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -15,7 +16,13 @@ import { PEP_TALKS } from '../data/bakeryExtras';
 import { DESSERT_CARD_THEMES } from '../data/dessertThemes';
 import { DESSERTS, type Dessert, type DessertId, type QuizMode } from '../data/quizData';
 import { bakeryAudio } from '../utils/bakeryAudio';
-import { downloadReceiptCardPng, downloadResultCardPng } from '../utils/exportResultCard';
+import {
+  SHARE_SITE_LINK,
+  buildReceiptCardPngBlob,
+  buildResultCardPngBlob,
+  downloadReceiptCardPng,
+  downloadResultCardPng,
+} from '../utils/exportResultCard';
 import { unlockSticker } from '../utils/stickerBook';
 import { CardPatternLayer, CornerMotif } from './CardThemeDecor';
 import { ChefKittyStamp } from './ChefKittyStamp';
@@ -46,6 +53,8 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
   const [copied, setCopied] = useState(false);
   const [savedCard, setSavedCard] = useState(false);
   const [savingCard, setSavingCard] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [sharedStatus, setSharedStatus] = useState<'none' | 'shared' | 'copied'>('none');
   const [hopKey, setHopKey] = useState(0);
   const [bites, setBites] = useState(0);
   const [crumbBurstKey, setCrumbBurstKey] = useState(0);
@@ -150,12 +159,12 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
     }
   };
 
-  const handleCopy = async () => {
+  const buildShareText = () => {
     const lead = cleanName
       ? `${cleanName} got ${dessert.name} — ${dessert.title}!`
       : `I got ${dessert.name} — ${dessert.title}!`;
 
-    const shareText = [
+    return [
       `${lead}${mode === 'chaotic' ? ' (Chaotic mode)' : ''}`,
       dessert.summary,
       `Fluffiness: ${dessert.fluffiness}% · Chaos level: ${dessert.chaosLabel}`,
@@ -164,8 +173,82 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
       `Weakness: ${dessert.weakness}`,
       `Best dessert friend: ${bestFriend.name}`,
       `Bakery rival: ${rival.name}`,
-      'Take the quiz at Suntoup’s Bakery: https://suntoupsbakery.netlify.app',
+      `Take the quiz at Suntoup’s Bakery: ${SHARE_SITE_LINK}`,
     ].join('\n');
+  };
+
+  const handleShare = async () => {
+    if (sharing) return;
+    setSharing(true);
+    const shortLead = cleanName
+      ? `${cleanName} got ${dessert.name} — ${dessert.title} at Suntoup’s Bakery!`
+      : `I got ${dessert.name} — ${dessert.title} at Suntoup’s Bakery! What dessert are you?`;
+
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        const generated =
+          cardStyle === 'receipt'
+            ? await buildReceiptCardPngBlob({
+                dessert,
+                mode,
+                playerName: cleanName,
+                bites,
+                dessertSvgEl: dessertSvgRef.current,
+              })
+            : await buildResultCardPngBlob({
+                dessert,
+                mode,
+                playerName: cleanName,
+                dessertSvgEl: dessertSvgRef.current,
+                friendSvgEl: friendSvgRef.current,
+                rivalSvgEl: rivalSvgRef.current,
+              });
+
+        const file = generated
+          ? new File([generated.blob], generated.fileName, { type: 'image/png' })
+          : null;
+
+        const canShareFiles =
+          file !== null &&
+          typeof navigator.canShare === 'function' &&
+          navigator.canShare({ files: [file] });
+
+        if (canShareFiles && file) {
+          await navigator.share({
+            title: 'Suntoup’s Bakery · Which Dessert Are You?',
+            text: shortLead,
+            url: SHARE_SITE_LINK,
+            files: [file],
+          });
+        } else {
+          await navigator.share({
+            title: 'Suntoup’s Bakery · Which Dessert Are You?',
+            text: shortLead,
+            url: SHARE_SITE_LINK,
+          });
+        }
+        setSharedStatus('shared');
+        window.setTimeout(() => setSharedStatus('none'), 2400);
+      } else {
+        await handleCopy();
+        setSharedStatus('copied');
+        window.setTimeout(() => setSharedStatus('none'), 2400);
+      }
+    } catch (err) {
+      // User closing the native share sheet is normal — do nothing
+      const isAbort = err instanceof Error && err.name === 'AbortError';
+      if (!isAbort) {
+        await handleCopy();
+        setSharedStatus('copied');
+        window.setTimeout(() => setSharedStatus('none'), 2400);
+      }
+    } finally {
+      setSharing(false);
+    }
+  };
+
+  const handleCopy = async () => {
+    const shareText = buildShareText();
 
     let didCopy = false;
     try {
@@ -605,6 +688,25 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
 
         {/* Action buttons */}
         <div className="mt-7 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3.5">
+          <button
+            type="button"
+            onClick={handleShare}
+            disabled={sharing}
+            className="jelly-btn shadow-bakery-press inline-flex min-h-[54px] w-full sm:w-auto cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#F2B8A8] border-[3px] border-[#4A2F27] px-6 py-3 font-display text-xl font-semibold text-[#4A2F27] hover:bg-[#F5C5B7] whitespace-nowrap disabled:opacity-70"
+          >
+            {sharedStatus !== 'none' ? (
+              <>
+                <Check className="h-5 w-5 stroke-[2.8]" aria-hidden="true" />
+                <span>{sharedStatus === 'shared' ? 'Shared!' : 'Link copied!'}</span>
+              </>
+            ) : (
+              <>
+                <Share2 className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
+                <span>{sharing ? 'Preparing...' : 'Share'}</span>
+              </>
+            )}
+          </button>
+
           <button
             type="button"
             onClick={handleSaveCard}

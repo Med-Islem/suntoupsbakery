@@ -65,7 +65,7 @@ export function ReceiptCardView({
       </svg>
 
       {/* Main cream thermal-paper receipt body */}
-      <div className="bg-[#FFFBF2] px-6 py-5 sm:px-8 text-left text-[#4A2F27] border-x-[2.5px] border-[#4A2F27]/20">
+      <div className="bg-[#FFFBF2] px-6 py-6 sm:px-8 text-left text-[#4A2F27] border-x-[2.5px] border-[#4A2F27]/20">
         {/* Header */}
         <div className="text-center">
           <p className="font-display text-2xl font-bold tracking-wide text-[#4A2F27]">
@@ -167,15 +167,15 @@ export function ReceiptCardView({
         </div>
 
         {/* Real scannable cocoa-brown QR code */}
-        <div className="mt-4 flex flex-col items-center gap-1.5 text-center">
+        <div className="mt-5 flex flex-col items-center gap-2 text-center">
           {qrDataUrl && (
-            <div className="rounded-xl border-2 border-[#4A2F27]/25 bg-[#FFFBF2] p-1.5">
+            <div className="rounded-xl border-2 border-[#4A2F27]/25 bg-[#FFFBF2] p-2">
               <img
                 src={qrDataUrl}
                 alt={`QR code linking to ${SHARE_SITE_URL}`}
-                width={92}
-                height={92}
-                className="h-23 w-23"
+                width={96}
+                height={96}
+                className="h-24 w-24"
               />
             </div>
           )}
@@ -184,17 +184,24 @@ export function ReceiptCardView({
           </span>
         </div>
 
+        <hr className="mt-4 mb-3.5 border-t-2 border-dashed border-[#4A2F27]/20" />
+
         {/* Tiny Suntoup stamp + site URL at bottom */}
-        <div className="mt-3 flex flex-col items-center justify-center text-center">
+        <div className="flex flex-col items-center justify-center gap-1.5 text-center">
           <div className="flex items-center justify-center gap-2">
-            <ChefKittyArt size={36} blink />
+            <ChefKittyArt size={38} blink />
             <span className="font-display text-base font-bold text-[#4A2F27]">
               © 2026 M&amp;M · Suntoup
             </span>
           </div>
-          <span className="text-sm font-bold text-[#6C4B40]">
+          <a
+            href={SHARE_SITE_LINK}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm font-bold text-[#6C4B40] underline decoration-[#6C4B40]/35 underline-offset-4 hover:text-[#4A2F27] hover:decoration-[#4A2F27]"
+          >
             {SHARE_SITE_URL}
-          </span>
+          </a>
         </div>
       </div>
 

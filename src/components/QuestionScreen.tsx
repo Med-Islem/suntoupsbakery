@@ -139,37 +139,37 @@ export function QuestionScreen({
   const trayFilled = Math.min(totalQuestions, answeredCount);
 
   return (
-    <div className="relative z-10 flex min-h-dvh w-full flex-col items-center px-4 py-6 sm:px-6 sm:py-8">
-      <div className="flex w-full max-w-2xl flex-col gap-5 sm:gap-6">
+    <div className="relative z-10 flex min-h-dvh w-full flex-col items-center px-3.5 py-3 sm:px-6 sm:py-4">
+      <div className="flex w-full max-w-2xl flex-col gap-2.5 sm:gap-3.5">
         {/* Top bar: Back button + quiet title (or chaotic caution ribbon!) */}
-        <header className="flex items-center justify-between gap-4 pr-14 sm:pr-44 lg:pr-0">
+        <header className="flex items-center justify-between gap-3 pr-14 sm:pr-44 lg:pr-0">
           <button
             type="button"
             onClick={handleBackClick}
-            className="jelly-btn shadow-vanilla-btn inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-[#F8E7C4] border-[2.5px] border-[#4A2F27] px-4 py-2 text-base font-bold text-[#4A2F27] hover:bg-[#FBF0D9] whitespace-nowrap shrink-0"
+            className="jelly-btn shadow-vanilla-btn inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full bg-[#F8E7C4] border-[2.5px] border-[#4A2F27] px-3.5 py-1.5 text-sm sm:text-base font-bold text-[#4A2F27] hover:bg-[#FBF0D9] whitespace-nowrap shrink-0"
           >
-            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+            <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
             <span>Back</span>
           </button>
 
           {isChaotic ? (
-            <span className="chaos-tape rotate-1 rounded-full px-3.5 py-1 font-display text-sm sm:text-base font-bold text-[#4A2F27] truncate">
+            <span className="chaos-tape rotate-1 rounded-full px-3 py-0.5 font-display text-xs sm:text-sm font-bold text-[#4A2F27] truncate">
               ★ CHAOTIC ORDER ★
             </span>
           ) : (
-            <span className="font-display text-base sm:text-lg font-semibold text-[#6C4B40] truncate">
+            <span className="font-display text-sm sm:text-base font-semibold text-[#6C4B40] truncate">
               Which Dessert Are You?
             </span>
           )}
         </header>
 
-        {/* Baking tray progress bar (cookies are squishy!) */}
+        {/* Compact single-row baking tray progress bar (cookies are squishy!) */}
         <BakingTrayProgress total={totalQuestions} filled={trayFilled} chaotic={isChaotic} />
 
         {/* Question prompt + peeking reacting mascot */}
         <main className="flex flex-col">
           {/* Tiny peeking mascot & live speech bubble */}
-          <div className="flex items-center justify-center gap-3 mt-1" aria-live="polite">
+          <div className="flex items-center justify-center gap-2.5" aria-live="polite">
             <div
               key={`mascot-${peekingDessertId}-${reactionKey}`}
               className={
@@ -182,62 +182,65 @@ export function QuestionScreen({
             >
               <DessertArt
                 id={peekingDessertId}
-                size={64}
+                size={48}
                 blink
-                className={`h-14 w-14 sm:h-16 sm:w-16 ${isChaotic ? '-rotate-12' : ''}`}
+                className={`h-10 w-10 sm:h-12 sm:w-12 ${isChaotic ? '-rotate-12' : ''}`}
               />
             </div>
 
             <div
               key={`bubble-${reactionKey}`}
-              className={`animate-speech-pop relative rounded-2xl border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] px-4 py-2 shadow-bakery-sm ${
+              className={`animate-speech-pop relative rounded-2xl border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] px-3 py-1 sm:px-4 sm:py-1.5 shadow-bakery-sm ${
                 isChaotic ? 'rotate-1' : ''
               }`}
             >
               {/* Little speech pointer */}
               <span
-                className="absolute -left-[9px] top-1/2 -translate-y-1/2 h-3.5 w-3.5 rotate-45 border-l-[2.5px] border-b-[2.5px] border-[#4A2F27] bg-[#FFFBF2]"
+                className="absolute -left-[8px] top-1/2 -translate-y-1/2 h-3 w-3 rotate-45 border-l-[2.5px] border-b-[2.5px] border-[#4A2F27] bg-[#FFFBF2]"
                 aria-hidden="true"
               />
-              <p className="relative font-display text-base sm:text-lg font-semibold text-[#4A2F27]">
+              <p className="relative font-display text-sm sm:text-base font-semibold text-[#4A2F27]">
                 {reactionText}
               </p>
             </div>
           </div>
 
-          <div key={`prompt-${question.id}`} className="animate-fade-rise relative text-center my-2 sm:my-3">
-            {/* Playful Suntoup guest appearance sneaking in on select questions */}
-            {showSuntoupCameo && (
-              <div className="mb-2 flex items-center justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSuntoupHopKey((k) => k + 1);
-                    bakeryAudio.playPurr();
-                  }}
-                  aria-label="Tap Suntoup peeking into the quiz for a purr"
-                  title="psst! tap Suntoup!"
-                  className="cursor-pointer rounded-full transition-transform hover:scale-110 focus-visible:outline-offset-2"
-                >
-                  <div key={suntoupHopKey} className={suntoupHopKey > 0 ? (isChaotic ? 'animate-chaos-spin' : 'animate-chosen-bounce') : ''}>
-                    <ChefKittyArt size={44} blink chaotic={isChaotic} />
-                  </div>
-                </button>
-                <span
-                  className={`animate-speech-pop rounded-full border-2 border-[#4A2F27] px-3 py-0.5 font-display text-sm font-bold text-[#4A2F27] shadow-bakery-sm ${
-                    isChaotic ? 'bg-[#F2B8A8] -rotate-2' : 'bg-[#F8E7C4]'
-                  }`}
-                >
-                  {suntoupLine}
-                </span>
-              </div>
-            )}
+          <div key={`prompt-${question.id}`} className="animate-fade-rise relative text-center my-1.5 sm:my-2.5">
+            {/* Counter + optional inline Suntoup cameo so answers never jump down */}
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <p className="text-sm sm:text-base font-bold text-[#6C4B40]">
+                Question {questionIndex + 1} of {totalQuestions}
+              </p>
 
-            <p className="text-base font-bold text-[#6C4B40]">
-              Question {questionIndex + 1} of {totalQuestions}
-            </p>
+              {showSuntoupCameo && (
+                <div className="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSuntoupHopKey((k) => k + 1);
+                      bakeryAudio.playPurr();
+                    }}
+                    aria-label="Tap Suntoup peeking into the quiz for a purr"
+                    title="psst! tap Suntoup!"
+                    className="cursor-pointer rounded-full transition-transform hover:scale-110 focus-visible:outline-offset-2"
+                  >
+                    <div key={suntoupHopKey} className={suntoupHopKey > 0 ? (isChaotic ? 'animate-chaos-spin' : 'animate-chosen-bounce') : ''}>
+                      <ChefKittyArt size={32} blink chaotic={isChaotic} />
+                    </div>
+                  </button>
+                  <span
+                    className={`animate-speech-pop rounded-full border-2 border-[#4A2F27] px-2.5 py-0.5 font-display text-xs sm:text-sm font-bold text-[#4A2F27] shadow-bakery-sm ${
+                      isChaotic ? 'bg-[#F2B8A8] -rotate-2' : 'bg-[#F8E7C4]'
+                    }`}
+                  >
+                    {suntoupLine}
+                  </span>
+                </div>
+              )}
+            </div>
+
             <h1
-              className={`mt-1.5 font-display text-[clamp(1.75rem,5vw,2.45rem)] font-bold leading-[1.15] text-[#4A2F27] ${
+              className={`mt-1 font-display text-[clamp(1.35rem,4.2vw,2.05rem)] font-bold leading-[1.15] text-[#4A2F27] ${
                 isChaotic ? (questionIndex % 2 === 0 ? '-rotate-[0.8deg]' : 'rotate-[0.8deg]') : ''
               }`}
             >
@@ -246,7 +249,7 @@ export function QuestionScreen({
           </div>
 
           <div
-            className="mt-3 sm:mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4"
+            className="mt-2 sm:mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3"
             role="group"
             aria-label={`Answer choices for question ${questionIndex + 1}`}
           >
@@ -267,7 +270,7 @@ export function QuestionScreen({
                     ...(isChaotic ? { ['--chaos-tilt' as string]: tilt } : undefined),
                   }}
                   aria-pressed={isHighlighted}
-                  className={`group relative flex min-h-[92px] sm:min-h-[108px] w-full cursor-pointer items-center gap-4 rounded-3xl border-[3px] px-5 py-4 text-left transition-colors duration-150 ${
+                  className={`group relative flex min-h-[62px] sm:min-h-[82px] w-full cursor-pointer items-center gap-3 rounded-2xl sm:rounded-3xl border-[2.5px] sm:border-[3px] px-3.5 py-2.5 sm:px-4 sm:py-3 text-left transition-colors duration-150 ${
                     isChaotic ? 'chaos-card-tilt ' : ''
                   }${
                     isJustChosen
@@ -310,18 +313,18 @@ export function QuestionScreen({
 
                   {/* Option badge (letter or check) */}
                   <span
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-[2.5px] border-[#4A2F27] font-display text-lg font-bold transition-transform duration-150 group-hover:scale-105 ${
+                    className={`flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl border-[2.5px] border-[#4A2F27] font-display text-base sm:text-lg font-bold transition-transform duration-150 group-hover:scale-105 ${
                       isHighlighted
                         ? 'bg-[#FFFBF2] text-[#4A2F27]'
                         : 'bg-[#FFF6E9] text-[#4A2F27]'
                     }`}
                     aria-hidden="true"
                   >
-                    {isHighlighted ? <Check className="h-5 w-5 stroke-[3]" /> : OPTION_LETTERS[idx]}
+                    {isHighlighted ? <Check className="h-4 w-4 sm:h-5 sm:w-5 stroke-[3]" /> : OPTION_LETTERS[idx]}
                   </span>
 
                   {/* Answer text */}
-                  <span className="text-[17px] sm:text-lg font-bold leading-snug text-[#4A2F27]">
+                  <span className="text-[15px] sm:text-base font-bold leading-snug text-[#4A2F27]">
                     {option.text}
                   </span>
                 </button>
@@ -329,7 +332,7 @@ export function QuestionScreen({
             })}
           </div>
 
-          <p className="mt-5 text-center text-base font-medium text-[#6C4B40]/85">
+          <p className="mt-3 text-center text-sm sm:text-base font-medium text-[#6C4B40]/85">
             Tap any cookie on the tray for a squish.{' '}
             <span className="hidden sm:inline">Keys 1–4 pick an answer.</span>
           </p>

@@ -10,7 +10,7 @@ interface BakingTrayProgressProps {
 const CHAOTIC_TILTS = [-14, 11, -7, 16, -12, 9, -15, 13, -8, 15, -10, 12, -16, 8, -11];
 
 /**
- * Progress bar shaped like a baking tray filling with cute squishy chocolate chip cookies.
+ * Compact single-row baking tray progress bar filling with squishy cookies.
  * Slightly tilted and extra-bouncy in Chaotic mode!
  */
 export function BakingTrayProgress({ total, filled, chaotic = false }: BakingTrayProgressProps) {
@@ -37,24 +37,23 @@ export function BakingTrayProgress({ total, filled, chaotic = false }: BakingTra
       aria-valuemax={total}
       aria-label={`${filled} of ${total} questions answered`}
     >
-      <div className="mb-2 flex items-center justify-between px-1">
-        <span className={`font-display text-base font-semibold text-[#4A2F27] ${chaotic ? '-rotate-1' : ''}`}>
+      <div className="mb-1 flex items-center justify-between px-1">
+        <span className={`font-display text-sm sm:text-base font-semibold text-[#4A2F27] ${chaotic ? '-rotate-1' : ''}`}>
           {chaotic ? 'Chaotic baking tray!' : 'Baking tray'}
         </span>
-        <span className="text-base font-bold text-[#6C4B40] tabular-nums">
+        <span className="text-sm sm:text-base font-bold text-[#6C4B40] tabular-nums">
           {filled} of {total}
         </span>
       </div>
 
-      {/* Metal baking tray rim */}
+      {/* Metal baking tray rim (single compact row even on mobile so answers stay on screen) */}
       <div
-        className={`relative rounded-2xl border-[3px] border-[#4A2F27] p-2 shadow-bakery-sm transition-transform duration-300 ${
-          chaotic ? 'bg-[#E3B59B] -rotate-[0.6deg]' : 'bg-[#D8C1A1]'
+        className={`relative rounded-2xl border-[2.5px] sm:border-[3px] border-[#4A2F27] p-1 sm:p-1.5 shadow-bakery-sm transition-transform duration-300 ${
+          chaotic ? 'bg-[#E3B59B] -rotate-[0.5deg]' : 'bg-[#D8C1A1]'
         }`}
       >
-        {/* Subtle parchment sheet inside */}
         <div
-          className={`grid grid-cols-5 sm:grid-cols-15 gap-1.5 rounded-xl border-2 px-2 py-2.5 place-items-center ${
+          className={`grid grid-cols-15 gap-0.5 sm:gap-1.5 rounded-xl border-2 px-1 py-1.5 sm:px-2 sm:py-2 place-items-center ${
             chaotic ? 'bg-[#FFF7EA] border-[#C89477]' : 'bg-[#FFFBF2] border-[#C8B08E]'
           }`}
         >
@@ -67,7 +66,7 @@ export function BakingTrayProgress({ total, filled, chaotic = false }: BakingTra
             return (
               <div
                 key={idx}
-                className={`relative flex h-7 w-7 sm:h-6 sm:w-6 items-center justify-center rounded-full border-2 border-dashed ${
+                className={`relative flex h-4.5 w-4.5 sm:h-6 sm:w-6 items-center justify-center rounded-full border border-dashed sm:border-2 ${
                   chaotic ? 'border-[#D6A58C]' : 'border-[#D6BE9C]'
                 }`}
               >
@@ -77,12 +76,12 @@ export function BakingTrayProgress({ total, filled, chaotic = false }: BakingTra
                     onClick={() => handleCookieSquish(idx)}
                     aria-label={`Squish cookie ${idx + 1}`}
                     style={chaotic ? { transform: `rotate(${tiltDeg}deg)` } : undefined}
-                    className="flex h-7 w-7 sm:h-6 sm:w-6 cursor-pointer items-center justify-center rounded-full focus-visible:outline-offset-2"
+                    className="flex h-4.5 w-4.5 sm:h-6 sm:w-6 cursor-pointer items-center justify-center rounded-full focus-visible:outline-offset-2"
                   >
                     <svg
                       key={squishKey}
                       viewBox="0 0 28 28"
-                      className={`h-6 w-6 sm:h-5.5 sm:w-5.5 transition-transform hover:scale-115 ${
+                      className={`h-4 w-4 sm:h-5.5 sm:w-5.5 transition-transform hover:scale-115 ${
                         squishKey > 0
                           ? chaotic
                             ? 'animate-chaos-spin'

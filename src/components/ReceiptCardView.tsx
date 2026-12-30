@@ -1,6 +1,8 @@
-import type { RefObject } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
+import QRCode from 'qrcode';
 import { RECEIPT_EXTRAS } from '../data/bakeryExtras';
 import { DESSERTS, type Dessert, type QuizMode } from '../data/quizData';
+import { SHARE_SITE_LINK, SHARE_SITE_URL } from '../utils/exportResultCard';
 import { ChefKittyArt } from './ChefKittyStamp';
 import { DessertArt, type TossedSprinkle } from './DessertArt';
 
@@ -13,8 +15,6 @@ interface ReceiptCardViewProps {
   svgRef?: RefObject<SVGSVGElement | null>;
   onBounce: () => void;
 }
-
-const BARCODE_WIDTHS = [3, 1, 2, 4, 1, 2, 1, 3, 2, 1, 4, 1, 2, 3, 1, 2, 1, 3, 2, 1, 2, 4, 1, 3];
 
 /**
  * Cute crinkled café-receipt presentation of the quiz result.
@@ -32,6 +32,24 @@ export function ReceiptCardView({
   const rival = DESSERTS[dessert.rivalId];
   const extra = RECEIPT_EXTRAS[dessert.id];
   const orderNumber = String(100 + dessert.id * 37 + (mode === 'chaotic' ? 99 : 0)).padStart(4, '0');
+  const [qrDataUrl, setQrDataUrl] = useState<string>('');
+
+  useEffect(() => {
+    let active = true;
+    QRCode.toDataURL(SHARE_SITE_LINK, {
+      width: 220,
+      margin: 1,
+      color: { dark: '#4A2F27', light: '#FFFBF2' },
+      errorCorrectionLevel: 'M',
+    })
+      .then((url) => {
+        if (active) setQrDataUrl(url);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <section
@@ -51,7 +69,7 @@ export function ReceiptCardView({
         {/* Header */}
         <div className="text-center">
           <p className="font-display text-2xl font-bold tracking-wide text-[#4A2F27]">
-            SWEET TWIN BAKERY
+            SUNTOUP’S BAKERY
           </p>
           <p className="text-base font-semibold text-[#6C4B40]">
             {mode === 'chaotic' ? 'CHAOTIC COUNTER · ORDER #' : 'COZY COUNTER · ORDER #'}{orderNumber}
@@ -148,22 +166,34 @@ export function ReceiptCardView({
           </p>
         </div>
 
-        {/* Playful barcode */}
-        <div className="mt-4 flex h-10 items-stretch justify-center gap-[3px]" aria-hidden="true">
-          {BARCODE_WIDTHS.map((w, idx) => (
-            <span
-              key={idx}
-              className="block rounded-[1px] bg-[#4A2F27]"
-              style={{ width: `${w}px`, opacity: idx % 3 === 0 ? 0.85 : 0.6 }}
-            />
-          ))}
+        {/* Real scannable cocoa-brown QR code */}
+        <div className="mt-4 flex flex-col items-center gap-1.5 text-center">
+          {qrDataUrl && (
+            <div className="rounded-xl border-2 border-[#4A2F27]/25 bg-[#FFFBF2] p-1.5">
+              <img
+                src={qrDataUrl}
+                alt={`QR code linking to ${SHARE_SITE_URL}`}
+                width={92}
+                height={92}
+                className="h-23 w-23"
+              />
+            </div>
+          )}
+          <span className="text-sm font-bold text-[#6C4B40]">
+            Scan to bake your twin!
+          </span>
         </div>
 
-        {/* Tiny Suntoup stamp at bottom */}
-        <div className="mt-4 flex items-center justify-center gap-2 text-center">
-          <ChefKittyArt size={36} blink />
-          <span className="font-display text-base font-bold text-[#4A2F27]">
-            © 2026 M&amp;M · Suntoup
+        {/* Tiny Suntoup stamp + site URL at bottom */}
+        <div className="mt-3 flex flex-col items-center justify-center text-center">
+          <div className="flex items-center justify-center gap-2">
+            <ChefKittyArt size={36} blink />
+            <span className="font-display text-base font-bold text-[#4A2F27]">
+              © 2026 M&amp;M · Suntoup
+            </span>
+          </div>
+          <span className="text-sm font-bold text-[#6C4B40]">
+            {SHARE_SITE_URL}
           </span>
         </div>
       </div>

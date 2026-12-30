@@ -1,12 +1,13 @@
+import QRCode from 'qrcode';
 import { RECEIPT_EXTRAS } from '../data/bakeryExtras';
 import { DESSERT_CARD_THEMES, type CornerMotifKind, type DessertCardTheme } from '../data/dessertThemes';
 import { DESSERTS, type Dessert, type QuizMode } from '../data/quizData';
 
 /**
- * Optional: paste your final live domain here after deploying (e.g. "whichdessert.com")
- * so every downloaded Postcard & Bakery Receipt PNG subtly includes your link.
+ * Live public domain stamped subtly onto downloaded Postcard & Bakery Receipt PNGs.
  */
-export const SHARE_SITE_URL = '';
+export const SHARE_SITE_URL = 'suntoupsbakery.netlify.app';
+export const SHARE_SITE_LINK = 'https://suntoupsbakery.netlify.app';
 
 function drawRoundedRect(
   ctx: CanvasRenderingContext2D,
@@ -824,7 +825,7 @@ export async function downloadReceiptCardPng({
     const orderNumber = String(100 + dessert.id * 37 + (mode === 'chaotic' ? 99 : 0)).padStart(4, '0');
 
     const canvasW = 780;
-    const canvasH = bites > 0 ? 1290 : 1244;
+    const canvasH = bites > 0 ? 1390 : 1344;
     const padX = 36;
     const padTop = 34;
     const paperW = canvasW - padX * 2;
@@ -879,7 +880,7 @@ export async function downloadReceiptCardPng({
     ctx.textAlign = 'center';
     ctx.fillStyle = '#4A2F27';
     ctx.font = '700 42px Fredoka, system-ui, sans-serif';
-    ctx.fillText('SWEET TWIN BAKERY', canvasW / 2, 128);
+    ctx.fillText("SUNTOUP'S BAKERY", canvasW / 2, 128);
 
     ctx.fillStyle = '#6C4B40';
     ctx.font = '700 22px Nunito, system-ui, sans-serif';
@@ -967,17 +968,43 @@ export async function downloadReceiptCardPng({
     ctx.font = '700 32px Fredoka, system-ui, sans-serif';
     ctx.fillText(extra.totalLine, canvasW / 2, metaY + 190, paperW - 90);
 
-    // Playful barcode
-    const barcodeWidths = [6, 3, 4, 8, 3, 5, 3, 7, 4, 3, 8, 3, 5, 6, 3, 4, 3, 7, 4, 3, 5, 8, 3, 6];
-    const barGap = 5;
-    const totalBarW = barcodeWidths.reduce((s, w) => s + w, 0) + barGap * (barcodeWidths.length - 1);
-    let bx = (canvasW - totalBarW) / 2;
-    const by = metaY + 218;
-    barcodeWidths.forEach((bw, idx) => {
-      ctx.fillStyle = idx % 3 === 0 ? '#4A2F27' : 'rgba(74, 47, 39, 0.72)';
-      ctx.fillRect(bx, by, bw, 56);
-      bx += bw + barGap;
-    });
+    // Real scannable cocoa-brown QR code pointing to Suntoup's Bakery
+    const qrY = metaY + 216;
+    const qrSize = 132;
+    try {
+      const qrDataUrl = await QRCode.toDataURL(SHARE_SITE_LINK, {
+        width: 264,
+        margin: 1,
+        color: {
+          dark: '#4A2F27',
+          light: '#FFFBF2',
+        },
+        errorCorrectionLevel: 'M',
+      });
+      await new Promise<void>((resolve) => {
+        const qrImg = new Image();
+        qrImg.onload = () => {
+          const qx = (canvasW - qrSize) / 2;
+          drawRoundedRect(ctx, qx - 8, qrY - 8, qrSize + 16, qrSize + 16, 16);
+          ctx.fillStyle = '#FFFBF2';
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = 'rgba(74, 47, 39, 0.28)';
+          ctx.stroke();
+          ctx.drawImage(qrImg, qx, qrY, qrSize, qrSize);
+          resolve();
+        };
+        qrImg.onerror = () => resolve();
+        qrImg.src = qrDataUrl;
+      });
+    } catch {
+      // Leave clean space if QR generation fails
+    }
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#6C4B40';
+    ctx.font = '700 19px Nunito, system-ui, sans-serif';
+    ctx.fillText('Scan to bake your twin!', canvasW / 2, qrY + qrSize + 32);
 
     // Matching mini Suntoup + © 2026 M&M stamp
     const kittySvg = `<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 88 88" fill="none">
@@ -1001,19 +1028,17 @@ export async function downloadReceiptCardPng({
     const iconSize = 46;
     const iconGap = 10;
     const stampStartX = (canvasW - (iconSize + iconGap + stampTextW)) / 2;
-    const stampY = by + 76;
+    const stampY = qrY + qrSize + 52;
 
     await drawSvgMarkup(ctx, kittySvg, stampStartX, stampY, iconSize, iconSize);
     ctx.textAlign = 'left';
     ctx.fillStyle = '#4A2F27';
-    ctx.fillText(stampText, stampStartX + iconSize + iconGap, SHARE_SITE_URL ? stampY + 24 : stampY + 32);
+    ctx.fillText(stampText, stampStartX + iconSize + iconGap, stampY + 24);
 
-    if (SHARE_SITE_URL) {
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#6C4B40';
-      ctx.font = '700 18px Nunito, system-ui, sans-serif';
-      ctx.fillText(SHARE_SITE_URL, canvasW / 2, stampY + 50);
-    }
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#6C4B40';
+    ctx.font = '700 18px Nunito, system-ui, sans-serif';
+    ctx.fillText(SHARE_SITE_URL, canvasW / 2, stampY + 50);
 
     const dessertSlug = dessert.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const nameSlug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

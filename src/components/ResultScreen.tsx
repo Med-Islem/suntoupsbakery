@@ -164,7 +164,7 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
       `Weakness: ${dessert.weakness}`,
       `Best dessert friend: ${bestFriend.name}`,
       `Bakery rival: ${rival.name}`,
-      'Take the "Which Dessert Are You?" quiz!',
+      'Take the quiz at Suntoup’s Bakery: https://suntoupsbakery.netlify.app',
     ].join('\n');
 
     let didCopy = false;

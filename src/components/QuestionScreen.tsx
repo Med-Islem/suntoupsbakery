@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check } from 'lucide-react';
-import { SUNTOUP_QUIZ_LINES } from '../data/bakeryExtras';
+import {
+  CHAOTIC_IDLE_WHISPERS,
+  SUNTOUP_CHAOTIC_LINES,
+  SUNTOUP_QUIZ_LINES,
+} from '../data/bakeryExtras';
 import {
   IDLE_MASCOT_WHISPERS,
   MASCOT_REACTIONS,
@@ -37,6 +41,8 @@ const HEARTS = [
   { x: '20px', y: '-28px', r: '14deg', color: '#C7D6B0', size: 13, delay: '80ms' },
 ];
 
+const CHAOTIC_CARD_TILTS = ['-1.9deg', '1.6deg', '1.3deg', '-1.7deg'];
+
 export function QuestionScreen({
   question,
   questionIndex,
@@ -49,15 +55,20 @@ export function QuestionScreen({
   onBack,
   onAdvanceComplete,
 }: QuestionScreenProps) {
+  const isChaotic = mode === 'chaotic';
+  const idleWhispers = isChaotic ? CHAOTIC_IDLE_WHISPERS : IDLE_MASCOT_WHISPERS;
   const [animatingOptionId, setAnimatingOptionId] = useState<string | null>(null);
-  const [reactionText, setReactionText] = useState<string>(IDLE_MASCOT_WHISPERS[0]);
+  const [reactionText, setReactionText] = useState<string>(idleWhispers[0]);
   const [reactionKey, setReactionKey] = useState(0);
-  const [peekingDessertId, setPeekingDessertId] = useState<DessertId>(mode === 'chaotic' ? 7 : 1);
+  const [peekingDessertId, setPeekingDessertId] = useState<DessertId>(isChaotic ? 7 : 1);
   const [suntoupHopKey, setSuntoupHopKey] = useState(0);
   const advanceTimerRef = useRef<number | null>(null);
   const isAdvancingRef = useRef(false);
-  const showSuntoupCameo = questionIndex === 2 || questionIndex === 6 || questionIndex === 10 || questionIndex === 13;
-  const suntoupLine = SUNTOUP_QUIZ_LINES[(questionIndex + suntoupHopKey) % SUNTOUP_QUIZ_LINES.length];
+  const showSuntoupCameo = isChaotic
+    ? questionIndex === 1 || questionIndex === 4 || questionIndex === 7 || questionIndex === 10 || questionIndex === 13
+    : questionIndex === 2 || questionIndex === 6 || questionIndex === 10 || questionIndex === 13;
+  const suntoupPool = isChaotic ? SUNTOUP_CHAOTIC_LINES : SUNTOUP_QUIZ_LINES;
+  const suntoupLine = suntoupPool[(questionIndex + suntoupHopKey) % suntoupPool.length];
 
   // Reset transition lock when question changes
   useEffect(() => {
@@ -74,9 +85,9 @@ export function QuestionScreen({
   // Give a gentle rotating idle whisper when arriving on a new question without a fresh pick
   useEffect(() => {
     if (animatingOptionId === null && reactionKey === 0) {
-      setReactionText(IDLE_MASCOT_WHISPERS[questionIndex % IDLE_MASCOT_WHISPERS.length]);
+      setReactionText(idleWhispers[questionIndex % idleWhispers.length]);
     }
-  }, [questionIndex, animatingOptionId, reactionKey]);
+  }, [questionIndex, animatingOptionId, reactionKey, idleWhispers]);
 
   const handleOptionClick = (option: QuizOption) => {
     if (isAdvancingRef.current) return;
@@ -128,9 +139,9 @@ export function QuestionScreen({
   const trayFilled = Math.min(totalQuestions, answeredCount);
 
   return (
-    <div className="flex min-h-dvh w-full flex-col items-center px-4 py-6 sm:px-6 sm:py-8">
+    <div className="relative z-10 flex min-h-dvh w-full flex-col items-center px-4 py-6 sm:px-6 sm:py-8">
       <div className="flex w-full max-w-2xl flex-col gap-5 sm:gap-6">
-        {/* Top bar: Back button + quiet title */}
+        {/* Top bar: Back button + quiet title (or chaotic caution ribbon!) */}
         <header className="flex items-center justify-between gap-4 pr-14 sm:pr-44 lg:pr-0">
           <button
             type="button"
@@ -141,13 +152,19 @@ export function QuestionScreen({
             <span>Back</span>
           </button>
 
-          <span className="font-display text-base sm:text-lg font-semibold text-[#6C4B40] truncate">
-            {mode === 'chaotic' ? 'Chaotic bakery mode' : 'Which Dessert Are You?'}
-          </span>
+          {isChaotic ? (
+            <span className="chaos-tape rotate-1 rounded-full px-3.5 py-1 font-display text-sm sm:text-base font-bold text-[#4A2F27] truncate">
+              ★ CHAOTIC ORDER ★
+            </span>
+          ) : (
+            <span className="font-display text-base sm:text-lg font-semibold text-[#6C4B40] truncate">
+              Which Dessert Are You?
+            </span>
+          )}
         </header>
 
         {/* Baking tray progress bar (cookies are squishy!) */}
-        <BakingTrayProgress total={totalQuestions} filled={trayFilled} />
+        <BakingTrayProgress total={totalQuestions} filled={trayFilled} chaotic={isChaotic} />
 
         {/* Question prompt + peeking reacting mascot */}
         <main className="flex flex-col">
@@ -155,19 +172,27 @@ export function QuestionScreen({
           <div className="flex items-center justify-center gap-3 mt-1" aria-live="polite">
             <div
               key={`mascot-${peekingDessertId}-${reactionKey}`}
-              className={reactionKey > 0 ? 'animate-chosen-bounce shrink-0' : 'shrink-0'}
+              className={
+                reactionKey > 0
+                  ? isChaotic
+                    ? 'animate-chaos-spin shrink-0'
+                    : 'animate-chosen-bounce shrink-0'
+                  : 'shrink-0'
+              }
             >
               <DessertArt
                 id={peekingDessertId}
                 size={64}
                 blink
-                className={`h-14 w-14 sm:h-16 sm:w-16 ${mode === 'chaotic' ? '-rotate-6' : ''}`}
+                className={`h-14 w-14 sm:h-16 sm:w-16 ${isChaotic ? '-rotate-12' : ''}`}
               />
             </div>
 
             <div
               key={`bubble-${reactionKey}`}
-              className="animate-speech-pop relative rounded-2xl border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] px-4 py-2 shadow-bakery-sm"
+              className={`animate-speech-pop relative rounded-2xl border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] px-4 py-2 shadow-bakery-sm ${
+                isChaotic ? 'rotate-1' : ''
+              }`}
             >
               {/* Little speech pointer */}
               <span
@@ -194,11 +219,15 @@ export function QuestionScreen({
                   title="psst! tap Suntoup!"
                   className="cursor-pointer rounded-full transition-transform hover:scale-110 focus-visible:outline-offset-2"
                 >
-                  <div key={suntoupHopKey} className={suntoupHopKey > 0 ? 'animate-chosen-bounce' : ''}>
-                    <ChefKittyArt size={44} blink />
+                  <div key={suntoupHopKey} className={suntoupHopKey > 0 ? (isChaotic ? 'animate-chaos-spin' : 'animate-chosen-bounce') : ''}>
+                    <ChefKittyArt size={44} blink chaotic={isChaotic} />
                   </div>
                 </button>
-                <span className="animate-speech-pop rounded-full border-2 border-[#4A2F27] bg-[#F8E7C4] px-3 py-0.5 font-display text-sm font-bold text-[#4A2F27] shadow-bakery-sm">
+                <span
+                  className={`animate-speech-pop rounded-full border-2 border-[#4A2F27] px-3 py-0.5 font-display text-sm font-bold text-[#4A2F27] shadow-bakery-sm ${
+                    isChaotic ? 'bg-[#F2B8A8] -rotate-2' : 'bg-[#F8E7C4]'
+                  }`}
+                >
                   {suntoupLine}
                 </span>
               </div>
@@ -207,7 +236,11 @@ export function QuestionScreen({
             <p className="text-base font-bold text-[#6C4B40]">
               Question {questionIndex + 1} of {totalQuestions}
             </p>
-            <h1 className="mt-1.5 font-display text-[clamp(1.75rem,5vw,2.45rem)] font-bold leading-[1.15] text-[#4A2F27]">
+            <h1
+              className={`mt-1.5 font-display text-[clamp(1.75rem,5vw,2.45rem)] font-bold leading-[1.15] text-[#4A2F27] ${
+                isChaotic ? (questionIndex % 2 === 0 ? '-rotate-[0.8deg]' : 'rotate-[0.8deg]') : ''
+              }`}
+            >
               {question.prompt}
             </h1>
           </div>
@@ -222,20 +255,28 @@ export function QuestionScreen({
               const isPreviouslySelected =
                 animatingOptionId === null && selectedDessertId === option.dessertId;
               const isHighlighted = isJustChosen || isPreviouslySelected;
+              const tilt = isChaotic ? CHAOTIC_CARD_TILTS[(idx + questionIndex) % CHAOTIC_CARD_TILTS.length] : '0deg';
 
               return (
                 <button
                   key={`${question.id}-${option.id}`}
                   type="button"
                   onClick={() => handleOptionClick(option)}
-                  style={{ animationDelay: `${idx * 65}ms` }}
+                  style={{
+                    animationDelay: `${idx * 65}ms`,
+                    ...(isChaotic ? { ['--chaos-tilt' as string]: tilt } : undefined),
+                  }}
                   aria-pressed={isHighlighted}
                   className={`group relative flex min-h-[92px] sm:min-h-[108px] w-full cursor-pointer items-center gap-4 rounded-3xl border-[3px] px-5 py-4 text-left transition-colors duration-150 ${
+                    isChaotic ? 'chaos-card-tilt ' : ''
+                  }${
                     isJustChosen
                       ? 'animate-chosen-bounce bg-[#F2B8A8] border-[#4A2F27] shadow-bakery'
                       : isPreviouslySelected
                         ? 'animate-card-pop bg-[#F6D3C8] border-[#4A2F27] shadow-bakery-sm'
-                        : 'animate-card-pop bg-[#F8E7C4] border-[#4A2F27]/85 shadow-vanilla-btn hover:bg-[#FBF0D9] hover:border-[#4A2F27]'
+                        : isChaotic
+                          ? 'animate-card-pop bg-[#FCE9DC] border-[#4A2F27] shadow-bakery-press hover:bg-[#F8E7C4]'
+                          : 'animate-card-pop bg-[#F8E7C4] border-[#4A2F27]/85 shadow-vanilla-btn hover:bg-[#FBF0D9] hover:border-[#4A2F27]'
                   }`}
                 >
                   {/* Bursting tiny hearts on chosen answer */}

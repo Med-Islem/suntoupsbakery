@@ -78,6 +78,31 @@ export const SUNTOUP_QUIZ_LINES: string[] = [
 ];
 
 /**
+ * Slightly panicking, unhinged Suntoup whispers during Chaotic mode.
+ */
+export const SUNTOUP_CHAOTIC_LINES: string[] = [
+  'WHO SET THE OVEN TO 900°?!',
+  'i dropped the whisk in the flour',
+  'no thoughts. only sprinkles.',
+  'the toaster started singing!!',
+  'my hat is crooked & i refuse to fix it',
+  'ALERT: raccoon spotted in the pantry',
+  'psst... pick the most unhinged one',
+];
+
+/**
+ * Energetic idle whispers for the peeking dessert in Chaotic mode.
+ */
+export const CHAOTIC_IDLE_WHISPERS: string[] = [
+  'pick fast before the duck wakes up!',
+  'zero rules in this kitchen!!',
+  'ooooh, spicy choice incoming...',
+  'wait did you hear a spatula fly?',
+  'trust your chaotic gut!',
+  'i bet the frosting is watching us.',
+];
+
+/**
  * Playful receipt lines unique to each dessert.
  */
 export const RECEIPT_EXTRAS: Record<

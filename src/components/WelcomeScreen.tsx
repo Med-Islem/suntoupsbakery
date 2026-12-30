@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BookOpen } from 'lucide-react';
 import { DESSERTS, type DessertId, type QuizMode } from '../data/quizData';
 import { bakeryAudio } from '../utils/bakeryAudio';
@@ -19,19 +19,35 @@ const MASCOT_ROTATION: DessertId[] = [1, 7, 3, 4, 12, 9];
 export function WelcomeScreen({ mode, onModeChange, onStart }: WelcomeScreenProps) {
   const [mascotIndex, setMascotIndex] = useState(0);
   const [showStickers, setShowStickers] = useState(false);
+  const [hasDodged, setHasDodged] = useState(false);
+  const [isDodging, setIsDodging] = useState(false);
   const unlockedIds = loadUnlockedStickers();
   const mascotId = MASCOT_ROTATION[mascotIndex];
   const mascotDessert = DESSERTS[mascotId];
   const isChaotic = mode === 'chaotic';
+
+  useEffect(() => {
+    setHasDodged(false);
+    setIsDodging(false);
+  }, [mode]);
 
   const handleMascotTap = () => {
     setMascotIndex((prev) => (prev + 1) % MASCOT_ROTATION.length);
     bakeryAudio.playBounce();
   };
 
+  const handleStartPointerEnter = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (!isChaotic || hasDodged) return;
+    if (event.pointerType !== 'mouse') return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setHasDodged(true);
+    setIsDodging(true);
+    bakeryAudio.playBounce();
+  };
+
   return (
     <div className="relative flex min-h-dvh w-full flex-col items-center justify-center px-5 pt-16 pb-10 sm:py-10">
-      <SprinklesBackground />
+      <SprinklesBackground chaotic={isChaotic} />
 
       <main className="relative z-10 flex w-full max-w-xl flex-col items-center text-center">
         {/* Soft glowing mascot stage */}
@@ -64,8 +80,21 @@ export function WelcomeScreen({ mode, onModeChange, onStart }: WelcomeScreenProp
           </button>
         </div>
 
+        {/* Cute crooked caution tape banner in Chaotic mode */}
+        {isChaotic && (
+          <div className="chaos-tape animate-speech-pop mb-3 -rotate-2 rounded-full px-4 py-1">
+            <span className="font-display text-sm sm:text-base font-bold tracking-wide text-[#4A2F27]">
+              ★ CHAOTIC KITCHEN ACTIVE ★
+            </span>
+          </div>
+        )}
+
         {/* Title */}
-        <h1 className="font-display text-[clamp(2.4rem,7vw,3.85rem)] font-bold leading-[1.06] tracking-tight text-[#4A2F27]">
+        <h1
+          className={`font-display text-[clamp(2.4rem,7vw,3.85rem)] font-bold leading-[1.06] tracking-tight text-[#4A2F27] transition-transform duration-300 ${
+            isChaotic ? '-rotate-1' : ''
+          }`}
+        >
           Which Dessert Are You?
         </h1>
 
@@ -123,18 +152,38 @@ export function WelcomeScreen({ mode, onModeChange, onStart }: WelcomeScreenProp
           </button>
         </div>
 
-        {/* Primary CTA */}
-        <div className="mt-6">
+        {/* Primary CTA (playfully dodges once on desktop hover in Chaotic mode!) */}
+        <div className="relative mt-6 flex flex-col items-center">
           <button
             type="button"
+            onPointerEnter={handleStartPointerEnter}
             onClick={() => {
               bakeryAudio.playPop();
               onStart();
             }}
-            className="jelly-btn shadow-bakery-press cursor-pointer rounded-full bg-[#D99A5B] border-[3px] border-[#4A2F27] px-9 py-4 font-display text-xl sm:text-2xl font-semibold text-[#4A2F27] hover:bg-[#E0A467] whitespace-nowrap"
+            style={
+              isChaotic && isDodging
+                ? { transform: 'translateX(30px) rotate(4deg)' }
+                : isChaotic
+                  ? { transform: 'rotate(-1.5deg)' }
+                  : undefined
+            }
+            className={`jelly-btn shadow-bakery-press cursor-pointer rounded-full border-[3px] border-[#4A2F27] px-9 py-4 font-display text-xl sm:text-2xl font-semibold text-[#4A2F27] whitespace-nowrap transition-transform duration-200 ${
+              isChaotic ? 'bg-[#E99A7D] hover:bg-[#EEAA90]' : 'bg-[#D99A5B] hover:bg-[#E0A467]'
+            }`}
           >
             {isChaotic ? 'Unleash the oven!' : 'Bake my personality!'}
           </button>
+
+          {isChaotic && isDodging && (
+            <span
+              role="status"
+              aria-live="polite"
+              className="animate-speech-pop mt-2.5 rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-3 py-0.5 font-display text-sm font-bold text-[#4A2F27] shadow-bakery-sm"
+            >
+              oops, missed me! okay click now
+            </span>
+          )}
         </div>
 
         {/* Returning visitor sticker book shortcut */}
@@ -161,7 +210,7 @@ export function WelcomeScreen({ mode, onModeChange, onStart }: WelcomeScreenProp
             : `Psst: tap the ${mascotDessert.name.toLowerCase()} to meet more friends.`}
         </p>
 
-        <ChefKittyStamp />
+        <ChefKittyStamp chaotic={isChaotic} />
       </main>
 
       {showStickers && (

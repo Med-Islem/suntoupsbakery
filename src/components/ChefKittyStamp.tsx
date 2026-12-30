@@ -8,16 +8,30 @@ const PURR_LINES = [
   'warm & cozy!',
 ];
 
+const CHAOTIC_PURR_LINES = [
+  'AHAHA HELP!!',
+  'meow!! (screaming)',
+  'FLOUR EVERYWHERE',
+  '900° IS TOTALLY FINE',
+];
+
 interface ChefKittyArtProps {
   size?: number;
   blink?: boolean;
+  chaotic?: boolean;
   className?: string;
 }
 
 /**
  * Suntoup: a tiny light orange chef kitty wearing a puffy baker's hat on a rolling pin.
+ * Tilts its hat crooked and widens its eyes during Chaotic mode!
  */
-export function ChefKittyArt({ size = 56, blink = true, className = '' }: ChefKittyArtProps) {
+export function ChefKittyArt({
+  size = 56,
+  blink = true,
+  chaotic = false,
+  className = '',
+}: ChefKittyArtProps) {
   return (
     <svg
       width={size}
@@ -90,8 +104,8 @@ export function ChefKittyArt({ size = 56, blink = true, className = '' }: ChefKi
       <path d="M44 29 V36" stroke="#D98B4E" strokeWidth="2.6" strokeLinecap="round" />
       <path d="M49 30 V35" stroke="#D98B4E" strokeWidth="2.6" strokeLinecap="round" />
 
-      {/* Tiny puffy baker's hat nestled cleanly between ears */}
-      <g>
+      {/* Tiny puffy baker's hat nestled cleanly between ears (crooked in chaotic mode!) */}
+      <g className={chaotic ? 'animate-chaos-hat' : undefined} transform={chaotic ? 'rotate(-13 44 27)' : undefined}>
         <path
           d="M31 28 C26 24 27 16 34 15 C36 9 43 8 44 12 C45 8 52 9 54 15 C61 16 62 24 57 28 Z"
           fill="#FFFBF2"
@@ -99,33 +113,61 @@ export function ChefKittyArt({ size = 56, blink = true, className = '' }: ChefKi
           strokeWidth="2.8"
           strokeLinejoin="round"
         />
-        <rect x="33" y="25" width="22" height="6" rx="3" fill="#F8E7C4" stroke="#4A2F27" strokeWidth="2.6" />
+        <rect x="33" y="25" width="22" height="6" rx="3" fill={chaotic ? '#F2B8A8' : '#F8E7C4'} stroke="#4A2F27" strokeWidth="2.6" />
       </g>
+
+      {/* Tiny cartoon sweat drop & spark when Suntoup panics in chaotic mode */}
+      {chaotic && (
+        <>
+          <path
+            d="M66 36 C69.5 41.5 69.5 44.5 66 44.5 C62.5 44.5 62.5 41.5 66 36 Z"
+            fill="#C7D6B0"
+            stroke="#4A2F27"
+            strokeWidth="1.8"
+          />
+          <path d="M13 18 L17 24 M19 14 L20 21" stroke="#B85A43" strokeWidth="2.6" strokeLinecap="round" />
+        </>
+      )}
 
       {/* Rosy cheeks */}
       <ellipse cx="27" cy="54" rx="5.2" ry="3.2" fill="#F2B8A8" opacity="0.9" />
       <ellipse cx="61" cy="54" rx="5.2" ry="3.2" fill="#F2B8A8" opacity="0.9" />
 
-      {/* Eyes */}
-      <g className={blink ? 'mascot-eye' : undefined}>
-        <circle cx="34" cy="48" r="3.4" fill="#4A2F27" />
-        <circle cx="32.9" cy="46.9" r="1.2" fill="#FFFBF2" />
-      </g>
-      <g className={blink ? 'mascot-eye' : undefined}>
-        <circle cx="54" cy="48" r="3.4" fill="#4A2F27" />
-        <circle cx="52.9" cy="46.9" r="1.2" fill="#FFFBF2" />
-      </g>
+      {/* Eyes (wide startled in chaotic mode!) */}
+      {chaotic ? (
+        <>
+          <circle cx="34" cy="48" r="5" fill="#FFFBF2" stroke="#4A2F27" strokeWidth="2.4" />
+          <circle cx="34" cy="48" r="2" fill="#4A2F27" />
+          <circle cx="54" cy="48" r="5" fill="#FFFBF2" stroke="#4A2F27" strokeWidth="2.4" />
+          <circle cx="54" cy="48" r="2" fill="#4A2F27" />
+        </>
+      ) : (
+        <>
+          <g className={blink ? 'mascot-eye' : undefined}>
+            <circle cx="34" cy="48" r="3.4" fill="#4A2F27" />
+            <circle cx="32.9" cy="46.9" r="1.2" fill="#FFFBF2" />
+          </g>
+          <g className={blink ? 'mascot-eye' : undefined}>
+            <circle cx="54" cy="48" r="3.4" fill="#4A2F27" />
+            <circle cx="52.9" cy="46.9" r="1.2" fill="#FFFBF2" />
+          </g>
+        </>
+      )}
 
-      {/* Tiny pink nose + sweet w mouth */}
+      {/* Tiny pink nose + sweet w mouth (or tiny startled o mouth!) */}
       <path d="M42.2 53 L45.8 53 L44 55.2 Z" fill="#E68A7B" stroke="#4A2F27" strokeWidth="1.2" strokeLinejoin="round" />
-      <path
-        d="M39.5 57.5 Q42 60.5 44 57.5 Q46 60.5 48.5 57.5"
-        fill="none"
-        stroke="#4A2F27"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      {chaotic ? (
+        <ellipse cx="44" cy="59" rx="3.2" ry="3.6" fill="#4A2F27" />
+      ) : (
+        <path
+          d="M39.5 57.5 Q42 60.5 44 57.5 Q46 60.5 48.5 57.5"
+          fill="none"
+          stroke="#4A2F27"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      )}
 
       {/* Tiny whiskers */}
       <g stroke="#4A2F27" strokeWidth="1.6" strokeLinecap="round" opacity="0.58">
@@ -146,7 +188,7 @@ export function ChefKittyArt({ size = 56, blink = true, className = '' }: ChefKi
  * Cozy footer stamp featuring Suntoup the chef kitty and M&M rights.
  * Tapping Suntoup makes it wiggle and purr!
  */
-export function ChefKittyStamp() {
+export function ChefKittyStamp({ chaotic = false }: { chaotic?: boolean }) {
   const [tapCount, setTapCount] = useState(0);
   const [showBubble, setShowBubble] = useState(false);
 
@@ -162,11 +204,18 @@ export function ChefKittyStamp() {
     bakeryAudio.playPurr();
   };
 
-  const bubbleText = PURR_LINES[(tapCount - 1) % PURR_LINES.length];
+  const lines = chaotic ? CHAOTIC_PURR_LINES : PURR_LINES;
+  const bubbleText = lines[(tapCount - 1 + lines.length) % lines.length];
 
   return (
     <footer className="relative z-10 mt-8 flex flex-col items-center justify-center pb-2 text-center">
-      <div className="relative inline-flex items-center gap-3 rounded-full border-2 border-[#4A2F27]/18 bg-[#FFFBF2]/85 px-4 py-1.5 shadow-bakery-sm">
+      <div
+        className={`relative inline-flex items-center gap-3 rounded-full border-2 px-4 py-1.5 shadow-bakery-sm transition-transform duration-200 ${
+          chaotic
+            ? 'border-[#4A2F27]/40 bg-[#FFFBF2]/92 -rotate-1'
+            : 'border-[#4A2F27]/18 bg-[#FFFBF2]/85'
+        }`}
+      >
         {/* Cute floating purr bubble */}
         {showBubble && (
           <div
@@ -190,8 +239,8 @@ export function ChefKittyStamp() {
           title="Tap Suntoup!"
           className="cursor-pointer rounded-full p-0.5 transition-transform duration-150 hover:scale-110 focus-visible:outline-offset-2"
         >
-          <div key={tapCount} className={tapCount > 0 ? 'animate-chosen-bounce' : ''}>
-            <ChefKittyArt size={46} blink />
+          <div key={tapCount} className={tapCount > 0 ? (chaotic ? 'animate-chaos-spin' : 'animate-chosen-bounce') : ''}>
+            <ChefKittyArt size={46} blink chaotic={chaotic} />
           </div>
         </button>
 
@@ -200,7 +249,7 @@ export function ChefKittyStamp() {
             © 2026 M&amp;M
           </p>
           <p className="text-base font-semibold text-[#6C4B40]">
-            Baked with Suntoup
+            {chaotic ? 'Slightly toasted with Suntoup' : 'Baked with Suntoup'}
           </p>
         </div>
       </div>

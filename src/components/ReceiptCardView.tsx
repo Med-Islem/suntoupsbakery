@@ -32,6 +32,7 @@ export function ReceiptCardView({
   const rival = DESSERTS[dessert.rivalId];
   const extra = RECEIPT_EXTRAS[dessert.id];
   const orderNumber = String(100 + dessert.id * 37 + (mode === 'chaotic' ? 99 : 0)).padStart(4, '0');
+  const isChaotic = mode === 'chaotic';
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
 
   useEffect(() => {
@@ -65,17 +66,48 @@ export function ReceiptCardView({
       </svg>
 
       {/* Main cream thermal-paper receipt body */}
-      <div className="bg-[#FFFBF2] px-6 py-6 sm:px-8 text-left text-[#4A2F27] border-x-[2.5px] border-[#4A2F27]/20">
+      <div
+        className={`relative bg-[#FFFBF2] px-6 py-6 sm:px-8 text-left text-[#4A2F27] border-x-[2.5px] border-[#4A2F27]/20 ${
+          isChaotic ? 'rotate-[0.6deg]' : ''
+        }`}
+      >
+        {/* Tilted CHAOS CERTIFIED stamp in Chaotic mode */}
+        {isChaotic && (
+          <div
+            className="animate-chaos-stamp pointer-events-none absolute right-4 top-18 z-10 flex h-18 w-18 flex-col items-center justify-center rounded-full border-[3px] border-[#B85A43] bg-[#FFFBF2]/90 p-1 text-center shadow-bakery-sm"
+            aria-label="Chaos certified"
+          >
+            <div className="flex h-full w-full flex-col items-center justify-center rounded-full border-[1.5px] border-dashed border-[#B85A43]">
+              <span className="font-display text-[10px] font-bold leading-none tracking-wider text-[#B85A43]">
+                CHAOS
+              </span>
+              <span className="mt-0.5 font-display text-[8px] font-bold leading-none tracking-wider text-[#B85A43]">
+                CERTIFIED
+              </span>
+              <span className="mt-0.5 text-[8px] leading-none text-[#B85A43]" aria-hidden="true">
+                ★ ★ ★
+              </span>
+            </div>
+          </div>
+        )}
+
         {/* Header */}
         <div className="text-center">
           <p className="font-display text-2xl font-bold tracking-wide text-[#4A2F27]">
             SUNTOUP’S BAKERY
           </p>
           <p className="text-base font-semibold text-[#6C4B40]">
-            {mode === 'chaotic' ? 'CHAOTIC COUNTER · ORDER #' : 'COZY COUNTER · ORDER #'}{orderNumber}
+            {isChaotic ? 'CHAOTIC COUNTER · ORDER #' : 'COZY COUNTER · ORDER #'}{orderNumber}
           </p>
+          {isChaotic && (
+            <div className="mt-1.5 inline-block -rotate-1 chaos-tape rounded-full px-3 py-0.5">
+              <span className="font-display text-xs font-bold tracking-wide text-[#4A2F27]">
+                ★ EXTRA UNHINGED ORDER ★
+              </span>
+            </div>
+          )}
           {playerName && (
-            <p className="mt-1 font-display text-lg font-bold text-[#9B5E2A]">
+            <p className="mt-1.5 font-display text-lg font-bold text-[#9B5E2A]">
               FOR: {playerName.toUpperCase()}
             </p>
           )}
@@ -189,7 +221,7 @@ export function ReceiptCardView({
         {/* Tiny Suntoup stamp + site URL at bottom */}
         <div className="flex flex-col items-center justify-center gap-1.5 text-center">
           <div className="flex items-center justify-center gap-2">
-            <ChefKittyArt size={38} blink />
+            <ChefKittyArt size={38} blink chaotic={isChaotic} />
             <span className="font-display text-base font-bold text-[#4A2F27]">
               © 2026 M&amp;M · Suntoup
             </span>

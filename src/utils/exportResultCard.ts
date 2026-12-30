@@ -34,6 +34,75 @@ const SUNTOUP_SEAL_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="88" hei
   <ellipse cx="56" cy="67" rx="5.5" ry="4" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.6"/>
 </svg>`;
 
+const SUNTOUP_CHAOTIC_SEAL_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 88 88" fill="none">
+  <rect x="8" y="68" width="12" height="7" rx="3.5" fill="#D99A5B" stroke="#4A2F27" stroke-width="2.8"/>
+  <rect x="68" y="68" width="12" height="7" rx="3.5" fill="#D99A5B" stroke="#4A2F27" stroke-width="2.8"/>
+  <rect x="18" y="65" width="52" height="13" rx="5" fill="#E9C393" stroke="#4A2F27" stroke-width="3"/>
+  <path d="M66 64 C77 62 79 49 71 46 C67 45 66 50 69 52" stroke="#4A2F27" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M66 64 C77 62 79 49 71 46 C67 45 66 50 69 52" stroke="#F3B77B" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M24 41 L20 22 Q20 19 24 21 L36 31 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M25 36 L24 26 L31 32 Z" fill="#F2B8A8"/>
+  <path d="M64 41 L68 22 Q68 19 64 21 L52 31 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M63 36 L64 26 L57 32 Z" fill="#F2B8A8"/>
+  <path d="M20 54 C20 35 30 28 44 28 C58 28 68 35 68 54 C68 65 62 69 44 69 C26 69 20 65 20 54 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2"/>
+  <ellipse cx="44" cy="57" rx="14" ry="8.5" fill="#FFFBF2"/>
+  <path d="M39 30 V35 M44 29 V36 M49 30 V35" stroke="#D98B4E" stroke-width="2.6" stroke-linecap="round"/>
+  <g transform="rotate(-13 44 27)">
+    <path d="M31 28 C26 24 27 16 34 15 C36 9 43 8 44 12 C45 8 52 9 54 15 C61 16 62 24 57 28 Z" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.8" stroke-linejoin="round"/>
+    <rect x="33" y="25" width="22" height="6" rx="3" fill="#F2B8A8" stroke="#4A2F27" stroke-width="2.6"/>
+  </g>
+  <path d="M66 36 C69.5 41.5 69.5 44.5 66 44.5 C62.5 44.5 62.5 41.5 66 36 Z" fill="#C7D6B0" stroke="#4A2F27" stroke-width="1.8"/>
+  <path d="M13 18 L17 24 M19 14 L20 21" stroke="#B85A43" stroke-width="2.6" stroke-linecap="round"/>
+  <ellipse cx="27" cy="54" rx="5.2" ry="3.2" fill="#F2B8A8" opacity="0.9"/>
+  <ellipse cx="61" cy="54" rx="5.2" ry="3.2" fill="#F2B8A8" opacity="0.9"/>
+  <circle cx="34" cy="48" r="5" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.4"/><circle cx="34" cy="48" r="2" fill="#4A2F27"/>
+  <circle cx="54" cy="48" r="5" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.4"/><circle cx="54" cy="48" r="2" fill="#4A2F27"/>
+  <path d="M42.2 53 L45.8 53 L44 55.2 Z" fill="#E68A7B" stroke="#4A2F27" stroke-width="1.2" stroke-linejoin="round"/>
+  <ellipse cx="44" cy="59" rx="3.2" ry="3.6" fill="#4A2F27"/>
+  <ellipse cx="32" cy="67" rx="5.5" ry="4" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.6"/>
+  <ellipse cx="56" cy="67" rx="5.5" ry="4" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.6"/>
+</svg>`;
+
+function drawChaosCertifiedStamp(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radius = 60
+) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(0.18);
+
+  // Outer cream halo so ink reads crisply over patterns
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255, 251, 242, 0.9)';
+  ctx.fill();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#B85A43';
+  ctx.stroke();
+
+  // Inner dashed stamp ring
+  ctx.beginPath();
+  ctx.setLineDash([7, 5]);
+  ctx.arc(0, 0, radius - 9, 0, Math.PI * 2);
+  ctx.lineWidth = 2.6;
+  ctx.strokeStyle = '#B85A43';
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = '#B85A43';
+  ctx.textAlign = 'center';
+  ctx.font = `700 ${Math.round(radius * 0.31)}px Fredoka, system-ui, sans-serif`;
+  ctx.fillText('CHAOS', 0, -radius * 0.1);
+  ctx.font = `700 ${Math.round(radius * 0.21)}px Fredoka, system-ui, sans-serif`;
+  ctx.fillText('CERTIFIED', 0, radius * 0.18);
+  ctx.font = `700 ${Math.round(radius * 0.22)}px Fredoka, system-ui, sans-serif`;
+  ctx.fillText('★ ★ ★', 0, radius * 0.48);
+
+  ctx.restore();
+}
+
 export interface GeneratedCardPng {
   blob: Blob;
   fileName: string;
@@ -774,7 +843,14 @@ export async function buildResultCardPngBlob({
     ctx.setLineDash([]);
     ctx.restore();
 
-    const stampText = '© 2026 M&M · Baked with Suntoup';
+    const isChaotic = mode === 'chaotic';
+    if (isChaotic) {
+      drawChaosCertifiedStamp(ctx, width - 196, 214, 62);
+    }
+
+    const stampText = isChaotic
+      ? '© 2026 M&M · Toasted with Suntoup'
+      : '© 2026 M&M · Baked with Suntoup';
     ctx.font = '700 22px Fredoka, system-ui, sans-serif';
     const stampTextW = ctx.measureText(stampText).width;
     const iconSize = 48;
@@ -782,7 +858,14 @@ export async function buildResultCardPngBlob({
     const stampStartX = (width - (iconSize + iconGap + stampTextW)) / 2;
     const stampIconY = SHARE_SITE_URL ? 1192 : 1206;
 
-    await drawSvgMarkup(ctx, SUNTOUP_SEAL_SVG, stampStartX, stampIconY, iconSize, iconSize);
+    await drawSvgMarkup(
+      ctx,
+      isChaotic ? SUNTOUP_CHAOTIC_SEAL_SVG : SUNTOUP_SEAL_SVG,
+      stampStartX,
+      stampIconY,
+      iconSize,
+      iconSize
+    );
 
     ctx.textAlign = 'left';
     ctx.fillStyle = '#4A2F27';
@@ -1041,6 +1124,11 @@ export async function buildReceiptCardPngBlob({
 
     drawDashLine(stampDividerY, 0.2);
 
+    const isChaoticReceipt = mode === 'chaotic';
+    if (isChaoticReceipt) {
+      drawChaosCertifiedStamp(ctx, canvasW - 142, 232, 54);
+    }
+
     const stampText = '© 2026 M&M · Suntoup';
     ctx.font = '700 22px Fredoka, system-ui, sans-serif';
     const stampTextW = ctx.measureText(stampText).width;
@@ -1048,7 +1136,14 @@ export async function buildReceiptCardPngBlob({
     const iconGap = 10;
     const stampStartX = (canvasW - (iconSize + iconGap + stampTextW)) / 2;
 
-    await drawSvgMarkup(ctx, SUNTOUP_SEAL_SVG, stampStartX, stampY, iconSize, iconSize);
+    await drawSvgMarkup(
+      ctx,
+      isChaoticReceipt ? SUNTOUP_CHAOTIC_SEAL_SVG : SUNTOUP_SEAL_SVG,
+      stampStartX,
+      stampY,
+      iconSize,
+      iconSize
+    );
     ctx.textAlign = 'left';
     ctx.fillStyle = '#4A2F27';
     ctx.font = '700 22px Fredoka, system-ui, sans-serif';

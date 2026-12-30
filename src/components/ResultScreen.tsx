@@ -282,8 +282,10 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
     }
   };
 
+  const isChaotic = mode === 'chaotic';
+
   return (
-    <div className="flex min-h-dvh w-full flex-col items-center px-4 pt-18 pb-10 sm:px-6 sm:pt-16 lg:pt-10">
+    <div className="relative z-10 flex min-h-dvh w-full flex-col items-center px-4 pt-18 pb-10 sm:px-6 sm:pt-16 lg:pt-10">
       <main className="w-full max-w-2xl">
         {/* Cute optional name tag bar */}
         <div className="mb-5 flex flex-col sm:flex-row items-center justify-center gap-3 rounded-3xl border-[2.5px] border-[#4A2F27]/25 bg-[#FFFBF2] px-5 py-3.5 shadow-bakery-sm">
@@ -419,11 +421,33 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
         ) : (
         /* Main dessert-themed postcard result card */
         <section
-          className="relative overflow-hidden rounded-[2.25rem] border-[3.5px] border-[#4A2F27] p-3 sm:p-4 shadow-bakery text-center transition-colors duration-300"
+          className={`relative overflow-hidden rounded-[2.25rem] border-[3.5px] border-[#4A2F27] p-3 sm:p-4 shadow-bakery text-center transition-colors duration-300 ${
+            isChaotic ? '-rotate-[0.6deg]' : ''
+          }`}
           style={{ backgroundColor: theme.cardBg }}
         >
           {/* Subtle repeating motif pattern unique to this dessert */}
           <CardPatternLayer theme={theme} />
+
+          {/* Tilted rubber-stamp seal in Chaotic mode */}
+          {isChaotic && (
+            <div
+              className="animate-chaos-stamp pointer-events-none absolute right-5 top-5 sm:right-7 sm:top-7 z-20 flex h-20 w-20 sm:h-24 sm:w-24 flex-col items-center justify-center rounded-full border-[3.5px] border-[#B85A43] bg-[#FFFBF2]/88 p-1 text-center shadow-bakery-sm"
+              aria-label="Chaos certified"
+            >
+              <div className="flex h-full w-full flex-col items-center justify-center rounded-full border-2 border-dashed border-[#B85A43]">
+                <span className="font-display text-[11px] sm:text-xs font-bold leading-none tracking-wider text-[#B85A43]">
+                  CHAOS
+                </span>
+                <span className="mt-0.5 font-display text-[9px] sm:text-[10px] font-bold leading-none tracking-wider text-[#B85A43]">
+                  CERTIFIED
+                </span>
+                <span className="mt-0.5 text-[10px] leading-none text-[#B85A43]" aria-hidden="true">
+                  ★ ★ ★
+                </span>
+              </div>
+            </div>
+          )}
 
           {/* Dashed inner pastry-ticket frame */}
           <div
@@ -454,14 +478,18 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
 
             {/* Personalized ribbon banner */}
             <p className="text-base font-semibold text-[#6C4B40]">
-              {mode === 'chaotic' ? 'Which Dessert Are You? · Chaotic mode' : 'Which Dessert Are You?'}
+              {isChaotic ? 'Which Dessert Are You? · Chaotic mode' : 'Which Dessert Are You?'}
             </p>
             <div
-              className="mt-2.5 inline-flex max-w-full items-center justify-center rounded-full border-[2.5px] border-[#4A2F27] px-5 py-1.5 shadow-bakery-sm"
-              style={{ backgroundColor: theme.ribbonBg }}
+              className={`mt-2.5 inline-flex max-w-full items-center justify-center rounded-full px-5 py-1.5 shadow-bakery-sm ${
+                isChaotic
+                  ? 'chaos-tape -rotate-1'
+                  : 'border-[2.5px] border-[#4A2F27]'
+              }`}
+              style={isChaotic ? undefined : { backgroundColor: theme.ribbonBg }}
             >
               <span className="font-display text-lg sm:text-xl font-bold text-[#4A2F27] truncate">
-                {ribbonLabel}
+                {isChaotic ? `★ ${ribbonLabel} ★` : ribbonLabel}
               </span>
             </div>
 
@@ -798,7 +826,7 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
           </button>
         </div>
 
-        <ChefKittyStamp />
+        <ChefKittyStamp chaotic={isChaotic} />
       </main>
 
       {modalTab !== null && (

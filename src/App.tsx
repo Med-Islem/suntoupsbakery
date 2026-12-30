@@ -8,6 +8,7 @@ import { Volume2, VolumeX } from 'lucide-react';
 import { BakingScreen } from './components/BakingScreen';
 import { QuestionScreen } from './components/QuestionScreen';
 import { ResultScreen } from './components/ResultScreen';
+import { SprinklesBackground } from './components/SprinklesBackground';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { bakeryAudio } from './utils/bakeryAudio';
 import {
@@ -46,6 +47,10 @@ export default function App() {
 
   useEffect(() => {
     bakeryAudio.setMode(mode);
+    document.body.classList.toggle('chaotic-mode', mode === 'chaotic');
+    return () => {
+      document.body.classList.remove('chaotic-mode');
+    };
   }, [mode]);
 
   const handleToggleSound = useCallback(() => {
@@ -109,18 +114,24 @@ export default function App() {
   const activeQuestion = activeQuestions[currentIndex];
   const answeredCount = Object.keys(answers).length;
 
+  const isChaotic = mode === 'chaotic';
+
   return (
-    <div className="min-h-dvh w-full">
+    <div className="relative min-h-dvh w-full">
+      {isChaotic && screen !== 'welcome' && <SprinklesBackground chaotic />}
+
       {/* Gentle opt-in cozy music & sound effects toggle */}
       <button
         type="button"
         onClick={handleToggleSound}
         aria-pressed={soundOn}
-        aria-label={soundOn ? 'Turn cozy music and sounds off' : 'Turn cozy music and sounds on'}
-        title={soundOn ? 'Mute bakery sounds' : 'Play cozy café music'}
+        aria-label={soundOn ? 'Turn bakery music and sounds off' : 'Turn bakery music and sounds on'}
+        title={soundOn ? 'Mute bakery sounds' : isChaotic ? 'Play chaotic bakery tunes' : 'Play cozy café music'}
         className={`jelly-btn fixed top-4 right-4 z-40 inline-flex cursor-pointer items-center gap-2 rounded-full border-[2.5px] border-[#4A2F27] px-3.5 py-2 font-display text-base font-semibold shadow-bakery-sm transition-colors duration-150 ${
           soundOn
-            ? 'bg-[#C7D6B0] text-[#4A2F27] hover:bg-[#D5E1C2]'
+            ? isChaotic
+              ? 'bg-[#F2B8A8] text-[#4A2F27] hover:bg-[#F5C5B7]'
+              : 'bg-[#C7D6B0] text-[#4A2F27] hover:bg-[#D5E1C2]'
             : 'bg-[#FFFBF2] text-[#6C4B40] hover:bg-[#F8E7C4] hover:text-[#4A2F27]'
         }`}
       >
@@ -129,7 +140,9 @@ export default function App() {
         ) : (
           <VolumeX className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
         )}
-        <span className="hidden sm:inline">{soundOn ? 'Cozy music on' : 'Music off'}</span>
+        <span className="hidden sm:inline">
+          {soundOn ? (isChaotic ? 'Chaos music on' : 'Cozy music on') : 'Music off'}
+        </span>
       </button>
 
       {screen === 'welcome' && (

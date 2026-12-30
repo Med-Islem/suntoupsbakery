@@ -49,15 +49,31 @@ export function BakingScreen({ mode, onComplete }: BakingScreenProps) {
           ? '72%'
           : '90%';
 
-  return (
-    <main className="flex min-h-dvh w-full flex-col items-center justify-center px-5 py-10 text-center">
-      <div className="flex w-full max-w-md flex-col items-center">
-        <BakeryOven isDone={isDone} isChaotic={mode === 'chaotic'} />
+  const isChaotic = mode === 'chaotic';
 
-        <h1 className="mt-6 font-display text-[clamp(1.85rem,5vw,2.4rem)] font-bold text-[#4A2F27]">
+  return (
+    <main className="relative z-10 flex min-h-dvh w-full flex-col items-center justify-center px-5 py-10 text-center">
+      <div className="flex w-full max-w-md flex-col items-center">
+        {isChaotic && !isDone && (
+          <div className="chaos-tape mb-2 -rotate-2 rounded-full px-4 py-0.5">
+            <span className="font-display text-sm font-bold tracking-wide text-[#4A2F27]">
+              ★ MAXIMUM OVEN CHAOS ★
+            </span>
+          </div>
+        )}
+
+        <BakeryOven isDone={isDone} isChaotic={isChaotic} />
+
+        <h1
+          className={`mt-6 font-display text-[clamp(1.85rem,5vw,2.4rem)] font-bold text-[#4A2F27] ${
+            isChaotic ? '-rotate-1' : ''
+          }`}
+        >
           {isDone
-            ? 'Fresh out of the oven!'
-            : mode === 'chaotic'
+            ? isChaotic
+              ? 'It somehow survived!!'
+              : 'Fresh out of the oven!'
+            : isChaotic
               ? 'Hold on, the oven is panicking...'
               : 'Baking your dessert...'}
         </h1>
@@ -71,13 +87,15 @@ export function BakingScreen({ mode, onComplete }: BakingScreenProps) {
           {isDone ? 'Time to meet your sweet twin.' : messages[messageIndex]}
         </p>
 
-        {/* Quiet cozy progress strip */}
+        {/* Cozy (or panicking) progress strip */}
         <div
-          className="mt-6 h-3 w-56 overflow-hidden rounded-full border-[2.5px] border-[#4A2F27] bg-[#F8E7C4]"
+          className="mt-6 h-3.5 w-56 overflow-hidden rounded-full border-[2.5px] border-[#4A2F27] bg-[#F8E7C4]"
           aria-hidden="true"
         >
           <div
-            className="h-full rounded-full bg-[#D99A5B] transition-all ease-out"
+            className={`h-full rounded-full transition-all ease-out ${
+              isChaotic ? 'bg-[#E68A7B]' : 'bg-[#D99A5B]'
+            }`}
             style={{
               width: progressWidth,
               transitionDuration: '520ms',

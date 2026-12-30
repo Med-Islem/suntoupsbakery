@@ -501,7 +501,8 @@ export interface ExportCardOptions {
 }
 
 /**
- * Builds the collectible transparent-margin PNG bakery postcard as a Blob for sharing or download.
+ * Builds the collectible opaque PNG bakery postcard as a Blob for sharing or download.
+ * Uses a warm solid bakery background so Instagram Stories and messaging apps never add black edges.
  */
 export async function buildResultCardPngBlob({
   dessert,
@@ -518,13 +519,13 @@ export async function buildResultCardPngBlob({
 
     const cleanName = playerName.trim().slice(0, 24);
     // Internal layout assumes width=1080, height=1386 with card at x=64..1016, y=66..1316.
-    // Crop tightly with equal 10px transparent margins around the rounded 8px border stroke.
+    // Give equal 20px warm bakery margins around the rounded 8px border stroke (100% opaque).
     const width = 1080;
     const height = 1386;
-    const offsetX = 50;
-    const offsetY = 52;
-    const exportWidth = 980;
-    const exportHeight = 1278;
+    const offsetX = 40;
+    const offsetY = 42;
+    const exportWidth = 1000;
+    const exportHeight = 1298;
 
     const canvas = document.createElement('canvas');
     canvas.width = exportWidth;
@@ -536,15 +537,21 @@ export async function buildResultCardPngBlob({
     const rival = DESSERTS[dessert.rivalId];
     const theme = DESSERT_CARD_THEMES[dessert.id];
 
-    // Keep entire canvas transparent outside the rounded postcard
-    ctx.clearRect(0, 0, exportWidth, exportHeight);
+    // Fill entire canvas solidly (Instagram flattens transparent PNG pixels to black)
+    ctx.fillStyle = mode === 'chaotic' ? '#FCE9DC' : '#FFF6E9';
+    ctx.fillRect(0, 0, exportWidth, exportHeight);
     ctx.save();
     ctx.translate(-offsetX, -offsetY);
 
-    // Main rounded dessert-themed postcard (with subtle clipped inner pattern!)
+    // Main rounded dessert-themed postcard with a gentle warm drop shadow
+    ctx.save();
+    ctx.shadowColor = 'rgba(74, 47, 39, 0.14)';
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 6;
     drawRoundedRect(ctx, 64, 66, width - 128, height - 136, 56);
     ctx.fillStyle = theme.cardBg;
     ctx.fill();
+    ctx.restore();
 
     ctx.save();
     drawRoundedRect(ctx, 64, 66, width - 128, height - 136, 56);
@@ -962,9 +969,11 @@ export async function buildReceiptCardPngBlob({
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
 
-    ctx.clearRect(0, 0, canvasW, canvasH);
+    // Fill entire canvas solidly so Instagram Stories never paints zigzag cutouts black
+    ctx.fillStyle = mode === 'chaotic' ? '#F4DDD0' : '#F5E6D3';
+    ctx.fillRect(0, 0, canvasW, canvasH);
 
-    // Draw zigzag thermal-paper receipt silhouette
+    // Draw zigzag thermal-paper receipt silhouette with a gentle warm drop shadow
     ctx.beginPath();
     ctx.moveTo(padX, padTop + toothH);
     for (let i = 0; i < teethCount; i++) {
@@ -978,8 +987,13 @@ export async function buildReceiptCardPngBlob({
     }
     ctx.closePath();
 
+    ctx.save();
+    ctx.shadowColor = 'rgba(74, 47, 39, 0.16)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 8;
     ctx.fillStyle = '#FFFBF2';
     ctx.fill();
+    ctx.restore();
     ctx.lineWidth = 6;
     ctx.lineJoin = 'round';
     ctx.strokeStyle = '#4A2F27';

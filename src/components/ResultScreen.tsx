@@ -1,10 +1,13 @@
 import { useRef, useState } from 'react';
-import { Check, Copy, Download, LayoutGrid, RotateCcw } from 'lucide-react';
+import { Check, Copy, Download, Heart, LayoutGrid, RotateCcw, X } from 'lucide-react';
+import { DESSERT_CARD_THEMES } from '../data/dessertThemes';
 import { DESSERTS, type Dessert, type QuizMode } from '../data/quizData';
+import { bakeryAudio } from '../utils/bakeryAudio';
 import { downloadResultCardPng } from '../utils/exportResultCard';
+import { CardPatternLayer, CornerMotif } from './CardThemeDecor';
 import { ChefKittyStamp } from './ChefKittyStamp';
 import { ConfettiBurst } from './ConfettiBurst';
-import { DessertArt } from './DessertArt';
+import { DESSERT_CRUMB_COLORS, DessertArt, type TossedSprinkle } from './DessertArt';
 import { DisplayCaseModal } from './DisplayCaseModal';
 
 interface ResultScreenProps {
@@ -12,14 +15,6 @@ interface ResultScreenProps {
   mode: QuizMode;
   onRestart: () => void;
   onHome: () => void;
-}
-
-interface TossedSprinkle {
-  id: number;
-  x: number;
-  y: number;
-  rotate: number;
-  color: string;
 }
 
 const SPRINKLE_COLORS = ['#F2B8A8', '#C7D6B0', '#D99A5B', '#F8E7C4', '#E68A7B'];
@@ -32,6 +27,7 @@ const CRUMB_VECTORS = [
 ];
 
 export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenProps) {
+  const [playerName, setPlayerName] = useState('');
   const [copied, setCopied] = useState(false);
   const [savedCard, setSavedCard] = useState(false);
   const [savingCard, setSavingCard] = useState(false);
@@ -40,25 +36,40 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
   const [crumbBurstKey, setCrumbBurstKey] = useState(0);
   const [tossedSprinkles, setTossedSprinkles] = useState<TossedSprinkle[]>([]);
   const [showDisplayCase, setShowDisplayCase] = useState(false);
+
   const dessertSvgRef = useRef<SVGSVGElement | null>(null);
+  const friendSvgRef = useRef<SVGSVGElement | null>(null);
+  const rivalSvgRef = useRef<SVGSVGElement | null>(null);
   const sprinkleCounterRef = useRef(0);
 
+  const cleanName = playerName.trim();
   const bestFriend = DESSERTS[dessert.bestFriendId];
   const rival = DESSERTS[dessert.rivalId];
+  const crumbPalette = DESSERT_CRUMB_COLORS[dessert.id];
+  const theme = DESSERT_CARD_THEMES[dessert.id];
+
+  const ribbonLabel = cleanName
+    ? mode === 'chaotic'
+      ? `Chaotic order for ${cleanName}!`
+      : `Baked for ${cleanName}!`
+    : mode === 'chaotic'
+      ? 'Fresh chaotic order!'
+      : 'Fresh from the bakery!';
 
   const handleTossSprinkles = () => {
     const batch: TossedSprinkle[] = Array.from({ length: 6 }).map((_, i) => {
       sprinkleCounterRef.current += 1;
       return {
         id: sprinkleCounterRef.current,
-        x: 20 + Math.random() * 60,
-        y: 16 + Math.random() * 58,
+        u: 0.08 + Math.random() * 0.84,
+        v: 0.1 + Math.random() * 0.8,
         rotate: Math.round(-75 + Math.random() * 150),
         color: SPRINKLE_COLORS[(sprinkleCounterRef.current + i) % SPRINKLE_COLORS.length],
       };
     });
     setTossedSprinkles((prev) => [...prev.slice(-24), ...batch]);
     setHopKey((k) => k + 1);
+    bakeryAudio.playSprinkle();
   };
 
   const handleBiteToggle = () => {
@@ -66,17 +77,26 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
       setBites(0);
       setTossedSprinkles([]);
       setHopKey((k) => k + 1);
+      bakeryAudio.playPop();
     } else {
       setBites((b) => b + 1);
       setCrumbBurstKey((k) => k + 1);
       setHopKey((k) => k + 1);
+      bakeryAudio.playCrunch();
     }
   };
 
   const handleSaveCard = async () => {
     if (savingCard) return;
     setSavingCard(true);
-    const ok = await downloadResultCardPng(dessert, mode, dessertSvgRef.current);
+    const ok = await downloadResultCardPng({
+      dessert,
+      mode,
+      playerName: cleanName,
+      dessertSvgEl: dessertSvgRef.current,
+      friendSvgEl: friendSvgRef.current,
+      rivalSvgEl: rivalSvgRef.current,
+    });
     setSavingCard(false);
     if (ok) {
       setSavedCard(true);
@@ -85,8 +105,12 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
   };
 
   const handleCopy = async () => {
+    const lead = cleanName
+      ? `${cleanName} got ${dessert.name} — ${dessert.title}!`
+      : `I got ${dessert.name} — ${dessert.title}!`;
+
     const shareText = [
-      `I got ${dessert.name} — ${dessert.title}!${mode === 'chaotic' ? ' (Chaotic mode)' : ''}`,
+      `${lead}${mode === 'chaotic' ? ' (Chaotic mode)' : ''}`,
       dessert.summary,
       `Fluffiness: ${dessert.fluffiness}% · Chaos level: ${dessert.chaosLabel}`,
       `Best time to eat me: ${dessert.bestTimeToEat}`,
@@ -130,204 +154,296 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
   };
 
   return (
-    <div className="flex min-h-dvh w-full flex-col items-center px-4 py-8 sm:px-6 sm:py-12">
+    <div className="flex min-h-dvh w-full flex-col items-center px-4 pt-7 pb-20 sm:px-6 sm:py-10">
       <main className="w-full max-w-2xl">
-        {/* Main result card */}
-        <section className="relative overflow-hidden rounded-[2rem] border-[3.5px] border-[#4A2F27] bg-[#F8E7C4] px-6 py-8 sm:px-10 sm:py-10 shadow-bakery text-center">
-          {/* Header kicker */}
-          <p className="text-base font-bold text-[#6C4B40]">
-            {mode === 'chaotic'
-              ? 'Baked in Chaotic mode · you are...'
-              : 'Fresh from the bakery, you are...'}
-          </p>
-
-          {/* Hero dessert illustration with glow, confetti, tossed sprinkles & bites */}
-          <div className="relative mx-auto my-4 flex h-52 w-52 sm:h-60 sm:w-60 items-center justify-center">
-            <div
-              className="animate-soft-glow absolute h-48 w-48 sm:h-56 sm:w-56 rounded-full"
-              style={{ backgroundColor: dessert.glowColor, filter: 'blur(22px)' }}
-              aria-hidden="true"
+        {/* Cute optional name tag bar */}
+        <div className="mb-5 flex flex-col sm:flex-row items-center justify-center gap-3 rounded-3xl border-[2.5px] border-[#4A2F27]/25 bg-[#FFFBF2] px-5 py-3.5 shadow-bakery-sm">
+          <label
+            htmlFor="result-name-input"
+            className="font-display text-base sm:text-lg font-semibold text-[#4A2F27] whitespace-nowrap"
+          >
+            Put your name on the card:
+          </label>
+          <div className="relative flex w-full sm:w-56 items-center">
+            <input
+              id="result-name-input"
+              type="text"
+              value={playerName}
+              onChange={(event) => setPlayerName(event.target.value)}
+              maxLength={24}
+              placeholder="e.g. Maya"
+              autoComplete="given-name"
+              className="w-full rounded-full border-[2.5px] border-[#4A2F27] bg-[#FFF6E9] px-4 py-1.5 pr-9 text-base font-bold text-[#4A2F27] placeholder:text-[#6C4B40]/55 focus:outline-none focus:ring-[3px] focus:ring-[#D99A5B]/60"
             />
-            <ConfettiBurst />
-
-            {/* Falling crumbs when bitten */}
-            {crumbBurstKey > 0 && (
-              <div
-                key={crumbBurstKey}
-                className="pointer-events-none absolute right-6 top-10 z-30"
-                aria-hidden="true"
+            {playerName && (
+              <button
+                type="button"
+                onClick={() => setPlayerName('')}
+                aria-label="Clear name"
+                className="absolute right-2 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[#6C4B40] hover:bg-[#F2B8A8] hover:text-[#4A2F27]"
               >
-                {CRUMB_VECTORS.map((c, idx) => (
-                  <span
-                    key={idx}
-                    className="animate-crumb-fall absolute block rounded-full border border-[#4A2F27]/35 bg-[#D99A5B]"
-                    style={{
-                      width: `${c.s}px`,
-                      height: `${c.s}px`,
-                      ['--cbx' as string]: c.x,
-                      animationDelay: `${idx * 30}ms`,
-                    }}
-                  />
-                ))}
-              </div>
+                <X className="h-4 w-4 stroke-[2.8]" aria-hidden="true" />
+              </button>
             )}
+          </div>
+        </div>
 
-            <button
-              type="button"
-              onClick={() => setHopKey((k) => k + 1)}
-              className="relative z-10 cursor-pointer rounded-full focus-visible:outline-offset-4"
-              aria-label={`Give your ${dessert.name} a happy squish`}
-              title="Tap for a happy bounce!"
+        {/* Main dessert-themed postcard result card */}
+        <section
+          className="relative overflow-hidden rounded-[2.25rem] border-[3.5px] border-[#4A2F27] p-3 sm:p-4 shadow-bakery text-center transition-colors duration-300"
+          style={{ backgroundColor: theme.cardBg }}
+        >
+          {/* Subtle repeating motif pattern unique to this dessert */}
+          <CardPatternLayer theme={theme} />
+
+          {/* Dashed inner pastry-ticket frame */}
+          <div
+            className="relative rounded-[1.6rem] border-2 border-dashed px-4 py-7 sm:px-8 sm:py-9"
+            style={{ borderColor: theme.frameDash }}
+          >
+            {/* Tiny corner motifs matching this dessert */}
+            <CornerMotif
+              kind={theme.cornerMotif}
+              color={theme.cornerLeftColor}
+              className="pointer-events-none absolute left-4 top-4 h-5 w-5"
+            />
+            <CornerMotif
+              kind={theme.cornerMotif}
+              color={theme.cornerRightColor}
+              className="pointer-events-none absolute right-4 top-4 h-5 w-5"
+            />
+            <CornerMotif
+              kind={theme.cornerMotif}
+              color={theme.cornerRightColor}
+              className="pointer-events-none absolute left-4 bottom-4 h-4 w-4 opacity-85"
+            />
+            <CornerMotif
+              kind={theme.cornerMotif}
+              color={theme.cornerLeftColor}
+              className="pointer-events-none absolute right-4 bottom-4 h-4 w-4 opacity-85"
+            />
+
+            {/* Personalized ribbon banner */}
+            <p className="text-base font-semibold text-[#6C4B40]">
+              {mode === 'chaotic' ? 'Which Dessert Are You? · Chaotic mode' : 'Which Dessert Are You?'}
+            </p>
+            <div
+              className="mt-2.5 inline-flex max-w-full items-center justify-center rounded-full border-[2.5px] border-[#4A2F27] px-5 py-1.5 shadow-bakery-sm"
+              style={{ backgroundColor: theme.ribbonBg }}
             >
-              <div key={hopKey} className={hopKey === 0 ? 'animate-dessert-jump' : 'animate-chosen-bounce'}>
-                <DessertArt
-                  id={dessert.id}
-                  size={220}
-                  blink
-                  bites={bites}
-                  svgRef={dessertSvgRef}
-                  className="h-48 w-48 sm:h-56 sm:w-56 drop-shadow-[0_12px_16px_rgba(74,47,39,0.18)]"
-                />
-              </div>
-            </button>
-
-            {/* Tossed sprinkles stuck across the dessert stage */}
-            <div className="pointer-events-none absolute inset-0 z-20" aria-hidden="true">
-              {tossedSprinkles.map((s) => (
-                <span
-                  key={s.id}
-                  className="animate-sprinkle-toss absolute h-2 w-4 rounded-full border border-[#4A2F27]/35"
-                  style={{
-                    left: `${s.x}%`,
-                    top: `${s.y}%`,
-                    backgroundColor: s.color,
-                    ['--sr' as string]: `${s.rotate}deg`,
-                  }}
-                />
-              ))}
+              <span className="font-display text-lg sm:text-xl font-bold text-[#4A2F27] truncate">
+                {ribbonLabel}
+              </span>
             </div>
-          </div>
 
-          {/* Playful Sprinkle & Bite easter egg buttons */}
-          <div className="mb-5 flex flex-wrap items-center justify-center gap-2.5">
-            <button
-              type="button"
-              onClick={handleTossSprinkles}
-              className="jelly-btn cursor-pointer rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#F2B8A8] shadow-bakery-sm"
-            >
-              Toss sprinkles
-            </button>
-            <button
-              type="button"
-              onClick={handleBiteToggle}
-              className="jelly-btn cursor-pointer rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#FBF0D9] shadow-bakery-sm"
-            >
-              {bites >= 3
-                ? 'Bake whole again'
-                : bites === 0
-                  ? 'Take a bite'
-                  : `Take another bite (${3 - bites} left)`}
-            </button>
-          </div>
+            {/* Hero dessert framed inside a cozy lace doily medallion */}
+            <div className="relative mx-auto my-5 flex h-56 w-56 sm:h-64 sm:w-64 items-center justify-center">
+              <div
+                className="animate-soft-glow absolute h-52 w-52 sm:h-60 sm:w-60 rounded-full"
+                style={{ backgroundColor: dessert.glowColor, filter: 'blur(24px)' }}
+                aria-hidden="true"
+              />
+              {/* Doily circle */}
+              <div
+                className="pointer-events-none absolute h-48 w-48 sm:h-56 sm:w-56 rounded-full border-[3px] border-dashed bg-[#FFFBF2]/92 shadow-bakery-sm"
+                style={{ borderColor: theme.accentStroke }}
+                aria-hidden="true"
+              />
 
-          {/* Dessert name & funny title */}
-          <h1 className="font-display text-[clamp(2.2rem,6vw,3.25rem)] font-bold leading-tight text-[#4A2F27]">
-            {dessert.name}
-          </h1>
-          <p className="mt-1 font-display text-xl sm:text-2xl font-semibold text-[#9B5E2A]">
-            {dessert.title}
-          </p>
+              <ConfettiBurst />
 
-          {/* Friendly description */}
-          <p className="mx-auto mt-4 max-w-lg text-[17px] font-semibold leading-relaxed text-[#4A2F27]">
-            {dessert.description}
-          </p>
+              {/* Falling crumbs when bitten */}
+              {crumbBurstKey > 0 && (
+                <div
+                  key={crumbBurstKey}
+                  className="pointer-events-none absolute right-6 top-10 z-30"
+                  aria-hidden="true"
+                >
+                  {CRUMB_VECTORS.map((c, idx) => (
+                    <span
+                      key={idx}
+                      className="animate-crumb-fall absolute block rounded-full border border-[#4A2F27]/45"
+                      style={{
+                        width: `${c.s}px`,
+                        height: `${c.s}px`,
+                        backgroundColor: idx % 2 === 0 ? crumbPalette.fill : crumbPalette.speck,
+                        ['--cbx' as string]: c.x,
+                        animationDelay: `${idx * 30}ms`,
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
 
-          {/* Silly Baking Report stats */}
-          <div className="mt-6 rounded-2xl border-[2.5px] border-[#4A2F27]/20 bg-[#FFFBF2] p-5 text-left">
-            <h2 className="font-display text-lg font-bold text-[#4A2F27] text-center sm:text-left">
-              Official baking report
-            </h2>
-            <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
+              <button
+                type="button"
+                onClick={() => {
+                  setHopKey((k) => k + 1);
+                  bakeryAudio.playBounce();
+                }}
+                className="relative z-10 cursor-pointer rounded-full focus-visible:outline-offset-4"
+                aria-label={`Give your ${dessert.name} a happy squish`}
+                title="Tap for a happy bounce!"
+              >
+                <div key={hopKey} className={hopKey === 0 ? 'animate-dessert-jump' : 'animate-chosen-bounce'}>
+                  <DessertArt
+                    id={dessert.id}
+                    size={220}
+                    blink
+                    bites={bites}
+                    tossedSprinkles={tossedSprinkles}
+                    svgRef={dessertSvgRef}
+                    className="h-46 w-46 sm:h-54 sm:w-54 drop-shadow-[0_12px_16px_rgba(74,47,39,0.16)]"
+                  />
+                </div>
+              </button>
+            </div>
+
+            {/* Playful Sprinkle & Bite easter egg buttons */}
+            <div className="mb-5 flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={handleTossSprinkles}
+                className="jelly-btn cursor-pointer rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#F2B8A8] shadow-bakery-sm"
+              >
+                Toss sprinkles
+              </button>
+              <button
+                type="button"
+                onClick={handleBiteToggle}
+                className="jelly-btn cursor-pointer rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#FBF0D9] shadow-bakery-sm"
+              >
+                {bites >= 3
+                  ? 'Bake whole again'
+                  : bites === 0
+                    ? 'Take a bite'
+                    : `Take another bite (${3 - bites} left)`}
+              </button>
+            </div>
+
+            {/* Dessert name & cute cream title pill */}
+            <h1 className="font-display text-[clamp(2.2rem,6vw,3.25rem)] font-bold leading-tight text-[#4A2F27]">
+              {dessert.name}
+            </h1>
+            <div className="mt-2 inline-block rounded-full border-2 border-[#4A2F27]/20 bg-[#FFFBF2] px-5 py-1 shadow-bakery-sm">
+              <p
+                className="font-display text-lg sm:text-xl font-semibold"
+                style={{ color: theme.titleColor }}
+              >
+                {dessert.title}
+              </p>
+            </div>
+
+            {/* Friendly description */}
+            <p className="mx-auto mt-4 max-w-lg text-[17px] font-semibold leading-relaxed text-[#4A2F27]">
+              {dessert.description}
+            </p>
+
+            {/* Three cute Baking Report mini-cards */}
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+              <div className="rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-4 shadow-bakery-sm">
                 <p className="text-base font-semibold text-[#6C4B40]">Fluffiness</p>
                 <p className="font-display text-2xl font-bold text-[#4A2F27] tabular-nums">
                   {dessert.fluffiness}%
                 </p>
-                <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full border border-[#4A2F27]/25 bg-[#F8E7C4]">
+                <div
+                  className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full border border-[#4A2F27]/25"
+                  style={{ backgroundColor: theme.cardBg }}
+                >
                   <div
-                    className="h-full rounded-full bg-[#D99A5B]"
-                    style={{ width: `${dessert.fluffiness}%` }}
+                    className="h-full rounded-full"
+                    style={{ width: `${dessert.fluffiness}%`, backgroundColor: theme.barFill }}
                   />
                 </div>
               </div>
 
-              <div>
+              <div className="rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-4 shadow-bakery-sm">
                 <p className="text-base font-semibold text-[#6C4B40]">Chaos level</p>
-                <p className="mt-0.5 font-display text-lg font-bold leading-snug text-[#4A2F27]">
+                <p className="mt-1 font-display text-lg font-bold leading-snug text-[#4A2F27]">
                   {dessert.chaosLabel}
                 </p>
               </div>
 
-              <div>
-                <p className="text-base font-semibold text-[#6C4B40]">Best time to eat you</p>
-                <p className="mt-0.5 font-display text-lg font-bold leading-snug text-[#4A2F27]">
+              <div className="rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-4 shadow-bakery-sm">
+                <p className="text-base font-semibold text-[#6C4B40]">Best time to eat</p>
+                <p className="mt-1 font-display text-lg font-bold leading-snug text-[#4A2F27]">
                   {dessert.bestTimeToEat}
                 </p>
               </div>
             </div>
-          </div>
 
-          {/* Subtle divider */}
-          <div className="my-6 h-[2px] w-full bg-[#4A2F27]/12" aria-hidden="true" />
-
-          {/* Superpower & Weakness */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
-            <div className="rounded-2xl border-[2.5px] border-[#4A2F27]/20 bg-[#DCE7CB] p-5">
-              <h2 className="font-display text-lg font-bold text-[#4A2F27]">
-                Superpower
-              </h2>
-              <p className="mt-1.5 text-base font-semibold leading-relaxed text-[#4A2F27]">
-                {dessert.superpower}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border-[2.5px] border-[#4A2F27]/20 bg-[#F8D3C8] p-5">
-              <h2 className="font-display text-lg font-bold text-[#4A2F27]">
-                Weakness
-              </h2>
-              <p className="mt-1.5 text-base font-semibold leading-relaxed text-[#4A2F27]">
-                {dessert.weakness}
-              </p>
-            </div>
-          </div>
-
-          {/* Best dessert friend & Bakery rival */}
-          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
-            <div className="flex flex-col items-center sm:items-start gap-2 rounded-2xl border-[2.5px] border-[#4A2F27]/20 bg-[#FFFBF2] p-5 text-center sm:text-left">
-              <div className="flex items-center gap-3">
-                <DessertArt id={bestFriend.id} size={68} className="h-16 w-16 shrink-0" />
-                <div>
-                  <p className="text-base font-bold text-[#6C4B40]">Best dessert friend</p>
-                  <h2 className="font-display text-xl font-bold text-[#4A2F27]">{bestFriend.name}</h2>
-                </div>
+            {/* Superpower & Weakness */}
+            <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-left">
+              <div
+                className="relative rounded-2xl border-2 border-[#4A2F27]/20 p-5"
+                style={{ backgroundColor: theme.superpowerBg }}
+              >
+                <Heart
+                  className="pointer-events-none absolute right-4 top-4 h-4 w-4 fill-[#FFFBF2] text-[#4A2F27]/40"
+                  aria-hidden="true"
+                />
+                <h2 className="font-display text-lg font-bold text-[#4A2F27]">
+                  Superpower
+                </h2>
+                <p className="mt-1.5 text-base font-semibold leading-relaxed text-[#4A2F27]">
+                  {dessert.superpower}
+                </p>
               </div>
-              <p className="text-base font-semibold text-[#6C4B40]">
-                {bestFriend.title} — {bestFriend.summary.toLowerCase()}.
-              </p>
+
+              <div
+                className="relative rounded-2xl border-2 border-[#4A2F27]/20 p-5"
+                style={{ backgroundColor: theme.weaknessBg }}
+              >
+                <Heart
+                  className="pointer-events-none absolute right-4 top-4 h-4 w-4 fill-[#FFFBF2] text-[#4A2F27]/40"
+                  aria-hidden="true"
+                />
+                <h2 className="font-display text-lg font-bold text-[#4A2F27]">
+                  Weakness
+                </h2>
+                <p className="mt-1.5 text-base font-semibold leading-relaxed text-[#4A2F27]">
+                  {dessert.weakness}
+                </p>
+              </div>
             </div>
 
-            <div className="flex flex-col items-center sm:items-start gap-2 rounded-2xl border-[2.5px] border-[#4A2F27]/20 bg-[#FFFBF2] p-5 text-center sm:text-left">
-              <div className="flex items-center gap-3">
-                <DessertArt id={rival.id} size={68} className="h-16 w-16 shrink-0" />
-                <div>
-                  <p className="text-base font-bold text-[#6C4B40]">Bakery rival</p>
-                  <h2 className="font-display text-xl font-bold text-[#4A2F27]">{rival.name}</h2>
+            {/* Best dessert friend & Bakery rival (refs also exported onto PNG card!) */}
+            <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-left">
+              <div className="flex flex-col items-center sm:items-start gap-2 rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-5 text-center sm:text-left">
+                <div className="flex items-center gap-3">
+                  <DessertArt
+                    id={bestFriend.id}
+                    size={68}
+                    svgRef={friendSvgRef}
+                    className="h-16 w-16 shrink-0"
+                  />
+                  <div>
+                    <p className="text-base font-bold text-[#6C4B40]">Best dessert friend</p>
+                    <h2 className="font-display text-xl font-bold text-[#4A2F27]">{bestFriend.name}</h2>
+                  </div>
                 </div>
+                <p className="text-base font-semibold text-[#6C4B40]">
+                  {bestFriend.title} — {bestFriend.summary.toLowerCase()}.
+                </p>
               </div>
-              <p className="text-base font-semibold text-[#6C4B40]">
-                {dessert.rivalReason}
-              </p>
+
+              <div className="flex flex-col items-center sm:items-start gap-2 rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-5 text-center sm:text-left">
+                <div className="flex items-center gap-3">
+                  <DessertArt
+                    id={rival.id}
+                    size={68}
+                    svgRef={rivalSvgRef}
+                    className="h-16 w-16 shrink-0"
+                  />
+                  <div>
+                    <p className="text-base font-bold text-[#6C4B40]">Bakery rival</p>
+                    <h2 className="font-display text-xl font-bold text-[#4A2F27]">{rival.name}</h2>
+                  </div>
+                </div>
+                <p className="text-base font-semibold text-[#6C4B40]">
+                  {dessert.rivalReason}
+                </p>
+              </div>
             </div>
           </div>
         </section>

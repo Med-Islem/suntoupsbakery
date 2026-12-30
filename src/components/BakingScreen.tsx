@@ -4,6 +4,7 @@ import {
   CHAOTIC_BAKING_MESSAGES,
   type QuizMode,
 } from '../data/quizData';
+import { bakeryAudio } from '../utils/bakeryAudio';
 import { BakeryOven } from './BakeryOven';
 
 interface BakingScreenProps {
@@ -23,7 +24,10 @@ export function BakingScreen({ mode, onComplete }: BakingScreenProps) {
     const msgTimer1 = window.setTimeout(() => setMessageIndex(1), 620);
     const msgTimer2 = window.setTimeout(() => setMessageIndex(2), 1240);
     const msgTimer3 = window.setTimeout(() => setMessageIndex(3), 1840);
-    const dingTimer = window.setTimeout(() => setIsDone(true), 2380);
+    const dingTimer = window.setTimeout(() => {
+      setIsDone(true);
+      bakeryAudio.playOvenDing();
+    }, 2380);
     const doneTimer = window.setTimeout(() => onComplete(), 2920);
 
     return () => {

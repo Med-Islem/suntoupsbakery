@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { bakeryAudio } from '../utils/bakeryAudio';
 
 const PURR_LINES = [
   'purr!',
@@ -158,6 +159,7 @@ export function ChefKittyStamp() {
   const handleTap = () => {
     setTapCount((c) => c + 1);
     setShowBubble(true);
+    bakeryAudio.playPurr();
   };
 
   const bubbleText = PURR_LINES[(tapCount - 1) % PURR_LINES.length];

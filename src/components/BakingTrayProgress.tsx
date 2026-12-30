@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { bakeryAudio } from '../utils/bakeryAudio';
 
 interface BakingTrayProgressProps {
   total: number;
@@ -16,6 +17,7 @@ export function BakingTrayProgress({ total, filled }: BakingTrayProgressProps) {
       ...prev,
       [idx]: (prev[idx] ?? 0) + 1,
     }));
+    bakeryAudio.playPop();
   };
 
   return (

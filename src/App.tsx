@@ -3,11 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Volume2, VolumeX } from 'lucide-react';
 import { BakingScreen } from './components/BakingScreen';
 import { QuestionScreen } from './components/QuestionScreen';
 import { ResultScreen } from './components/ResultScreen';
 import { WelcomeScreen } from './components/WelcomeScreen';
+import { bakeryAudio } from './utils/bakeryAudio';
 import {
   CHAOTIC_QUESTIONS,
   QUIZ_QUESTIONS,
@@ -40,6 +42,15 @@ export default function App() {
     () => buildShuffledOptionMap(QUIZ_QUESTIONS)
   );
   const [result, setResult] = useState<Dessert | null>(null);
+  const [soundOn, setSoundOn] = useState(false);
+
+  useEffect(() => {
+    bakeryAudio.setMode(mode);
+  }, [mode]);
+
+  const handleToggleSound = useCallback(() => {
+    setSoundOn(bakeryAudio.toggle());
+  }, []);
 
   const activeQuestions = mode === 'chaotic' ? CHAOTIC_QUESTIONS : QUIZ_QUESTIONS;
 
@@ -100,6 +111,27 @@ export default function App() {
 
   return (
     <div className="min-h-dvh w-full">
+      {/* Gentle opt-in cozy music & sound effects toggle */}
+      <button
+        type="button"
+        onClick={handleToggleSound}
+        aria-pressed={soundOn}
+        aria-label={soundOn ? 'Turn cozy music and sounds off' : 'Turn cozy music and sounds on'}
+        title={soundOn ? 'Mute bakery sounds' : 'Play cozy café music'}
+        className={`jelly-btn fixed bottom-4 right-4 z-40 inline-flex cursor-pointer items-center gap-2 rounded-full border-[2.5px] border-[#4A2F27] px-3.5 py-2 font-display text-base font-semibold shadow-bakery-sm transition-colors duration-150 ${
+          soundOn
+            ? 'bg-[#C7D6B0] text-[#4A2F27] hover:bg-[#D5E1C2]'
+            : 'bg-[#FFFBF2] text-[#6C4B40] hover:bg-[#F8E7C4] hover:text-[#4A2F27]'
+        }`}
+      >
+        {soundOn ? (
+          <Volume2 className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
+        ) : (
+          <VolumeX className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
+        )}
+        <span className="hidden sm:inline">{soundOn ? 'Cozy music on' : 'Music off'}</span>
+      </button>
+
       {screen === 'welcome' && (
         <WelcomeScreen
           mode={mode}

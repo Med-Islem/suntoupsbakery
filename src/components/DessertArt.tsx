@@ -1,6 +1,205 @@
 import { useId, type RefObject } from 'react';
 import { DESSERTS, type DessertId } from '../data/quizData';
 
+export const DESSERT_CRUMB_COLORS: Record<DessertId, { fill: string; speck: string }> = {
+  1: { fill: '#F4D5A3', speck: '#D6A669' },
+  2: { fill: '#EAD0B3', speck: '#8A5C48' },
+  3: { fill: '#F1CFA2', speck: '#A3683E' },
+  4: { fill: '#F5ECD6', speck: '#9BB07E' },
+  5: { fill: '#ECC48E', speck: '#5C382D' },
+  6: { fill: '#FBE9BF', speck: '#C88240' },
+  7: { fill: '#F4D3A1', speck: '#D69A58' },
+  8: { fill: '#DFC78E', speck: '#8DA36C' },
+  9: { fill: '#F8EAE0', speck: '#E2C5B6' },
+  10: { fill: '#FBEED4', speck: '#C9945E' },
+  11: { fill: '#6E4234', speck: '#4A2F27' },
+  12: { fill: '#F6D8A4', speck: '#C77938' },
+};
+
+interface BiteCluster {
+  x: number;
+  y: number;
+  /** Tooth scallops around the bite edge */
+  teeth: Array<{ dx: number; dy: number; r: number }>;
+}
+
+const BITE_CLUSTERS: Record<DessertId, [BiteCluster, BiteCluster, BiteCluster]> = {
+  1: [
+    { x: 147, y: 84, teeth: [{ dx: -6, dy: -12, r: 10 }, { dx: 0, dy: 0, r: 12 }, { dx: -5, dy: 12, r: 10 }] },
+    { x: 53, y: 86, teeth: [{ dx: 6, dy: -11, r: 10 }, { dx: 0, dy: 0, r: 12 }, { dx: 6, dy: 11, r: 10 }] },
+    { x: 146, y: 146, teeth: [{ dx: -3, dy: -10, r: 9 }, { dx: 2, dy: 1, r: 10.5 }, { dx: -4, dy: 11, r: 9 }] },
+  ],
+  2: [
+    { x: 155, y: 88, teeth: [{ dx: -4, dy: -11, r: 10 }, { dx: 2, dy: 0, r: 11.5 }, { dx: -4, dy: 12, r: 10 }] },
+    { x: 45, y: 90, teeth: [{ dx: 4, dy: -11, r: 10 }, { dx: -2, dy: 0, r: 11.5 }, { dx: 4, dy: 12, r: 10 }] },
+    { x: 152, y: 144, teeth: [{ dx: -4, dy: -10, r: 9.5 }, { dx: 2, dy: 1, r: 11 }, { dx: -5, dy: 11, r: 9.5 }] },
+  ],
+  3: [
+    { x: 150, y: 84, teeth: [{ dx: -6, dy: -12, r: 10.5 }, { dx: 1, dy: 0, r: 12 }, { dx: -5, dy: 12, r: 10 }] },
+    { x: 50, y: 86, teeth: [{ dx: 6, dy: -11, r: 10.5 }, { dx: -1, dy: 0, r: 12 }, { dx: 5, dy: 12, r: 10 }] },
+    { x: 148, y: 140, teeth: [{ dx: -5, dy: -10, r: 9.5 }, { dx: 2, dy: 1, r: 11 }, { dx: -5, dy: 11, r: 9.5 }] },
+  ],
+  4: [
+    { x: 155, y: 66, teeth: [{ dx: -6, dy: -11, r: 9.5 }, { dx: 1, dy: 0, r: 11 }, { dx: -4, dy: 11, r: 9 }] },
+    { x: 45, y: 68, teeth: [{ dx: 6, dy: -11, r: 9.5 }, { dx: -1, dy: 0, r: 11 }, { dx: 4, dy: 11, r: 9 }] },
+    { x: 152, y: 142, teeth: [{ dx: -5, dy: -10, r: 9.5 }, { dx: 2, dy: 1, r: 11 }, { dx: -6, dy: 10, r: 9.5 }] },
+  ],
+  5: [
+    { x: 150, y: 70, teeth: [{ dx: -8, dy: -11, r: 10.5 }, { dx: 0, dy: 0, r: 12 }, { dx: -4, dy: 12, r: 10 }] },
+    { x: 50, y: 72, teeth: [{ dx: 8, dy: -11, r: 10.5 }, { dx: 0, dy: 0, r: 12 }, { dx: 4, dy: 12, r: 10 }] },
+    { x: 146, y: 142, teeth: [{ dx: -5, dy: -11, r: 10 }, { dx: 2, dy: 1, r: 11.5 }, { dx: -6, dy: 11, r: 10 }] },
+  ],
+  6: [
+    { x: 146, y: 88, teeth: [{ dx: -7, dy: -8, r: 8.5 }, { dx: 1, dy: 0, r: 10 }, { dx: -5, dy: 9, r: 8.5 }] },
+    { x: 54, y: 88, teeth: [{ dx: 7, dy: -8, r: 8.5 }, { dx: -1, dy: 0, r: 10 }, { dx: 5, dy: 9, r: 8.5 }] },
+    { x: 118, y: 102, teeth: [{ dx: -8, dy: 1, r: 8.5 }, { dx: 2, dy: -2, r: 9.5 }, { dx: 12, dy: -3, r: 8 }] },
+  ],
+  7: [
+    { x: 150, y: 66, teeth: [{ dx: -8, dy: -11, r: 10.5 }, { dx: 0, dy: 0, r: 12 }, { dx: -3, dy: 12, r: 10 }] },
+    { x: 50, y: 68, teeth: [{ dx: 8, dy: -11, r: 10.5 }, { dx: 0, dy: 0, r: 12 }, { dx: 3, dy: 12, r: 10 }] },
+    { x: 148, y: 138, teeth: [{ dx: -5, dy: -10, r: 10 }, { dx: 2, dy: 1, r: 11.5 }, { dx: -6, dy: 10, r: 9.5 }] },
+  ],
+  8: [
+    { x: 149, y: 92, teeth: [{ dx: -6, dy: -10, r: 9.5 }, { dx: 2, dy: 0, r: 11 }, { dx: -5, dy: 11, r: 9.5 }] },
+    { x: 51, y: 92, teeth: [{ dx: 6, dy: -10, r: 9.5 }, { dx: -2, dy: 0, r: 11 }, { dx: 5, dy: 11, r: 9.5 }] },
+    { x: 151, y: 143, teeth: [{ dx: -4, dy: -9, r: 9 }, { dx: 2, dy: 1, r: 10.5 }, { dx: -5, dy: 10, r: 9 }] },
+  ],
+  9: [
+    { x: 147, y: 76, teeth: [{ dx: -6, dy: -11, r: 10 }, { dx: 1, dy: 0, r: 11.5 }, { dx: -4, dy: 12, r: 10 }] },
+    { x: 53, y: 78, teeth: [{ dx: 6, dy: -11, r: 10 }, { dx: -1, dy: 0, r: 11.5 }, { dx: 4, dy: 12, r: 10 }] },
+    { x: 147, y: 142, teeth: [{ dx: -5, dy: -10, r: 9.5 }, { dx: 2, dy: 1, r: 11 }, { dx: -6, dy: 10, r: 9.5 }] },
+  ],
+  10: [
+    { x: 149, y: 96, teeth: [{ dx: -6, dy: -10, r: 9.5 }, { dx: 1, dy: 0, r: 11 }, { dx: -5, dy: 11, r: 9.5 }] },
+    { x: 48, y: 98, teeth: [{ dx: 6, dy: -10, r: 9.5 }, { dx: -1, dy: 0, r: 11 }, { dx: 5, dy: 11, r: 9.5 }] },
+    { x: 150, y: 146, teeth: [{ dx: -4, dy: -9, r: 9.5 }, { dx: 2, dy: 1, r: 10.5 }, { dx: -6, dy: 10, r: 9 }] },
+  ],
+  11: [
+    { x: 148, y: 78, teeth: [{ dx: -7, dy: -10, r: 9.5 }, { dx: 1, dy: 0, r: 11 }, { dx: -4, dy: 11, r: 9.5 }] },
+    { x: 52, y: 80, teeth: [{ dx: 7, dy: -10, r: 9.5 }, { dx: -1, dy: 0, r: 11 }, { dx: 4, dy: 11, r: 9.5 }] },
+    { x: 152, y: 146, teeth: [{ dx: -4, dy: -9, r: 9.5 }, { dx: 2, dy: 1, r: 11 }, { dx: -6, dy: 10, r: 9.5 }] },
+  ],
+  12: [
+    { x: 148, y: 94, teeth: [{ dx: -5, dy: -11, r: 10 }, { dx: 1, dy: 0, r: 11.5 }, { dx: -5, dy: 11, r: 9.5 }] },
+    { x: 52, y: 94, teeth: [{ dx: 5, dy: -11, r: 10 }, { dx: -1, dy: 0, r: 11.5 }, { dx: 5, dy: 11, r: 9.5 }] },
+    { x: 148, y: 142, teeth: [{ dx: -4, dy: -9, r: 9.5 }, { dx: 2, dy: 1, r: 11 }, { dx: -6, dy: 10, r: 9.5 }] },
+  ],
+};
+
+function renderBiteTeeth(cluster: BiteCluster, extraRadius = 0, fill = 'black') {
+  return cluster.teeth.map((t, idx) => (
+    <circle
+      key={idx}
+      cx={cluster.x + t.dx}
+      cy={cluster.y + t.dy}
+      r={t.r + extraRadius}
+      fill={fill}
+    />
+  ));
+}
+
+function renderBiteCrumbSpecks(cluster: BiteCluster, speckColor: string) {
+  const dirX = cluster.x >= 100 ? -1 : 1;
+  return cluster.teeth.map((t, idx) => {
+    const cx = cluster.x + t.dx + dirX * (t.r + 5.6);
+    const cy = cluster.y + t.dy + (idx === 0 ? -1.5 : idx === 2 ? 1.5 : 0);
+    const cx2 = cluster.x + t.dx + dirX * (t.r + 4.4);
+    const cy2 = cluster.y + t.dy + (idx === 0 ? 4.5 : idx === 2 ? -4.5 : 4.2);
+    return (
+      <g key={idx}>
+        <circle cx={cx} cy={cy} r={idx === 1 ? 1.7 : 1.3} fill={speckColor} opacity="0.72" />
+        <circle cx={cx2} cy={cy2} r={1.15} fill={speckColor} opacity="0.55" />
+      </g>
+    );
+  });
+}
+
+const SETTLED_CRUMBS = [
+  // Bite 1 (right)
+  { cx: 141, cy: 171, r: 2.9, minBite: 1, speck: false },
+  { cx: 151, cy: 174, r: 2.1, minBite: 1, speck: true },
+  { cx: 133, cy: 175, r: 1.7, minBite: 1, speck: false },
+  // Bite 2 (left)
+  { cx: 58, cy: 171, r: 2.8, minBite: 2, speck: false },
+  { cx: 48, cy: 175, r: 2.0, minBite: 2, speck: true },
+  { cx: 67, cy: 176, r: 1.6, minBite: 2, speck: false },
+  // Bite 3 (extra)
+  { cx: 125, cy: 176, r: 2.4, minBite: 3, speck: true },
+  { cx: 158, cy: 170, r: 1.8, minBite: 3, speck: false },
+  { cx: 145, cy: 178, r: 1.6, minBite: 3, speck: false },
+];
+
+function renderDessertBodyClipShape(id: DessertId) {
+  switch (id) {
+    case 1:
+      return (
+        <>
+          <path d="M56 112 L68 162 Q100 171 132 162 L144 112 Z" />
+          <path d="M46 110 C42 92 56 80 74 80 H126 C144 80 158 92 154 110 C142 120 128 118 118 111 C108 121 92 121 82 111 C72 118 58 120 46 110 Z" />
+          <path d="M62 84 C60 64 78 52 100 52 C122 52 140 64 138 84 Z" />
+        </>
+      );
+    case 2:
+      return <rect x="40" y="76" width="120" height="84" rx="16" />;
+    case 3:
+      return <ellipse cx="100" cy="112" rx="62" ry="50" />;
+    case 4:
+      return (
+        <>
+          <path d="M40 124 H160 C160 152 138 160 100 160 C62 160 40 152 40 124 Z" />
+          <rect x="40" y="88" width="120" height="38" rx="8" />
+          <path d="M40 90 C40 54 64 42 100 42 C136 42 160 54 160 90 Z" />
+        </>
+      );
+    case 5:
+      return <circle cx="100" cy="102" r="63" />;
+    case 6:
+      return <ellipse cx="100" cy="89" rx="60" ry="20" />;
+    case 7:
+      return <circle cx="100" cy="100" r="64" />;
+    case 8:
+      return (
+        <>
+          <rect x="42" y="96" width="116" height="62" rx="12" />
+          <path d="M100 48 L158 96 L100 112 L42 96 Z" />
+        </>
+      );
+    case 9:
+      return <path d="M48 80 C48 48 152 48 152 80 L154 138 C154 168 46 168 46 138 Z" />;
+    case 10:
+      return (
+        <>
+          <rect x="42" y="96" width="116" height="66" rx="12" />
+          <path d="M42 98 L128 58 L158 98 Z" />
+        </>
+      );
+    case 11:
+      return (
+        <>
+          <rect x="38" y="88" width="124" height="74" rx="14" />
+          <path d="M39 90 L60 56 H140 L161 90 Z" />
+        </>
+      );
+    case 12:
+      return (
+        <>
+          <rect x="42" y="130" width="116" height="30" rx="15" />
+          <rect x="44" y="106" width="112" height="30" rx="15" />
+          <rect x="46" y="76" width="108" height="34" rx="17" />
+        </>
+      );
+  }
+}
+
+export interface TossedSprinkle {
+  id: number;
+  /** Normalized 0..1 position inside the dessert's sprinkle surface */
+  u: number;
+  v: number;
+  rotate: number;
+  color: string;
+}
+
 interface DessertArtProps {
   id: DessertId;
   size?: number;
@@ -8,7 +207,61 @@ interface DessertArtProps {
   blink?: boolean;
   label?: string;
   bites?: number;
+  tossedSprinkles?: TossedSprinkle[];
   svgRef?: RefObject<SVGSVGElement | null>;
+}
+
+/**
+ * Exact edible surface zone (in 200x200 SVG coords) for each dessert's tossed sprinkles,
+ * keeping them squarely on the frosting/top and off the face or empty background.
+ */
+const SPRINKLE_BOUNDS: Record<DessertId, { x: number; y: number; w: number; h: number }> = {
+  1: { x: 56, y: 58, w: 88, h: 48 },   // Cupcake frosting tiers
+  2: { x: 48, y: 79, w: 104, h: 17 },  // Tiramisu cocoa top
+  3: { x: 54, y: 60, w: 92, h: 36 },   // Cinnamon roll icing cap
+  4: { x: 50, y: 48, w: 100, h: 36 },  // Macaron upper shell
+  5: { x: 52, y: 48, w: 96, h: 40 },   // Cookie top half (above eyes)
+  6: { x: 54, y: 76, w: 92, h: 24 },   // Crème brûlée caramelized top
+  7: { x: 46, y: 44, w: 108, h: 54 },  // Donut glaze ring (hole masked out!)
+  8: { x: 58, y: 58, w: 84, h: 44 },   // Baklava diamond top
+  9: { x: 56, y: 60, w: 88, h: 36 },   // Marshmallow top dome
+  10: { x: 58, y: 68, w: 84, h: 26 },  // Cheesecake top wedge
+  11: { x: 52, y: 60, w: 96, h: 26 },  // Brownie fudge top
+  12: { x: 58, y: 76, w: 84, h: 20 },  // Pancake syrup top
+};
+
+function renderSprinkleClipShape(id: DessertId) {
+  switch (id) {
+    case 1:
+      return (
+        <>
+          <path d="M48 110 C44 92 58 80 74 80 H126 C142 80 156 92 152 110 C140 118 126 116 118 110 C108 118 92 118 82 110 C74 116 60 118 48 110 Z" />
+          <path d="M62 84 C60 64 78 52 100 52 C122 52 140 64 138 84 Z" />
+        </>
+      );
+    case 2:
+      return <rect x="42" y="77" width="116" height="20" rx="8" />;
+    case 3:
+      return <path d="M46 98 C52 66 76 55 100 55 C124 55 148 66 154 98 Z" />;
+    case 4:
+      return <path d="M42 89 C42 54 65 43 100 43 C135 43 158 54 158 89 Z" />;
+    case 5:
+      return <circle cx="100" cy="102" r="60" />;
+    case 6:
+      return <ellipse cx="100" cy="88" rx="52" ry="15" />;
+    case 7:
+      return <path d="M40 94 C42 57 68 40 100 40 C132 40 158 57 160 94 C155 104 146 94 140 102 C133 111 126 98 118 102 C112 106 108 94 100 94 C92 94 88 106 82 102 C74 98 67 111 60 102 C54 94 45 104 40 94 Z" />;
+    case 8:
+      return <path d="M100 50 L154 96 L100 110 L46 96 Z" />;
+    case 9:
+      return <path d="M50 82 C50 51 150 51 150 82 L151 102 H49 Z" />;
+    case 10:
+      return <path d="M46 96 L128 60 L154 96 Z" />;
+    case 11:
+      return <path d="M42 88 L61 58 H139 L158 88 Z" />;
+    case 12:
+      return <rect x="48" y="77" width="104" height="24" rx="12" />;
+  }
 }
 
 const STROKE = '#4A2F27';
@@ -29,6 +282,7 @@ function CuteFace({
   cheekOpacity = 0.85,
   blink = false,
   mood = 'happy',
+  bites = 0,
 }: {
   cx: number;
   cy: number;
@@ -40,33 +294,50 @@ function CuteFace({
   cheekOpacity?: number;
   blink?: boolean;
   mood?: 'happy' | 'sleepy' | 'cheeky' | 'calm' | 'goofy';
+  bites?: number;
 }) {
   const leftX = cx - eyeGap;
   const rightX = cx + eyeGap;
-  const eyeClass = blink ? 'mascot-eye' : undefined;
+  const eyeClass = blink && bites < 3 ? 'mascot-eye' : undefined;
 
   return (
     <g>
-      {/* Rosy cheeks */}
+      {/* Rosy cheeks (even rosier when panicked from bites!) */}
       <ellipse
         cx={leftX - cheekGap}
         cy={cy + 7.5}
-        rx={cheekRx}
+        rx={bites >= 2 ? cheekRx + 1 : cheekRx}
         ry={cheekRy}
         fill={BLUSH}
-        opacity={cheekOpacity}
+        opacity={bites >= 2 ? 0.96 : cheekOpacity}
       />
       <ellipse
         cx={rightX + cheekGap}
         cy={cy + 7.5}
-        rx={cheekRx}
+        rx={bites >= 2 ? cheekRx + 1 : cheekRx}
         ry={cheekRy}
         fill={BLUSH}
-        opacity={cheekOpacity}
+        opacity={bites >= 2 ? 0.96 : cheekOpacity}
       />
 
+      {/* Tiny nervous cartoon sweat drop on 2+ bites */}
+      {bites >= 2 && (
+        <path
+          d={`M${rightX + 12} ${cy - 15} C${rightX + 17} ${cy - 8} ${rightX + 17} ${cy - 3} ${rightX + 12} ${cy - 3} C${rightX + 7} ${cy - 3} ${rightX + 7} ${cy - 8} ${rightX + 12} ${cy - 15} Z`}
+          fill="#DCEEF7"
+          stroke={STROKE}
+          strokeWidth="1.9"
+          strokeLinejoin="round"
+        />
+      )}
+
       {/* Eyes */}
-      {mood === 'sleepy' ? (
+      {bites >= 3 ? (
+        <g stroke={STROKE} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <path d={`M${leftX - 5.5} ${cy - 4} L${leftX + 1.5} ${cy} L${leftX - 5.5} ${cy + 4}`} />
+          <path d={`M${rightX + 5.5} ${cy - 4} L${rightX - 1.5} ${cy} L${rightX + 5.5} ${cy + 4}`} />
+        </g>
+      ) : mood === 'sleepy' && bites === 0 ? (
         <g stroke={STROKE} strokeWidth="3.4" strokeLinecap="round" fill="none">
           <path d={`M${leftX - 6} ${cy} Q${leftX} ${cy + 5.5} ${leftX + 6} ${cy}`} />
           <path d={`M${rightX - 6} ${cy} Q${rightX} ${cy + 5.5} ${rightX + 6} ${cy}`} />
@@ -74,18 +345,36 @@ function CuteFace({
       ) : (
         <g>
           <g className={eyeClass}>
-            <circle cx={leftX} cy={cy} r={eyeRadius} fill={STROKE} />
-            <circle cx={leftX - eyeRadius * 0.34} cy={cy - eyeRadius * 0.34} r={eyeRadius * 0.38} fill={CREAM_HI} />
+            <circle cx={leftX} cy={cy} r={bites === 1 ? eyeRadius + 0.8 : eyeRadius} fill={STROKE} />
+            <circle cx={leftX - eyeRadius * 0.34} cy={cy - eyeRadius * 0.34} r={eyeRadius * 0.42} fill={CREAM_HI} />
           </g>
           <g className={eyeClass}>
-            <circle cx={rightX} cy={cy} r={eyeRadius} fill={STROKE} />
-            <circle cx={rightX - eyeRadius * 0.34} cy={cy - eyeRadius * 0.34} r={eyeRadius * 0.38} fill={CREAM_HI} />
+            <circle cx={rightX} cy={cy} r={bites === 1 ? eyeRadius + 0.8 : eyeRadius} fill={STROKE} />
+            <circle cx={rightX - eyeRadius * 0.34} cy={cy - eyeRadius * 0.34} r={eyeRadius * 0.42} fill={CREAM_HI} />
           </g>
         </g>
       )}
 
-      {/* Mouth */}
-      {mood === 'goofy' ? (
+      {/* Mouth reacts to bites! */}
+      {bites === 1 ? (
+        <ellipse
+          cx={cx}
+          cy={cy + 10.5}
+          rx="4.6"
+          ry="5.4"
+          fill="#E59888"
+          stroke={STROKE}
+          strokeWidth="2.6"
+        />
+      ) : bites >= 2 ? (
+        <path
+          d={`M${cx - 8} ${cy + 10.5} Q${cx - 4} ${cy + 6.5} ${cx} ${cy + 10.5} Q${cx + 4} ${cy + 14.5} ${cx + 8} ${cy + 10.5}`}
+          fill="none"
+          stroke={STROKE}
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      ) : mood === 'goofy' ? (
         <path
           d={`M${cx - 7.5} ${cy + 6.5} Q${cx} ${cy + 18.5} ${cx + 7.5} ${cy + 6.5} Z`}
           fill="#E59888"
@@ -133,6 +422,7 @@ export function DessertArt({
   blink = false,
   label,
   bites = 0,
+  tossedSprinkles = [],
   svgRef,
 }: DessertArtProps) {
   const reactId = useId().replace(/:/g, '');
@@ -140,7 +430,12 @@ export function DessertArt({
   const ariaLabel = label ?? dessert.altText;
   const maskId = `dessert-mask-${reactId}-${id}`;
   const clipId = `dessert-clip-${reactId}-${id}`;
-  const needsMask = bites > 0 || id === 7;
+  const bodyClipId = `dessert-body-clip-${reactId}-${id}`;
+  const sprinkleClipId = `dessert-sprinkle-clip-${reactId}-${id}`;
+  const hasCutoutBites = bites > 0 && id !== 6;
+  const needsMask = hasCutoutBites || id === 7;
+  const activeBites = hasCutoutBites ? BITE_CLUSTERS[id].slice(0, Math.min(3, bites)) : [];
+  const crumbPalette = DESSERT_CRUMB_COLORS[id];
 
   return (
     <svg
@@ -159,26 +454,17 @@ export function DessertArt({
             <rect x="0" y="0" width="200" height="200" fill="white" />
             {/* True transparent donut hole (matches any background or PNG card!) */}
             {id === 7 && <circle cx="100" cy="96" r="20" fill="black" />}
-            {/* Optional progressive cartoon bite marks */}
-            {bites >= 1 && (
-              <>
-                <circle cx="144" cy="60" r="21" fill="black" />
-                <circle cx="162" cy="78" r="17" fill="black" />
-              </>
-            )}
-            {bites >= 2 && (
-              <>
-                <circle cx="52" cy="70" r="20" fill="black" />
-                <circle cx="38" cy="90" r="15" fill="black" />
-              </>
-            )}
-            {bites >= 3 && (
-              <>
-                <circle cx="148" cy="134" r="19" fill="black" />
-                <circle cx="134" cy="152" r="15" fill="black" />
-              </>
-            )}
+            {/* Realistic scalloped tooth-mark bite silhouettes per dessert */}
+            {activeBites.map((cluster, cIdx) => (
+              <g key={cIdx}>{renderBiteTeeth(cluster, 0, 'black')}</g>
+            ))}
           </mask>
+        )}
+
+        {hasCutoutBites && (
+          <clipPath id={bodyClipId}>
+            {renderDessertBodyClipShape(id)}
+          </clipPath>
         )}
 
         {id === 2 && (
@@ -194,6 +480,12 @@ export function DessertArt({
         {id === 11 && (
           <clipPath id={clipId}>
             <rect x="38" y="88" width="124" height="74" rx="14" />
+          </clipPath>
+        )}
+
+        {tossedSprinkles.length > 0 && (
+          <clipPath id={sprinkleClipId}>
+            {renderSprinkleClipShape(id)}
           </clipPath>
         )}
       </defs>
@@ -263,7 +555,7 @@ export function DessertArt({
             <circle cx="100" cy="43" r="11.5" fill="#E68A7B" stroke={STROKE} strokeWidth="3.8" />
             <circle cx="96" cy="39" r="3" fill={CREAM_HI} opacity="0.85" />
 
-            <CuteFace cx={100} cy={137} eyeGap={17} eyeRadius={4.9} cheekGap={7.5} cheekRx={7.5} cheekRy={4.5} blink={blink} mood="happy" />
+            <CuteFace cx={100} cy={137} eyeGap={17} eyeRadius={4.9} cheekGap={7.5} cheekRx={7.5} cheekRy={4.5} blink={blink} mood="happy" bites={bites} />
           </g>
         )}
 
@@ -313,7 +605,7 @@ export function DessertArt({
             <path d="M161 60 C156 52 165 46 160 39" stroke="#B68B6D" strokeWidth="2.8" strokeLinecap="round" fill="none" opacity="0.65" />
 
             {/* Sweet sleepy face centered cleanly in bright mascarpone band */}
-            <CuteFace cx={100} cy={121} eyeGap={21} blink={blink} mood="sleepy" />
+            <CuteFace cx={100} cy={121} eyeGap={21} blink={blink} mood="sleepy" bites={bites} />
           </g>
         )}
 
@@ -355,7 +647,7 @@ export function DessertArt({
             <path d="M68 70 C80 62 94 60 108 61" stroke="#F8E7C4" strokeWidth="4.8" strokeLinecap="round" opacity="0.88" />
 
             {/* Unobstructed rosy face resting on warm golden bun */}
-            <CuteFace cx={100} cy={130} eyeGap={20} cheekGap={9} blink={blink} mood="happy" />
+            <CuteFace cx={100} cy={130} eyeGap={20} cheekGap={9} blink={blink} mood="happy" bites={bites} />
           </g>
         )}
 
@@ -399,7 +691,7 @@ export function DessertArt({
             </g>
 
             {/* Centered calm face on upper dome */}
-            <CuteFace cx={100} cy={70} eyeGap={21} cheekGap={9} blink={blink} mood="calm" />
+            <CuteFace cx={100} cy={70} eyeGap={21} cheekGap={9} blink={blink} mood="calm" bites={bites} />
           </g>
         )}
 
@@ -425,7 +717,7 @@ export function DessertArt({
             <circle cx="99" cy="147" r="6" fill="#6D4336" stroke={STROKE} strokeWidth="2.4" />
 
             {/* Sweet trusty face with generous breathing room */}
-            <CuteFace cx={100} cy={104} eyeGap={21} cheekGap={9} blink={blink} mood="happy" />
+            <CuteFace cx={100} cy={104} eyeGap={21} cheekGap={9} blink={blink} mood="happy" bites={bites} />
           </g>
         )}
 
@@ -453,6 +745,34 @@ export function DessertArt({
             <path d="M114 82 Q128 83 137 88" stroke={CREAM_HI} strokeWidth="3.8" strokeLinecap="round" opacity="0.78" />
             <path d="M68 85 L81 91 L76 96" stroke="#FFFBF2" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" opacity="0.6" />
 
+            {/* Realistic spoon-scooped vanilla custard craters inside intact ramekin! */}
+            {bites >= 1 && (
+              <g>
+                <ellipse cx="131" cy="88" rx="15" ry="7.8" fill="#FBE9BF" stroke={STROKE} strokeWidth="2.5" />
+                <path d="M119 91 C124 94 138 94 143 90" fill="none" stroke="#E5C689" strokeWidth="2.4" strokeLinecap="round" />
+                <circle cx="128" cy="87" r="1.2" fill="#8A5C48" opacity="0.6" />
+                <circle cx="136" cy="89" r="1.0" fill="#8A5C48" opacity="0.55" />
+                <path d="M114 85 L120 83 L118 89" fill="none" stroke={STROKE} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </g>
+            )}
+            {bites >= 2 && (
+              <g>
+                <ellipse cx="70" cy="88" rx="15" ry="7.6" fill="#FBE9BF" stroke={STROKE} strokeWidth="2.5" />
+                <path d="M58 91 C63 94 77 94 82 90" fill="none" stroke="#E5C689" strokeWidth="2.4" strokeLinecap="round" />
+                <circle cx="67" cy="87" r="1.2" fill="#8A5C48" opacity="0.6" />
+                <circle cx="75" cy="89" r="1.0" fill="#8A5C48" opacity="0.55" />
+                <path d="M84 85 L88 89 L82 92" fill="none" stroke={STROKE} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </g>
+            )}
+            {bites >= 3 && (
+              <g>
+                <ellipse cx="101" cy="95" rx="17" ry="7" fill="#FBE9BF" stroke={STROKE} strokeWidth="2.5" />
+                <path d="M88 97 C94 100 109 100 115 96" fill="none" stroke="#E5C689" strokeWidth="2.4" strokeLinecap="round" />
+                <circle cx="96" cy="94" r="1.15" fill="#8A5C48" opacity="0.6" />
+                <circle cx="107" cy="95" r="1.05" fill="#8A5C48" opacity="0.55" />
+              </g>
+            )}
+
             {/* Little plump raspberry nested right on the custard */}
             <g transform="translate(100 72)">
               <path d="M-8 -8 C-11 -16 -3 -17 0 -10" fill="#9EB37E" stroke={STROKE} strokeWidth="2.2" strokeLinejoin="round" />
@@ -462,7 +782,7 @@ export function DessertArt({
             </g>
 
             {/* Shy cheeky face peacefully centered on the ceramic bowl */}
-            <CuteFace cx={100} cy={131} eyeGap={21} blink={blink} mood="cheeky" />
+            <CuteFace cx={100} cy={131} eyeGap={21} blink={blink} mood="cheeky" bites={bites} />
           </g>
         )}
 
@@ -503,6 +823,7 @@ export function DessertArt({
               cheekRy={4.5}
               blink={blink}
               mood="goofy"
+              bites={bites}
             />
           </g>
         )}
@@ -552,7 +873,7 @@ export function DessertArt({
             />
 
             {/* Serene wise face with zero overlapping lines */}
-            <CuteFace cx={100} cy={128} eyeGap={19} cheekGap={8} blink={blink} mood="calm" />
+            <CuteFace cx={100} cy={128} eyeGap={19} cheekGap={8} blink={blink} mood="calm" bites={bites} />
           </g>
         )}
 
@@ -597,7 +918,7 @@ export function DessertArt({
             />
 
             {/* Sweet sleepy face */}
-            <CuteFace cx={100} cy={112} eyeGap={21} cheekGap={9} blink={blink} mood="sleepy" />
+            <CuteFace cx={100} cy={112} eyeGap={21} cheekGap={9} blink={blink} mood="sleepy" bites={bites} />
           </g>
         )}
 
@@ -647,7 +968,7 @@ export function DessertArt({
             </g>
 
             {/* Serene calm face on crisp cream body */}
-            <CuteFace cx={100} cy={121} eyeGap={21} cheekGap={9} blink={blink} mood="calm" />
+            <CuteFace cx={100} cy={121} eyeGap={21} cheekGap={9} blink={blink} mood="calm" bites={bites} />
           </g>
         )}
 
@@ -703,6 +1024,7 @@ export function DessertArt({
               cheekOpacity={0.95}
               blink={blink}
               mood="cheeky"
+              bites={bites}
             />
           </g>
         )}
@@ -753,10 +1075,79 @@ export function DessertArt({
               cheekGap={8}
               blink={blink}
               mood="happy"
+              bites={bites}
             />
           </g>
         )}
+
+        {/* User-tossed sprinkles clipped strictly onto this dessert's edible surface */}
+        {tossedSprinkles.length > 0 && (
+          <g clipPath={`url(#${sprinkleClipId})`} aria-hidden="true">
+            {tossedSprinkles.map((s) => {
+              const zone = SPRINKLE_BOUNDS[id];
+              const sx = zone.x + s.u * zone.w;
+              const sy = zone.y + s.v * zone.h;
+              return (
+                <g
+                  key={s.id}
+                  transform={`translate(${sx.toFixed(1)} ${sy.toFixed(1)}) rotate(${s.rotate})`}
+                >
+                  <rect
+                    x="-5.5"
+                    y="-2.4"
+                    width="11"
+                    height="4.8"
+                    rx="2.4"
+                    fill={s.color}
+                    stroke={STROKE}
+                    strokeWidth="1.5"
+                  />
+                </g>
+              );
+            })}
+          </g>
+        )}
+        {/* Seamless exposed interior crumb cross-section & crisp scalloped tooth outline */}
+        {hasCutoutBites && (
+          <g clipPath={`url(#${bodyClipId})`} aria-hidden="true">
+            {/* Soft inner shading edge separating crumb from light frostings/fillings */}
+            {activeBites.map((cluster, cIdx) => (
+              <g key={`shade-${cIdx}`} opacity="0.28">
+                {renderBiteTeeth(cluster, 11.4, crumbPalette.speck)}
+              </g>
+            ))}
+            {/* Exposed interior sponge/dough/fudge crumb band */}
+            {activeBites.map((cluster, cIdx) => (
+              <g key={`crumb-${cIdx}`}>{renderBiteTeeth(cluster, 9.2, crumbPalette.fill)}</g>
+            ))}
+            {/* Tiny interior crumb pores */}
+            {activeBites.map((cluster, cIdx) => (
+              <g key={`speck-${cIdx}`}>{renderBiteCrumbSpecks(cluster, crumbPalette.speck)}</g>
+            ))}
+            {/* Crisp scalloped cocoa outline matching the dessert line weight (zero internal seams) */}
+            {activeBites.map((cluster, cIdx) => (
+              <g key={`edge-${cIdx}`}>{renderBiteTeeth(cluster, 2.8, STROKE)}</g>
+            ))}
+          </g>
+        )}
       </g>
+
+      {/* Cute settled crumbs resting on the plate/shadow after taking bites */}
+      {bites > 0 && (
+        <g aria-hidden="true">
+          {SETTLED_CRUMBS.filter((c) => bites >= c.minBite).map((c, idx) => (
+            <circle
+              key={idx}
+              cx={c.cx}
+              cy={c.cy}
+              r={c.r}
+              fill={c.speck ? crumbPalette.speck : crumbPalette.fill}
+              stroke={STROKE}
+              strokeWidth="1.35"
+            />
+          ))}
+        </g>
+      )}
     </svg>
   );
 }

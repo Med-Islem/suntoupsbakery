@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { DESSERTS, type DessertId, type QuizMode } from '../data/quizData';
+import { bakeryAudio } from '../utils/bakeryAudio';
 import { DessertArt } from './DessertArt';
 import { ChefKittyStamp } from './ChefKittyStamp';
 import { SprinklesBackground } from './SprinklesBackground';
@@ -20,10 +21,11 @@ export function WelcomeScreen({ mode, onModeChange, onStart }: WelcomeScreenProp
 
   const handleMascotTap = () => {
     setMascotIndex((prev) => (prev + 1) % MASCOT_ROTATION.length);
+    bakeryAudio.playBounce();
   };
 
   return (
-    <div className="relative flex min-h-dvh w-full flex-col items-center justify-center px-5 py-10">
+    <div className="relative flex min-h-dvh w-full flex-col items-center justify-center px-5 pt-10 pb-20 sm:py-10">
       <SprinklesBackground />
 
       <main className="relative z-10 flex w-full max-w-xl flex-col items-center text-center">
@@ -86,7 +88,10 @@ export function WelcomeScreen({ mode, onModeChange, onStart }: WelcomeScreenProp
         >
           <button
             type="button"
-            onClick={() => onModeChange('cozy')}
+            onClick={() => {
+              onModeChange('cozy');
+              bakeryAudio.playPop();
+            }}
             aria-pressed={!isChaotic}
             className={`cursor-pointer rounded-full px-5 py-2 font-display text-base font-semibold transition-all duration-150 whitespace-nowrap ${
               !isChaotic
@@ -98,7 +103,10 @@ export function WelcomeScreen({ mode, onModeChange, onStart }: WelcomeScreenProp
           </button>
           <button
             type="button"
-            onClick={() => onModeChange('chaotic')}
+            onClick={() => {
+              onModeChange('chaotic');
+              bakeryAudio.playPop();
+            }}
             aria-pressed={isChaotic}
             className={`cursor-pointer rounded-full px-5 py-2 font-display text-base font-semibold transition-all duration-150 whitespace-nowrap ${
               isChaotic
@@ -114,7 +122,10 @@ export function WelcomeScreen({ mode, onModeChange, onStart }: WelcomeScreenProp
         <div className="mt-6">
           <button
             type="button"
-            onClick={onStart}
+            onClick={() => {
+              bakeryAudio.playPop();
+              onStart();
+            }}
             className="jelly-btn shadow-bakery-press cursor-pointer rounded-full bg-[#D99A5B] border-[3px] border-[#4A2F27] px-9 py-4 font-display text-xl sm:text-2xl font-semibold text-[#4A2F27] hover:bg-[#E0A467] whitespace-nowrap"
           >
             {isChaotic ? 'Unleash the oven!' : 'Bake my personality!'}

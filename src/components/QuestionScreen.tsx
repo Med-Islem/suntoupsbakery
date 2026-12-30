@@ -8,6 +8,7 @@ import {
   type QuizOption,
   type QuizQuestion,
 } from '../data/quizData';
+import { bakeryAudio } from '../utils/bakeryAudio';
 import { BakingTrayProgress } from './BakingTrayProgress';
 import { DessertArt } from './DessertArt';
 
@@ -79,6 +80,7 @@ export function QuestionScreen({
     setPeekingDessertId(option.dessertId);
     setReactionText(MASCOT_REACTIONS[option.dessertId]);
     setReactionKey((k) => k + 1);
+    bakeryAudio.playPop();
     onSelect(question.id, option.dessertId);
 
     advanceTimerRef.current = window.setTimeout(() => {

@@ -1,3 +1,4 @@
+import { DESSERT_CARD_THEMES, type CornerMotifKind, type DessertCardTheme } from '../data/dessertThemes';
 import { DESSERTS, type Dessert, type QuizMode } from '../data/quizData';
 
 function drawRoundedRect(
@@ -15,6 +16,287 @@ function drawRoundedRect(
   ctx.arcTo(x, y + h, x, y, r);
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
+}
+
+function drawHeart(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  size: number,
+  fill: string,
+  stroke?: string,
+  lineWidth = 2.4
+) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.beginPath();
+  ctx.moveTo(0, size * 0.65);
+  ctx.bezierCurveTo(-size * 1.1, size * 0.05, -size * 1.05, -size * 0.85, 0, -size * 0.28);
+  ctx.bezierCurveTo(size * 1.05, -size * 0.85, size * 1.1, size * 0.05, 0, size * 0.65);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawCornerMotif(
+  ctx: CanvasRenderingContext2D,
+  kind: CornerMotifKind,
+  cx: number,
+  cy: number,
+  size: number,
+  fill: string
+) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (kind === 'heart') {
+    drawHeart(ctx, 0, 0, size, fill, '#4A2F27', 2.2);
+  } else if (kind === 'star') {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+      const rad = i % 2 === 0 ? size * 0.95 : size * 0.45;
+      const px = Math.cos(ang) * rad;
+      const py = Math.sin(ang) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = '#4A2F27';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+  } else if (kind === 'leaf') {
+    ctx.beginPath();
+    ctx.moveTo(-size * 0.65, size * 0.65);
+    ctx.quadraticCurveTo(-size * 0.65, -size * 0.65, size * 0.7, -size * 0.7);
+    ctx.quadraticCurveTo(size * 0.7, size * 0.65, -size * 0.65, size * 0.65);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = '#4A2F27';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+  } else if (kind === 'bean') {
+    ctx.rotate(-0.45);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, size * 0.85, size * 0.58, 0, 0, Math.PI * 2);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = '#4A2F27';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-size * 0.55, 0);
+    ctx.quadraticCurveTo(0, size * 0.25, size * 0.55, 0);
+    ctx.strokeStyle = '#FFFBF2';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+  } else if (kind === 'sparkle') {
+    ctx.beginPath();
+    ctx.moveTo(0, -size);
+    ctx.lineTo(size * 0.28, -size * 0.28);
+    ctx.lineTo(size, 0);
+    ctx.lineTo(size * 0.28, size * 0.28);
+    ctx.lineTo(0, size);
+    ctx.lineTo(-size * 0.28, size * 0.28);
+    ctx.lineTo(-size, 0);
+    ctx.lineTo(-size * 0.28, -size * 0.28);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = '#4A2F27';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+  } else {
+    // berry
+    ctx.beginPath();
+    ctx.moveTo(-size * 0.35, -size * 0.35);
+    ctx.lineTo(0, -size * 0.85);
+    ctx.lineTo(size * 0.35, -size * 0.35);
+    ctx.fillStyle = '#9EB37E';
+    ctx.fill();
+    ctx.strokeStyle = '#4A2F27';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, size * 0.12, size * 0.65, 0, Math.PI * 2);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = '#4A2F27';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawCardPattern(
+  ctx: CanvasRenderingContext2D,
+  theme: DessertCardTheme,
+  width: number,
+  height: number
+) {
+  ctx.save();
+  if (theme.pattern === 'confetti') {
+    for (let py = 92; py < height - 80; py += 76) {
+      const shift = Math.floor(py / 76) % 2 === 0 ? 0 : 38;
+      for (let px = 88 + shift; px < width - 80; px += 76) {
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(((px + py) % 60) * 0.05 - 0.5);
+        ctx.fillStyle = theme.patternColor;
+        drawRoundedRect(ctx, -7, -3, 14, 6, 3);
+        ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = 'rgba(255, 251, 242, 0.55)';
+        ctx.beginPath();
+        ctx.arc(px + 28, py + 24, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  } else if (theme.pattern === 'beans') {
+    for (let py = 104; py < height - 80; py += 78) {
+      const shift = Math.floor(py / 78) % 2 === 0 ? 0 : 39;
+      for (let px = 94 + shift; px < width - 80; px += 78) {
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(shift === 0 ? -0.45 : 0.45);
+        ctx.fillStyle = theme.patternColor;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 9, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = theme.cardBg;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-5, 0);
+        ctx.quadraticCurveTo(0, 2.5, 5, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  } else if (theme.pattern === 'gingham') {
+    ctx.fillStyle = theme.patternColor;
+    for (let x = 64; x < width - 64; x += 64) {
+      ctx.fillRect(x, 66, 32, height - 136);
+    }
+    for (let y = 66; y < height - 70; y += 64) {
+      ctx.fillRect(64, y, width - 128, 32);
+    }
+  } else if (theme.pattern === 'diamonds') {
+    ctx.strokeStyle = theme.patternColor;
+    ctx.lineWidth = 2.6;
+    const step = 62;
+    for (let py = 66; py < height - 50; py += step) {
+      for (let px = 64; px < width - 40; px += step) {
+        ctx.beginPath();
+        ctx.moveTo(px + step / 2, py);
+        ctx.lineTo(px + step, py + step / 2);
+        ctx.lineTo(px + step / 2, py + step);
+        ctx.lineTo(px, py + step / 2);
+        ctx.closePath();
+        ctx.stroke();
+      }
+    }
+  } else if (theme.pattern === 'chips') {
+    ctx.fillStyle = theme.patternColor;
+    for (let py = 100; py < height - 80; py += 74) {
+      const shift = Math.floor(py / 74) % 2 === 0 ? 0 : 37;
+      for (let px = 94 + shift; px < width - 80; px += 74) {
+        ctx.beginPath();
+        ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(px + 28, py + 28, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  } else if (theme.pattern === 'stripes') {
+    ctx.save();
+    ctx.translate(width / 2, height / 2);
+    ctx.rotate(-0.55);
+    ctx.fillStyle = theme.patternColor;
+    for (let sx = -950; sx < 950; sx += 54) {
+      ctx.fillRect(sx, -950, 22, 1900);
+    }
+    ctx.restore();
+  } else if (theme.pattern === 'sparkles') {
+    for (let py = 102; py < height - 80; py += 82) {
+      const shift = Math.floor(py / 82) % 2 === 0 ? 0 : 41;
+      for (let px = 96 + shift; px < width - 80; px += 82) {
+        ctx.fillStyle = shift === 0 ? theme.patternColor : 'rgba(255, 251, 242, 0.72)';
+        ctx.beginPath();
+        ctx.moveTo(px, py - 9);
+        ctx.lineTo(px + 2.5, py - 2.5);
+        ctx.lineTo(px + 9, py);
+        ctx.lineTo(px + 2.5, py + 2.5);
+        ctx.lineTo(px, py + 9);
+        ctx.lineTo(px - 2.5, py + 2.5);
+        ctx.lineTo(px - 9, py);
+        ctx.lineTo(px - 2.5, py - 2.5);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+  } else if (theme.pattern === 'hearts') {
+    for (let py = 104; py < height - 80; py += 80) {
+      const shift = Math.floor(py / 80) % 2 === 0 ? 0 : 40;
+      for (let px = 98 + shift; px < width - 80; px += 80) {
+        drawHeart(ctx, px, py, 9, theme.patternColor);
+      }
+    }
+  } else if (theme.pattern === 'waves') {
+    ctx.strokeStyle = theme.patternColor;
+    ctx.lineWidth = 5;
+    for (let py = 92; py < height - 76; py += 58) {
+      ctx.beginPath();
+      for (let px = 64; px < width - 64; px += 64) {
+        ctx.moveTo(px, py);
+        ctx.quadraticCurveTo(px + 16, py - 12, px + 32, py);
+        ctx.quadraticCurveTo(px + 48, py + 12, px + 64, py);
+      }
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawScallopedDoily(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  baseRadius: number,
+  accentStroke: string,
+  scallops = 20
+) {
+  ctx.save();
+  ctx.fillStyle = '#FFFBF2';
+  for (let i = 0; i < scallops; i++) {
+    const angle = (i / scallops) * Math.PI * 2;
+    const sx = cx + Math.cos(angle) * (baseRadius - 8);
+    const sy = cy + Math.sin(angle) * (baseRadius - 8);
+    ctx.beginPath();
+    ctx.arc(sx, sy, 26, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.beginPath();
+  ctx.arc(cx, cy, baseRadius - 6, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Gentle inner dashed lace ring matching dessert theme
+  ctx.beginPath();
+  ctx.setLineDash([7, 9]);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = accentStroke;
+  ctx.arc(cx, cy, baseRadius - 20, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
 }
 
 function wrapText(
@@ -38,12 +320,12 @@ function wrapText(
   return lines;
 }
 
-function loadSvgElementToImage(svgEl: SVGSVGElement): Promise<HTMLImageElement> {
+function loadSvgElementToImage(svgEl: SVGSVGElement, size = 420): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const clone = svgEl.cloneNode(true) as SVGSVGElement;
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    clone.setAttribute('width', '420');
-    clone.setAttribute('height', '420');
+    clone.setAttribute('width', String(size));
+    clone.setAttribute('height', String(size));
     const serialized = new XMLSerializer().serializeToString(clone);
     const blob = new Blob([serialized], { type: 'image/svg+xml;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -60,181 +342,382 @@ function loadSvgElementToImage(svgEl: SVGSVGElement): Promise<HTMLImageElement> 
   });
 }
 
+function drawSvgMarkup(
+  ctx: CanvasRenderingContext2D,
+  svgMarkup: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number
+): Promise<void> {
+  return new Promise((resolve) => {
+    const blob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      ctx.drawImage(img, x, y, w, h);
+      URL.revokeObjectURL(url);
+      resolve();
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve();
+    };
+    img.src = url;
+  });
+}
+
+export interface ExportCardOptions {
+  dessert: Dessert;
+  mode: QuizMode;
+  playerName?: string;
+  dessertSvgEl: SVGSVGElement | null;
+  friendSvgEl?: SVGSVGElement | null;
+  rivalSvgEl?: SVGSVGElement | null;
+}
+
 /**
- * Generates a cute 1080×1350 PNG bakery result card for sharing in group chats.
+ * Generates a cute collectible 1080×1350 PNG bakery postcard for sharing.
  */
-export async function downloadResultCardPng(
-  dessert: Dessert,
-  mode: QuizMode,
-  svgEl: SVGSVGElement | null
-): Promise<boolean> {
+export async function downloadResultCardPng({
+  dessert,
+  mode,
+  playerName = '',
+  dessertSvgEl,
+  friendSvgEl = null,
+  rivalSvgEl = null,
+}: ExportCardOptions): Promise<boolean> {
   try {
     if (document.fonts && document.fonts.ready) {
       await document.fonts.ready;
     }
 
+    const cleanName = playerName.trim().slice(0, 24);
+    // Original internal layout assumes width=1080, height=1350 with card at x=64..1016, y=66..1280.
+    // Crop tightly around the rounded card with transparent margins and rounded corners.
     const width = 1080;
     const height = 1350;
+    const offsetX = 50;
+    const offsetY = 52;
+    const exportWidth = 980;
+    const exportHeight = 1242;
+
     const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
+    canvas.width = exportWidth;
+    canvas.height = exportHeight;
     const ctx = canvas.getContext('2d');
     if (!ctx) return false;
 
     const friend = DESSERTS[dessert.bestFriendId];
     const rival = DESSERTS[dessert.rivalId];
+    const theme = DESSERT_CARD_THEMES[dessert.id];
 
-    // Cream background
-    ctx.fillStyle = '#FFF6E9';
-    ctx.fillRect(0, 0, width, height);
+    // Keep entire canvas transparent outside the rounded postcard
+    ctx.clearRect(0, 0, exportWidth, exportHeight);
+    ctx.save();
+    ctx.translate(-offsetX, -offsetY);
 
-    // Decorative soft corner sprinkles
-    const sprinkles = [
-      { x: 90, y: 120, r: 0.4, c: '#F2B8A8', w: 28, h: 12 },
-      { x: 980, y: 140, r: -0.5, c: '#C7D6B0', w: 28, h: 12 },
-      { x: 110, y: 1220, r: -0.35, c: '#D99A5B', w: 28, h: 12 },
-      { x: 960, y: 1210, r: 0.6, c: '#F2B8A8', w: 28, h: 12 },
-      { x: 190, y: 74, r: 0.9, c: '#C7D6B0', w: 22, h: 10 },
-      { x: 890, y: 80, r: -0.8, c: '#D99A5B', w: 22, h: 10 },
-      { x: 96, y: 620, r: 0.25, c: '#F2B8A8', w: 24, h: 11 },
-      { x: 986, y: 710, r: -0.3, c: '#C7D6B0', w: 24, h: 11 },
-    ];
-    for (const s of sprinkles) {
-      ctx.save();
-      ctx.translate(s.x, s.y);
-      ctx.rotate(s.r);
-      drawRoundedRect(ctx, -s.w / 2, -s.h / 2, s.w, s.h, s.h / 2);
-      ctx.fillStyle = s.c;
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(74, 47, 39, 0.2)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Outer bakery card
-    drawRoundedRect(ctx, 64, 68, width - 128, height - 136, 56);
-    ctx.fillStyle = '#F8E7C4';
+    // Main rounded dessert-themed postcard (with subtle clipped inner pattern!)
+    drawRoundedRect(ctx, 64, 66, width - 128, height - 136, 56);
+    ctx.fillStyle = theme.cardBg;
     ctx.fill();
+
+    ctx.save();
+    drawRoundedRect(ctx, 64, 66, width - 128, height - 136, 56);
+    ctx.clip();
+    drawCardPattern(ctx, theme, width, height);
+    ctx.restore();
+
+    drawRoundedRect(ctx, 64, 66, width - 128, height - 136, 56);
     ctx.lineWidth = 8;
     ctx.strokeStyle = '#4A2F27';
     ctx.stroke();
 
-    // Top kicker
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#6C4B40';
-    ctx.font = '700 28px Nunito, system-ui, sans-serif';
-    ctx.fillText(
-      mode === 'chaotic'
-        ? 'WHICH DESSERT ARE YOU? · CHAOTIC MODE'
-        : 'WHICH DESSERT ARE YOU?',
-      width / 2,
-      146
-    );
-
-    // Soft glow circle behind dessert
+    // Inner dashed pastry-ticket border
     ctx.save();
-    ctx.beginPath();
-    ctx.arc(width / 2, 360, 155, 0, Math.PI * 2);
-    ctx.fillStyle = '#FFFBF2';
-    ctx.fill();
+    drawRoundedRect(ctx, 90, 92, width - 180, height - 188, 40);
+    ctx.setLineDash([12, 10]);
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = theme.frameDash;
+    ctx.stroke();
+    ctx.setLineDash([]);
     ctx.restore();
 
-    // Draw SVG dessert art
-    if (svgEl) {
+    // Cute dessert-themed corner motifs inside postcard
+    drawCornerMotif(ctx, theme.cornerMotif, 134, 138, 14, theme.cornerLeftColor);
+    drawCornerMotif(ctx, theme.cornerMotif, width - 134, 138, 14, theme.cornerRightColor);
+    drawCornerMotif(ctx, theme.cornerMotif, 134, height - 138, 12, theme.cornerRightColor);
+    drawCornerMotif(ctx, theme.cornerMotif, width - 134, height - 138, 12, theme.cornerLeftColor);
+
+    // Subtle quiz subtitle
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#6C4B40';
+    ctx.font = '700 24px Nunito, system-ui, sans-serif';
+    ctx.fillText(
+      mode === 'chaotic'
+        ? 'Which Dessert Are You?  ·  Chaotic mode'
+        : 'Which Dessert Are You?',
+      width / 2,
+      134
+    );
+
+    // Personalized ribbon badge ("Baked for Maya!" / "Fresh from the bakery!")
+    const ribbonText = cleanName
+      ? mode === 'chaotic'
+        ? `Chaotic order for ${cleanName}!`
+        : `Baked for ${cleanName}!`
+      : mode === 'chaotic'
+        ? 'Fresh chaotic order!'
+        : 'Fresh from the bakery!';
+
+    ctx.font = '700 32px Fredoka, system-ui, sans-serif';
+    const ribbonTextW = ctx.measureText(ribbonText).width;
+    const ribbonW = Math.min(width - 260, Math.max(360, ribbonTextW + 92));
+    const ribbonH = 56;
+    const ribbonX = (width - ribbonW) / 2;
+    const ribbonY = 154;
+
+    // Ribbon notch tails
+    ctx.fillStyle = theme.ribbonTail;
+    ctx.strokeStyle = '#4A2F27';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(ribbonX + 18, ribbonY + 12);
+    ctx.lineTo(ribbonX - 24, ribbonY + 12);
+    ctx.lineTo(ribbonX - 10, ribbonY + ribbonH / 2);
+    ctx.lineTo(ribbonX - 24, ribbonY + ribbonH - 12);
+    ctx.lineTo(ribbonX + 18, ribbonY + ribbonH - 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(ribbonX + ribbonW - 18, ribbonY + 12);
+    ctx.lineTo(ribbonX + ribbonW + 24, ribbonY + 12);
+    ctx.lineTo(ribbonX + ribbonW + 10, ribbonY + ribbonH / 2);
+    ctx.lineTo(ribbonX + ribbonW + 24, ribbonY + ribbonH - 12);
+    ctx.lineTo(ribbonX + ribbonW - 18, ribbonY + ribbonH - 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    drawRoundedRect(ctx, ribbonX, ribbonY, ribbonW, ribbonH, 28);
+    ctx.fillStyle = theme.ribbonBg;
+    ctx.fill();
+    ctx.lineWidth = 4.5;
+    ctx.strokeStyle = '#4A2F27';
+    ctx.stroke();
+
+    ctx.fillStyle = '#4A2F27';
+    ctx.textAlign = 'center';
+    ctx.font = '700 30px Fredoka, system-ui, sans-serif';
+    ctx.fillText(ribbonText, width / 2, ribbonY + 38, ribbonW - 44);
+
+    // Scalloped cream doily medallion behind dessert
+    const doilyY = 390;
+    drawScallopedDoily(ctx, width / 2, doilyY, 138, theme.accentStroke, 20);
+
+    // Draw hero dessert SVG
+    if (dessertSvgEl) {
       try {
-        const img = await loadSvgElementToImage(svgEl);
-        ctx.drawImage(img, width / 2 - 165, 195, 330, 330);
+        const img = await loadSvgElementToImage(dessertSvgEl, 420);
+        ctx.drawImage(img, width / 2 - 140, doilyY - 140, 280, 280);
       } catch {
-        // Fallback: keep warm cream medallion if SVG serialization is blocked
+        // Keep warm scalloped doily if SVG export fails
       }
     }
 
-    // Dessert name & funny title
+    // Little decorative sparkle dots around doily
+    ctx.fillStyle = theme.sparkleA;
+    ctx.beginPath();
+    ctx.arc(width / 2 - 182, doilyY - 62, 7, 0, Math.PI * 2);
+    ctx.arc(width / 2 + 186, doilyY + 42, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = theme.sparkleB;
+    ctx.beginPath();
+    ctx.arc(width / 2 + 180, doilyY - 58, 9, 0, Math.PI * 2);
+    ctx.arc(width / 2 - 178, doilyY + 52, 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Dessert name
     ctx.fillStyle = '#4A2F27';
-    ctx.font = '700 72px Fredoka, system-ui, sans-serif';
-    ctx.fillText(dessert.name, width / 2, 588);
+    ctx.textAlign = 'center';
+    ctx.font = '700 66px Fredoka, system-ui, sans-serif';
+    ctx.fillText(dessert.name, width / 2, 598);
 
-    ctx.fillStyle = '#9B5E2A';
-    ctx.font = '600 40px Fredoka, system-ui, sans-serif';
-    ctx.fillText(dessert.title, width / 2, 642);
-
-    // Short summary/description
-    ctx.fillStyle = '#4A2F27';
-    ctx.font = '600 27px Nunito, system-ui, sans-serif';
-    const descLines = wrapText(ctx, dessert.summary, 760);
-    descLines.slice(0, 2).forEach((ln, idx) => {
-      ctx.fillText(ln, width / 2, 702 + idx * 36);
-    });
-
-    // Baking report strip
-    drawRoundedRect(ctx, 118, 762, width - 236, 118, 28);
+    // Cute cream title pill underneath dessert name
+    ctx.font = '600 32px Fredoka, system-ui, sans-serif';
+    const titleW = Math.min(width - 240, ctx.measureText(dessert.title).width + 64);
+    drawRoundedRect(ctx, (width - titleW) / 2, 616, titleW, 52, 26);
     ctx.fillStyle = '#FFFBF2';
     ctx.fill();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = 'rgba(74, 47, 39, 0.25)';
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = 'rgba(74, 47, 39, 0.28)';
     ctx.stroke();
 
-    const colW = (width - 236) / 3;
-    const stats = [
-      { label: 'Fluffiness', value: `${dessert.fluffiness}%` },
-      { label: 'Chaos level', value: dessert.chaosLabel },
-      { label: 'Best friend', value: friend.name },
-    ];
-    stats.forEach((stat, idx) => {
-      const cx = 118 + colW * idx + colW / 2;
-      ctx.fillStyle = '#6C4B40';
-      ctx.font = '700 22px Nunito, system-ui, sans-serif';
-      ctx.fillText(stat.label, cx, 804);
+    ctx.fillStyle = theme.titleColor;
+    ctx.fillText(dessert.title, width / 2, 653, titleW - 30);
 
-      ctx.fillStyle = '#4A2F27';
-      ctx.font = '700 24px Fredoka, system-ui, sans-serif';
-      const valLines = wrapText(ctx, stat.value, colW - 26);
-      ctx.fillText(valLines[0] ?? stat.value, cx, 846);
+    // Short cozy summary
+    ctx.fillStyle = '#4A2F27';
+    ctx.font = '600 25px Nunito, system-ui, sans-serif';
+    const descLines = wrapText(ctx, dessert.summary, 760);
+    descLines.slice(0, 1).forEach((ln) => ctx.fillText(ln, width / 2, 704));
+
+    // Three cute mini Baking Report cards
+    const cardGap = 18;
+    const trioX = 122;
+    const trioW = (width - 244 - cardGap * 2) / 3;
+    const trioY = 730;
+    const trioH = 122;
+
+    const reportItems = [
+      { label: 'Fluffiness', value: `${dessert.fluffiness}%`, bar: true },
+      { label: 'Chaos level', value: dessert.chaosLabel, bar: false },
+      { label: 'Best time', value: dessert.bestTimeToEat, bar: false },
+    ];
+    reportItems.forEach((item, idx) => {
+      const cx = trioX + idx * (trioW + cardGap);
+      drawRoundedRect(ctx, cx, trioY, trioW, trioH, 24);
+      ctx.fillStyle = '#FFFBF2';
+      ctx.fill();
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = 'rgba(74, 47, 39, 0.22)';
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#6C4B40';
+      ctx.font = '700 20px Nunito, system-ui, sans-serif';
+      ctx.fillText(item.label, cx + trioW / 2, trioY + 34);
+
+      if (item.bar) {
+        ctx.fillStyle = '#4A2F27';
+        ctx.font = '700 32px Fredoka, system-ui, sans-serif';
+        ctx.fillText(item.value, cx + trioW / 2, trioY + 74);
+
+        const barW = trioW - 54;
+        const barX = cx + 27;
+        const barY = trioY + 90;
+        drawRoundedRect(ctx, barX, barY, barW, 14, 7);
+        ctx.fillStyle = theme.cardBg;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(74, 47, 39, 0.25)';
+        ctx.stroke();
+
+        const fillW = Math.max(16, (barW * dessert.fluffiness) / 100);
+        drawRoundedRect(ctx, barX, barY, fillW, 14, 7);
+        ctx.fillStyle = theme.barFill;
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#4A2F27';
+        ctx.font = '700 21px Fredoka, system-ui, sans-serif';
+        const lines = wrapText(ctx, item.value, trioW - 30).slice(0, 2);
+        const startY = lines.length === 1 ? trioY + 78 : trioY + 67;
+        lines.forEach((ln, lIdx) => ctx.fillText(ln, cx + trioW / 2, startY + lIdx * 26));
+      }
     });
 
-    // Superpower box
-    drawRoundedRect(ctx, 118, 912, width - 236, 126, 28);
-    ctx.fillStyle = '#DCE7CB';
+    // Side-by-side Superpower & Weakness cards
+    const halfGap = 18;
+    const halfW = (width - 244 - halfGap) / 2;
+    const swY = 874;
+    const swH = 148;
+
+    drawRoundedRect(ctx, 122, swY, halfW, swH, 26);
+    ctx.fillStyle = theme.superpowerBg;
     ctx.fill();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = 'rgba(74, 47, 39, 0.2)';
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = 'rgba(74, 47, 39, 0.22)';
     ctx.stroke();
+    drawHeart(ctx, 122 + halfW - 30, swY + 30, 8, '#FFFBF2', 'rgba(74, 47, 39, 0.45)', 2);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = '#4A2F27';
-    ctx.font = '700 26px Fredoka, system-ui, sans-serif';
-    ctx.fillText('Superpower', 152, 956);
-    ctx.font = '600 24px Nunito, system-ui, sans-serif';
-    wrapText(ctx, dessert.superpower, width - 304)
-      .slice(0, 2)
-      .forEach((ln, i) => ctx.fillText(ln, 152, 994 + i * 30));
+    ctx.font = '700 24px Fredoka, system-ui, sans-serif';
+    ctx.fillText('Superpower', 148, swY + 40);
+    ctx.font = '600 21px Nunito, system-ui, sans-serif';
+    wrapText(ctx, dessert.superpower, halfW - 52)
+      .slice(0, 3)
+      .forEach((ln, i) => ctx.fillText(ln, 148, swY + 74 + i * 27));
 
-    // Weakness box
-    drawRoundedRect(ctx, 118, 1060, width - 236, 126, 28);
-    ctx.fillStyle = '#F8D3C8';
+    const weakX = 122 + halfW + halfGap;
+    drawRoundedRect(ctx, weakX, swY, halfW, swH, 26);
+    ctx.fillStyle = theme.weaknessBg;
     ctx.fill();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = 'rgba(74, 47, 39, 0.2)';
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = 'rgba(74, 47, 39, 0.22)';
     ctx.stroke();
+    drawHeart(ctx, weakX + halfW - 30, swY + 30, 8, '#FFFBF2', 'rgba(74, 47, 39, 0.45)', 2);
 
     ctx.fillStyle = '#4A2F27';
-    ctx.font = '700 26px Fredoka, system-ui, sans-serif';
-    ctx.fillText('Weakness', 152, 1104);
-    ctx.font = '600 24px Nunito, system-ui, sans-serif';
-    wrapText(ctx, dessert.weakness, width - 304)
-      .slice(0, 2)
-      .forEach((ln, i) => ctx.fillText(ln, 152, 1142 + i * 30));
+    ctx.font = '700 24px Fredoka, system-ui, sans-serif';
+    ctx.fillText('Weakness', weakX + 26, swY + 40);
+    ctx.font = '600 21px Nunito, system-ui, sans-serif';
+    wrapText(ctx, dessert.weakness, halfW - 52)
+      .slice(0, 3)
+      .forEach((ln, i) => ctx.fillText(ln, weakX + 26, swY + 74 + i * 27));
 
-    // Footer rival & time
-    ctx.textAlign = 'center';
+    // Cute Best Friend & Bakery Rival mini-cards with actual mini dessert art!
+    const frY = 1042;
+    const frH = 112;
+
+    drawRoundedRect(ctx, 122, frY, halfW, frH, 26);
+    ctx.fillStyle = '#FFFBF2';
+    ctx.fill();
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = 'rgba(74, 47, 39, 0.22)';
+    ctx.stroke();
+
+    if (friendSvgEl) {
+      try {
+        const fImg = await loadSvgElementToImage(friendSvgEl, 140);
+        ctx.drawImage(fImg, 136, frY + 14, 84, 84);
+      } catch {
+        // Text remains cleanly visible
+      }
+    }
+    ctx.textAlign = 'left';
     ctx.fillStyle = '#6C4B40';
-    ctx.font = '700 22px Nunito, system-ui, sans-serif';
-    ctx.fillText(
-      `Bakery rival: ${rival.name}  ·  Best time: ${dessert.bestTimeToEat}`,
-      width / 2,
-      1218
-    );
+    ctx.font = '700 19px Nunito, system-ui, sans-serif';
+    ctx.fillText('Best friend', friendSvgEl ? 230 : 148, frY + 46);
+    ctx.fillStyle = '#4A2F27';
+    ctx.font = '700 25px Fredoka, system-ui, sans-serif';
+    ctx.fillText(friend.name, friendSvgEl ? 230 : 148, frY + 78, halfW - (friendSvgEl ? 124 : 46));
+
+    drawRoundedRect(ctx, weakX, frY, halfW, frH, 26);
+    ctx.fillStyle = '#FFFBF2';
+    ctx.fill();
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = 'rgba(74, 47, 39, 0.22)';
+    ctx.stroke();
+
+    if (rivalSvgEl) {
+      try {
+        const rImg = await loadSvgElementToImage(rivalSvgEl, 140);
+        ctx.drawImage(rImg, weakX + 14, frY + 14, 84, 84);
+      } catch {
+        // Text remains cleanly visible
+      }
+    }
+    ctx.fillStyle = '#6C4B40';
+    ctx.font = '700 19px Nunito, system-ui, sans-serif';
+    ctx.fillText('Bakery rival', rivalSvgEl ? weakX + 108 : weakX + 26, frY + 46);
+    ctx.fillStyle = '#4A2F27';
+    ctx.font = '700 25px Fredoka, system-ui, sans-serif';
+    ctx.fillText(rival.name, rivalSvgEl ? weakX + 108 : weakX + 26, frY + 78, halfW - (rivalSvgEl ? 124 : 46));
+
+    // Soft dashed ticket divider above Suntoup seal
+    ctx.save();
+    ctx.beginPath();
+    ctx.setLineDash([8, 8]);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(74, 47, 39, 0.22)';
+    ctx.moveTo(156, 1182);
+    ctx.lineTo(width - 156, 1182);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
 
     // Matching mini Suntoup + © 2026 M&M seal
     const kittySvg = `<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 88 88" fill="none">
@@ -265,40 +748,28 @@ export async function downloadResultCardPng(
     const stampText = '© 2026 M&M · Baked with Suntoup';
     ctx.font = '700 22px Fredoka, system-ui, sans-serif';
     const stampTextW = ctx.measureText(stampText).width;
-    const iconSize = 50;
+    const iconSize = 52;
     const iconGap = 12;
-    const totalStampW = iconSize + iconGap + stampTextW;
-    const stampStartX = (width - totalStampW) / 2;
+    const stampStartX = (width - (iconSize + iconGap + stampTextW)) / 2;
 
-    try {
-      const kittyBlob = new Blob([kittySvg], { type: 'image/svg+xml;charset=utf-8' });
-      const kittyUrl = URL.createObjectURL(kittyBlob);
-      const kittyImg = await new Promise<HTMLImageElement>((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => {
-          URL.revokeObjectURL(kittyUrl);
-          resolve(img);
-        };
-        img.onerror = (err) => {
-          URL.revokeObjectURL(kittyUrl);
-          reject(err);
-        };
-        img.src = kittyUrl;
-      });
-      ctx.drawImage(kittyImg, stampStartX, 1228, iconSize, iconSize);
-    } catch {
-      // Skip icon gracefully if blocked
-    }
+    await drawSvgMarkup(ctx, kittySvg, stampStartX, 1196, iconSize, iconSize);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = '#4A2F27';
     ctx.font = '700 22px Fredoka, system-ui, sans-serif';
-    ctx.fillText(stampText, stampStartX + iconSize + iconGap, 1261);
+    ctx.fillText(stampText, stampStartX + iconSize + iconGap, 1230);
 
-    const slug = dessert.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    ctx.restore();
+
+    const dessertSlug = dessert.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const nameSlug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const fileName = nameSlug
+      ? `which-dessert-${nameSlug}-${dessertSlug}.png`
+      : `which-dessert-${dessertSlug}.png`;
+
     const dataUrl = canvas.toDataURL('image/png');
     const link = document.createElement('a');
-    link.download = `which-dessert-${slug}.png`;
+    link.download = fileName;
     link.href = dataUrl;
     document.body.appendChild(link);
     link.click();

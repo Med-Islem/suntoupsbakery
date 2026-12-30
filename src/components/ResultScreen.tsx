@@ -200,7 +200,7 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
   };
 
   return (
-    <div className="flex min-h-dvh w-full flex-col items-center px-4 pt-7 pb-20 sm:px-6 sm:py-10">
+    <div className="flex min-h-dvh w-full flex-col items-center px-4 pt-18 pb-10 sm:px-6 sm:pt-16 lg:pt-10">
       <main className="w-full max-w-2xl">
         {/* Cute optional name tag bar */}
         <div className="mb-5 flex flex-col sm:flex-row items-center justify-center gap-3 rounded-3xl border-[2.5px] border-[#4A2F27]/25 bg-[#FFFBF2] px-5 py-3.5 shadow-bakery-sm">

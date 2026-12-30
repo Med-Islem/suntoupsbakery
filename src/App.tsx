@@ -118,7 +118,7 @@ export default function App() {
         aria-pressed={soundOn}
         aria-label={soundOn ? 'Turn cozy music and sounds off' : 'Turn cozy music and sounds on'}
         title={soundOn ? 'Mute bakery sounds' : 'Play cozy café music'}
-        className={`jelly-btn fixed bottom-4 right-4 z-40 inline-flex cursor-pointer items-center gap-2 rounded-full border-[2.5px] border-[#4A2F27] px-3.5 py-2 font-display text-base font-semibold shadow-bakery-sm transition-colors duration-150 ${
+        className={`jelly-btn fixed top-4 right-4 z-40 inline-flex cursor-pointer items-center gap-2 rounded-full border-[2.5px] border-[#4A2F27] px-3.5 py-2 font-display text-base font-semibold shadow-bakery-sm transition-colors duration-150 ${
           soundOn
             ? 'bg-[#C7D6B0] text-[#4A2F27] hover:bg-[#D5E1C2]'
             : 'bg-[#FFFBF2] text-[#6C4B40] hover:bg-[#F8E7C4] hover:text-[#4A2F27]'

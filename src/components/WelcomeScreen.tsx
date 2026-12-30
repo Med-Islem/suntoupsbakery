@@ -30,7 +30,7 @@ export function WelcomeScreen({ mode, onModeChange, onStart }: WelcomeScreenProp
   };
 
   return (
-    <div className="relative flex min-h-dvh w-full flex-col items-center justify-center px-5 pt-10 pb-20 sm:py-10">
+    <div className="relative flex min-h-dvh w-full flex-col items-center justify-center px-5 pt-16 pb-10 sm:py-10">
       <SprinklesBackground />
 
       <main className="relative z-10 flex w-full max-w-xl flex-col items-center text-center">

@@ -131,7 +131,7 @@ export function QuestionScreen({
     <div className="flex min-h-dvh w-full flex-col items-center px-4 py-6 sm:px-6 sm:py-8">
       <div className="flex w-full max-w-2xl flex-col gap-5 sm:gap-6">
         {/* Top bar: Back button + quiet title */}
-        <header className="flex items-center justify-between gap-4">
+        <header className="flex items-center justify-between gap-4 pr-14 sm:pr-44 lg:pr-0">
           <button
             type="button"
             onClick={handleBackClick}
@@ -141,7 +141,7 @@ export function QuestionScreen({
             <span>Back</span>
           </button>
 
-          <span className="font-display text-lg font-semibold text-[#6C4B40] truncate">
+          <span className="font-display text-base sm:text-lg font-semibold text-[#6C4B40] truncate">
             {mode === 'chaotic' ? 'Chaotic bakery mode' : 'Which Dessert Are You?'}
           </span>
         </header>

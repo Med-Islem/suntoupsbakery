@@ -1,0 +1,207 @@
+import { useEffect, useState } from 'react';
+
+const PURR_LINES = [
+  'purr!',
+  'meow! — Suntoup',
+  'kneading dough...',
+  'warm & cozy!',
+];
+
+interface ChefKittyArtProps {
+  size?: number;
+  blink?: boolean;
+  className?: string;
+}
+
+/**
+ * Suntoup: a tiny light orange chef kitty wearing a puffy baker's hat on a rolling pin.
+ */
+export function ChefKittyArt({ size = 56, blink = true, className = '' }: ChefKittyArtProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 88 88"
+      fill="none"
+      role="img"
+      aria-label="Suntoup, a light orange chef kitty wearing a tiny puffy baker hat"
+      className={className}
+    >
+      {/* Subtle ground shadow */}
+      <ellipse cx="44" cy="79" rx="28" ry="5" fill="#4A2F27" opacity="0.12" />
+
+      {/* Mini rolling pin underneath paws */}
+      <g>
+        <rect x="8" y="68" width="12" height="7" rx="3.5" fill="#D99A5B" stroke="#4A2F27" strokeWidth="2.8" />
+        <rect x="68" y="68" width="12" height="7" rx="3.5" fill="#D99A5B" stroke="#4A2F27" strokeWidth="2.8" />
+        <rect x="18" y="65" width="52" height="13" rx="5" fill="#E9C393" stroke="#4A2F27" strokeWidth="3" />
+        <line x1="25" y1="69" x2="62" y2="69" stroke="#FFFBF2" strokeWidth="2.2" strokeLinecap="round" opacity="0.6" />
+      </g>
+
+      {/* Curled ginger tail peeking gently on right */}
+      <path
+        d="M66 64 C77 62 79 49 71 46 C67 45 66 50 69 52"
+        stroke="#4A2F27"
+        strokeWidth="6.5"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d="M66 64 C77 62 79 49 71 46 C67 45 66 50 69 52"
+        stroke="#F3B77B"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+        fill="none"
+      />
+
+      {/* Kitty ears */}
+      <path
+        d="M24 41 L20 22 Q20 19 24 21 L36 31 Z"
+        fill="#F3B77B"
+        stroke="#4A2F27"
+        strokeWidth="3.2"
+        strokeLinejoin="round"
+      />
+      <path d="M25 36 L24 26 L31 32 Z" fill="#F2B8A8" />
+
+      <path
+        d="M64 41 L68 22 Q68 19 64 21 L52 31 Z"
+        fill="#F3B77B"
+        stroke="#4A2F27"
+        strokeWidth="3.2"
+        strokeLinejoin="round"
+      />
+      <path d="M63 36 L64 26 L57 32 Z" fill="#F2B8A8" />
+
+      {/* Plump light orange head & cozy loaf body */}
+      <path
+        d="M20 54 C20 35 30 28 44 28 C58 28 68 35 68 54 C68 65 62 69 44 69 C26 69 20 65 20 54 Z"
+        fill="#F3B77B"
+        stroke="#4A2F27"
+        strokeWidth="3.2"
+      />
+
+      {/* Soft cream muzzle/cheek patch */}
+      <ellipse cx="44" cy="57" rx="14" ry="8.5" fill="#FFFBF2" opacity="0.92" />
+
+      {/* Subtle light-ginger tabby stripes on forehead */}
+      <path d="M39 30 V35" stroke="#D98B4E" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M44 29 V36" stroke="#D98B4E" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M49 30 V35" stroke="#D98B4E" strokeWidth="2.6" strokeLinecap="round" />
+
+      {/* Tiny puffy baker's hat nestled cleanly between ears */}
+      <g>
+        <path
+          d="M31 28 C26 24 27 16 34 15 C36 9 43 8 44 12 C45 8 52 9 54 15 C61 16 62 24 57 28 Z"
+          fill="#FFFBF2"
+          stroke="#4A2F27"
+          strokeWidth="2.8"
+          strokeLinejoin="round"
+        />
+        <rect x="33" y="25" width="22" height="6" rx="3" fill="#F8E7C4" stroke="#4A2F27" strokeWidth="2.6" />
+      </g>
+
+      {/* Rosy cheeks */}
+      <ellipse cx="27" cy="54" rx="5.2" ry="3.2" fill="#F2B8A8" opacity="0.9" />
+      <ellipse cx="61" cy="54" rx="5.2" ry="3.2" fill="#F2B8A8" opacity="0.9" />
+
+      {/* Eyes */}
+      <g className={blink ? 'mascot-eye' : undefined}>
+        <circle cx="34" cy="48" r="3.4" fill="#4A2F27" />
+        <circle cx="32.9" cy="46.9" r="1.2" fill="#FFFBF2" />
+      </g>
+      <g className={blink ? 'mascot-eye' : undefined}>
+        <circle cx="54" cy="48" r="3.4" fill="#4A2F27" />
+        <circle cx="52.9" cy="46.9" r="1.2" fill="#FFFBF2" />
+      </g>
+
+      {/* Tiny pink nose + sweet w mouth */}
+      <path d="M42.2 53 L45.8 53 L44 55.2 Z" fill="#E68A7B" stroke="#4A2F27" strokeWidth="1.2" strokeLinejoin="round" />
+      <path
+        d="M39.5 57.5 Q42 60.5 44 57.5 Q46 60.5 48.5 57.5"
+        fill="none"
+        stroke="#4A2F27"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {/* Tiny whiskers */}
+      <g stroke="#4A2F27" strokeWidth="1.6" strokeLinecap="round" opacity="0.58">
+        <line x1="20" y1="51" x2="14" y2="49.5" />
+        <line x1="20" y1="54.5" x2="14" y2="55.5" />
+        <line x1="68" y1="51" x2="74" y2="49.5" />
+        <line x1="68" y1="54.5" x2="74" y2="55.5" />
+      </g>
+
+      {/* Little paws resting cleanly on the rolling pin */}
+      <ellipse cx="32" cy="67" rx="5.5" ry="4" fill="#FFFBF2" stroke="#4A2F27" strokeWidth="2.6" />
+      <ellipse cx="56" cy="67" rx="5.5" ry="4" fill="#FFFBF2" stroke="#4A2F27" strokeWidth="2.6" />
+    </svg>
+  );
+}
+
+/**
+ * Cozy footer stamp featuring Suntoup the chef kitty and M&M rights.
+ * Tapping Suntoup makes it wiggle and purr!
+ */
+export function ChefKittyStamp() {
+  const [tapCount, setTapCount] = useState(0);
+  const [showBubble, setShowBubble] = useState(false);
+
+  useEffect(() => {
+    if (!showBubble) return;
+    const timer = window.setTimeout(() => setShowBubble(false), 1800);
+    return () => window.clearTimeout(timer);
+  }, [showBubble, tapCount]);
+
+  const handleTap = () => {
+    setTapCount((c) => c + 1);
+    setShowBubble(true);
+  };
+
+  const bubbleText = PURR_LINES[(tapCount - 1) % PURR_LINES.length];
+
+  return (
+    <footer className="relative z-10 mt-8 flex flex-col items-center justify-center pb-2 text-center">
+      <div className="relative inline-flex items-center gap-3 rounded-full border-2 border-[#4A2F27]/18 bg-[#FFFBF2]/85 px-4 py-1.5 shadow-bakery-sm">
+        {/* Cute floating purr bubble */}
+        {showBubble && (
+          <div
+            key={tapCount}
+            role="status"
+            aria-live="polite"
+            className="animate-speech-pop pointer-events-none absolute -top-10 left-3 z-20 whitespace-nowrap rounded-xl border-2 border-[#4A2F27] bg-[#FFFBF2] px-3 py-1 font-display text-sm font-semibold text-[#4A2F27] shadow-bakery-sm"
+          >
+            {bubbleText}
+            <span
+              className="absolute -bottom-[6px] left-5 h-2.5 w-2.5 rotate-45 border-r-2 border-b-2 border-[#4A2F27] bg-[#FFFBF2]"
+              aria-hidden="true"
+            />
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={handleTap}
+          aria-label="Tap Suntoup the chef kitty for a purr"
+          title="Tap Suntoup!"
+          className="cursor-pointer rounded-full p-0.5 transition-transform duration-150 hover:scale-110 focus-visible:outline-offset-2"
+        >
+          <div key={tapCount} className={tapCount > 0 ? 'animate-chosen-bounce' : ''}>
+            <ChefKittyArt size={46} blink />
+          </div>
+        </button>
+
+        <div className="pr-1 text-left leading-snug">
+          <p className="font-display text-base font-bold text-[#4A2F27]">
+            © 2026 M&amp;M
+          </p>
+          <p className="text-base font-semibold text-[#6C4B40]">
+            Baked with Suntoup
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Which Dessert Are You?",
+  "description": "A silly, cute, and fluffy 15-question personality test to discover which of 12 adorable desserts matches your vibe.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,510 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #FFF6E9;
+  --color-buttercream: #FFFBF2;
+  --color-vanilla: #F8E7C4;
+  --color-vanilla-soft: #FBF0D9;
+  --color-caramel: #D99A5B;
+  --color-caramel-dark: #C88342;
+  --color-cocoa: #4A2F27;
+  --color-cocoa-soft: #6C4B40;
+  --color-espresso: #39221B;
+  --color-blush: #F2B8A8;
+  --color-blush-soft: #F8D3C8;
+  --color-pistachio: #C7D6B0;
+  --color-pistachio-soft: #DCE7CB;
+  --color-frosting: #F6DDD0;
+  --font-display: "Fredoka", ui-rounded, system-ui, sans-serif;
+  --font-body: "Nunito", ui-rounded, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: #FFF6E9;
+    color: #4A2F27;
+    font-family: var(--font-body);
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #FFF6E9;
+    color: #4A2F27;
+    min-height: 100dvh;
+    overflow-x: clip;
+    background-image:
+      radial-gradient(circle at 12% 16%, rgba(242, 184, 168, 0.24) 0%, transparent 34%),
+      radial-gradient(circle at 88% 12%, rgba(199, 214, 176, 0.24) 0%, transparent 32%),
+      radial-gradient(circle at 80% 88%, rgba(248, 231, 196, 0.55) 0%, transparent 40%),
+      radial-gradient(circle at 16% 84%, rgba(248, 231, 196, 0.45) 0%, transparent 36%);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    color: #4A2F27;
+    text-wrap: balance;
+  }
+
+  button, a {
+    font-family: var(--font-body);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 3px solid #4A2F27;
+    outline-offset: 3px;
+  }
+}
+
+/* Soft bakery shadow tokens (no pure black) */
+.shadow-bakery {
+  box-shadow: 0 10px 28px -8px rgba(74, 47, 39, 0.14), 0 4px 10px -4px rgba(74, 47, 39, 0.08);
+}
+
+.shadow-bakery-sm {
+  box-shadow: 0 5px 14px -4px rgba(74, 47, 39, 0.13), 0 2px 4px -2px rgba(74, 47, 39, 0.07);
+}
+
+.shadow-bakery-press {
+  box-shadow: 0 5px 0 #B57234, 0 10px 20px -6px rgba(74, 47, 39, 0.2);
+}
+
+.shadow-bakery-press:hover {
+  box-shadow: 0 6px 0 #B57234, 0 12px 24px -6px rgba(74, 47, 39, 0.22);
+}
+
+.shadow-bakery-press:active {
+  box-shadow: 0 2px 0 #B57234, 0 4px 10px -3px rgba(74, 47, 39, 0.18);
+  transform: translateY(3px) scale(0.985);
+}
+
+.shadow-vanilla-btn {
+  box-shadow: 0 4px 0 #DBC193, 0 8px 16px -6px rgba(74, 47, 39, 0.14);
+}
+
+.shadow-vanilla-btn:hover {
+  box-shadow: 0 5px 0 #DBC193, 0 10px 18px -6px rgba(74, 47, 39, 0.16);
+}
+
+.shadow-vanilla-btn:active {
+  box-shadow: 0 1px 0 #DBC193, 0 4px 8px -3px rgba(74, 47, 39, 0.12);
+  transform: translateY(3px) scale(0.985);
+}
+
+/* ===== Keyframe Animations ===== */
+
+/* Jelly squish on button hover / tap */
+@keyframes jelly-squish {
+  0% { transform: scale(1, 1); }
+  28% { transform: scale(1.06, 0.92); }
+  56% { transform: scale(0.96, 1.04); }
+  80% { transform: scale(1.02, 0.985); }
+  100% { transform: scale(1, 1); }
+}
+
+.jelly-btn {
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.jelly-btn:hover {
+  animation: jelly-squish 440ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Ambient falling sprinkles (welcome & subtle background) */
+@keyframes sprinkle-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.72;
+  }
+  88% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 18px), 108vh, 0) rotate(var(--spin, 220deg));
+    opacity: 0;
+  }
+}
+
+.animate-sprinkle-fall {
+  animation: sprinkle-fall var(--fall-duration, 14s) linear var(--fall-delay, 0s) infinite;
+}
+
+/* Mascot gentle breathe + bounce */
+@keyframes mascot-breathe {
+  0%, 100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  45% {
+    transform: translateY(-9px) scale(0.98, 1.03);
+  }
+  55% {
+    transform: translateY(-7px) scale(0.99, 1.02);
+  }
+  75% {
+    transform: translateY(0) scale(1.025, 0.97);
+  }
+}
+
+.animate-mascot-breathe {
+  animation: mascot-breathe 3.2s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  transform-origin: center bottom;
+}
+
+/* Mascot cute blink */
+@keyframes mascot-blink {
+  0%, 44%, 49%, 92%, 97%, 100% {
+    transform: scaleY(1);
+  }
+  46.5%, 94.5% {
+    transform: scaleY(0.12);
+  }
+}
+
+.mascot-eye {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: mascot-blink 4.6s ease-in-out infinite;
+}
+
+/* Answer cards pop in one after another (< 600ms) */
+@keyframes card-pop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-card-pop {
+  animation: card-pop-in 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Question header smooth reveal (< 600ms) */
+@keyframes fade-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-rise {
+  animation: fade-rise 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Chosen answer card bounce (< 600ms) */
+@keyframes card-chosen-bounce {
+  0% { transform: scale(1); }
+  28% { transform: scale(1.045, 0.94); }
+  58% { transform: scale(0.985, 1.035); }
+  82% { transform: scale(1.015, 0.99); }
+  100% { transform: scale(1.01); }
+}
+
+.animate-chosen-bounce {
+  animation: card-chosen-bounce 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Tiny hearts bursting out on chosen answer (< 600ms) */
+@keyframes heart-burst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--hx, 0px), var(--hy, -46px)) scale(1.1) rotate(var(--hr, 12deg));
+  }
+}
+
+.animate-heart-burst {
+  animation: heart-burst 540ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Cookie drops onto baking tray (< 600ms) */
+@keyframes cookie-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-22px) scale(0.65) rotate(-18deg);
+  }
+  58% {
+    opacity: 1;
+    transform: translateY(2px) scale(1.08, 0.9) rotate(4deg);
+  }
+  80% {
+    transform: translateY(-2px) scale(0.96, 1.04) rotate(-2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+.animate-cookie-drop {
+  animation: cookie-drop 440ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Baking screen oven wobble */
+@keyframes oven-wobble {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  15% { transform: rotate(-2.4deg) translateY(-3px); }
+  30% { transform: rotate(2.4deg) translateY(-1px); }
+  45% { transform: rotate(-2deg) translateY(-4px); }
+  60% { transform: rotate(2deg) translateY(-1px); }
+  75% { transform: rotate(-1.2deg) translateY(-2px); }
+}
+
+.animate-oven-wobble {
+  animation: oven-wobble 0.9s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+/* Oven ready ding hop */
+@keyframes oven-ding-hop {
+  0% { transform: scale(1) translateY(0); }
+  35% { transform: scale(1.07, 0.92) translateY(2px); }
+  65% { transform: scale(0.96, 1.06) translateY(-14px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+.animate-oven-ding {
+  animation: oven-ding-hop 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Steam puffs rising from oven */
+@keyframes steam-puff {
+  0% {
+    opacity: 0;
+    transform: translateY(0) translateX(0) scale(0.6);
+  }
+  25% {
+    opacity: 0.78;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-58px) translateX(var(--sx, 8px)) scale(1.35);
+  }
+}
+
+.animate-steam-puff {
+  animation: steam-puff 1.6s ease-out infinite;
+}
+
+/* Ding badge pop (< 600ms) */
+@keyframes ding-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.5) rotate(-8deg);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.12) rotate(3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(-2deg);
+  }
+}
+
+.animate-ding-pop {
+  animation: ding-pop 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Result dessert jumps out (< 600ms) */
+@keyframes dessert-jump-out {
+  0% {
+    opacity: 0;
+    transform: translateY(42px) scale(0.55) rotate(-6deg);
+  }
+  52% {
+    opacity: 1;
+    transform: translateY(-16px) scale(1.08, 0.96) rotate(3deg);
+  }
+  76% {
+    transform: translateY(4px) scale(0.97, 1.03) rotate(-1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+.animate-dessert-jump {
+  animation: dessert-jump-out 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Result soft glow behind dessert */
+@keyframes soft-glow-pulse {
+  0%, 100% {
+    transform: scale(0.97);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.95;
+  }
+}
+
+.animate-soft-glow {
+  animation: soft-glow-pulse 3.6s ease-in-out infinite;
+}
+
+/* Chaotic faster oven wobble */
+@keyframes oven-wobble-fast {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  20% { transform: rotate(-5.2deg) translateY(-5px); }
+  40% { transform: rotate(5deg) translateY(-2px); }
+  60% { transform: rotate(-4.2deg) translateY(-6px); }
+  80% { transform: rotate(4.2deg) translateY(-2px); }
+}
+
+.animate-oven-wobble-fast {
+  animation: oven-wobble-fast 0.45s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+/* Tiny mascot speech bubble pop */
+@keyframes speech-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.84);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-speech-pop {
+  animation: speech-pop 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Extra tossed sprinkle landing animation */
+@keyframes sprinkle-toss {
+  0% {
+    opacity: 0;
+    transform: translateY(-48px) scale(0.7) rotate(-40deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(3px) scale(1.08) rotate(var(--sr, 22deg));
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(var(--sr, 22deg));
+  }
+}
+
+.animate-sprinkle-toss {
+  animation: sprinkle-toss 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Cartoon bite crumbs falling away */
+@keyframes crumb-fall {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--cbx, 18px), 44px) scale(0.6) rotate(140deg);
+  }
+}
+
+.animate-crumb-fall {
+  animation: crumb-fall 520ms cubic-bezier(0.32, 0, 0.67, 0) forwards;
+}
+
+/* Result confetti burst (< 600ms or gentle settle) */
+@keyframes confetti-burst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5) rotate(0deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--cx, 40px), var(--cy, -80px)) scale(1) rotate(var(--cr, 200deg));
+  }
+}
+
+.animate-confetti-burst {
+  animation: confetti-burst var(--cdur, 900ms) cubic-bezier(0.16, 1, 0.3, 1) var(--cdelay, 0ms) both;
+}
+
+/* Reduced motion: calm & accessible */
+@media (prefers-reduced-motion: reduce) {
+  .animate-sprinkle-fall,
+  .animate-mascot-breathe,
+  .mascot-eye,
+  .animate-oven-wobble,
+  .animate-oven-wobble-fast,
+  .animate-steam-puff,
+  .animate-soft-glow,
+  .animate-confetti-burst,
+  .animate-heart-burst,
+  .animate-crumb-fall {
+    animation: none !important;
+  }
+
+  .animate-sprinkle-fall,
+  .animate-confetti-burst,
+  .animate-heart-burst,
+  .animate-steam-puff,
+  .animate-crumb-fall {
+    opacity: 0 !important;
+  }
+
+  .jelly-btn:hover {
+    animation: none !important;
+  }
+
+  .animate-card-pop,
+  .animate-fade-rise,
+  .animate-chosen-bounce,
+  .animate-cookie-drop,
+  .animate-oven-ding,
+  .animate-ding-pop,
+  .animate-dessert-jump,
+  .animate-speech-pop,
+  .animate-sprinkle-toss {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .jelly-btn:active {
+    transform: none !important;
+  }
+}

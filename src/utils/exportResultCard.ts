@@ -2,6 +2,12 @@ import { RECEIPT_EXTRAS } from '../data/bakeryExtras';
 import { DESSERT_CARD_THEMES, type CornerMotifKind, type DessertCardTheme } from '../data/dessertThemes';
 import { DESSERTS, type Dessert, type QuizMode } from '../data/quizData';
 
+/**
+ * Optional: paste your final live domain here after deploying (e.g. "whichdessert.com")
+ * so every downloaded Postcard & Bakery Receipt PNG subtly includes your link.
+ */
+export const SHARE_SITE_URL = '';
+
 function drawRoundedRect(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -758,7 +764,14 @@ export async function downloadResultCardPng({
     ctx.textAlign = 'left';
     ctx.fillStyle = '#4A2F27';
     ctx.font = '700 22px Fredoka, system-ui, sans-serif';
-    ctx.fillText(stampText, stampStartX + iconSize + iconGap, 1230);
+    ctx.fillText(stampText, stampStartX + iconSize + iconGap, SHARE_SITE_URL ? 1222 : 1230);
+
+    if (SHARE_SITE_URL) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#6C4B40';
+      ctx.font = '700 18px Nunito, system-ui, sans-serif';
+      ctx.fillText(SHARE_SITE_URL, width / 2, 1252);
+    }
 
     ctx.restore();
 
@@ -993,7 +1006,14 @@ export async function downloadReceiptCardPng({
     await drawSvgMarkup(ctx, kittySvg, stampStartX, stampY, iconSize, iconSize);
     ctx.textAlign = 'left';
     ctx.fillStyle = '#4A2F27';
-    ctx.fillText(stampText, stampStartX + iconSize + iconGap, stampY + 32);
+    ctx.fillText(stampText, stampStartX + iconSize + iconGap, SHARE_SITE_URL ? stampY + 24 : stampY + 32);
+
+    if (SHARE_SITE_URL) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#6C4B40';
+      ctx.font = '700 18px Nunito, system-ui, sans-serif';
+      ctx.fillText(SHARE_SITE_URL, canvasW / 2, stampY + 50);
+    }
 
     const dessertSlug = dessert.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const nameSlug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

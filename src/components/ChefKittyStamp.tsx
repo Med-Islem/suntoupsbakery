@@ -1,25 +1,13 @@
 import { useEffect, useState } from 'react';
+import { useAppPreferences } from '../i18n/AppPreferencesContext';
 import { bakeryAudio } from '../utils/bakeryAudio';
 import { loadSelectedHat, type HatId } from '../utils/stickerBook';
-
-const PURR_LINES = [
-  'purr!',
-  'meow! — Suntoup',
-  'kneading dough...',
-  'warm & cozy!',
-];
-
-const CHAOTIC_PURR_LINES = [
-  'AHAHA HELP!!',
-  'meow!! (screaming)',
-  'FLOUR EVERYWHERE',
-  '900° IS TOTALLY FINE',
-];
 
 interface ChefKittyArtProps {
   size?: number;
   blink?: boolean;
   chaotic?: boolean;
+  sleepy?: boolean;
   hat?: HatId;
   className?: string;
 }
@@ -32,11 +20,14 @@ export function ChefKittyArt({
   size = 56,
   blink = true,
   chaotic = false,
+  sleepy = false,
   hat = 'classic',
   className = '',
 }: ChefKittyArtProps) {
   const isGoldenHat = hat === 'golden';
   const isCrown = hat === 'crown';
+  const isNightcap = hat === 'nightcap';
+  const isSleepy = (sleepy || isNightcap) && !chaotic;
   return (
     <svg
       width={size}
@@ -109,9 +100,37 @@ export function ChefKittyArt({
       <path d="M44 29 V36" stroke="#D98B4E" strokeWidth="2.6" strokeLinecap="round" />
       <path d="M49 30 V35" stroke="#D98B4E" strokeWidth="2.6" strokeLinecap="round" />
 
-      {/* Hat / crown accessory nestled cleanly between ears (crooked in chaotic mode!) */}
+      {/* Hat / crown / sleepy nightcap accessory nestled cleanly between ears */}
       <g className={chaotic ? 'animate-chaos-hat' : undefined} transform={chaotic ? 'rotate(-13 44 27)' : undefined}>
-        {isCrown ? (
+        {isNightcap ? (
+          <g>
+            {/* Drooping cozy plum-navy nightcap with stars & fluffy pom-pom */}
+            <path
+              d="M26 30 C27 14 44 8 56 14 C65 18 70 25 71 33 C66 30 62 28 58 30 Z"
+              fill="#463866"
+              stroke="#241932"
+              strokeWidth="2.6"
+              strokeLinejoin="round"
+            />
+            <circle cx="40" cy="19" r="1.7" fill="#E8C98F" />
+            <circle cx="51" cy="17" r="1.4" fill="#E8C98F" />
+            <circle cx="58" cy="23" r="1.3" fill="#DDD0EE" />
+            {/* Folded soft cream brim */}
+            <rect
+              x="25"
+              y="26"
+              width="36"
+              height="7"
+              rx="3.5"
+              fill="#EAE0D5"
+              stroke="#241932"
+              strokeWidth="2.5"
+            />
+            {/* Fluffy pom-pom dangling at tip */}
+            <circle cx="71" cy="34" r="4.6" fill="#EAE0D5" stroke="#241932" strokeWidth="2.4" />
+            <circle cx="69.5" cy="32.5" r="1.4" fill="#FFFBF2" opacity="0.8" />
+          </g>
+        ) : isCrown ? (
           <g>
             {/* Dainty Strawberry Crown */}
             <path
@@ -169,13 +188,26 @@ export function ChefKittyArt({
       <ellipse cx="27" cy="54" rx="5.2" ry="3.2" fill="#F2B8A8" opacity="0.9" />
       <ellipse cx="61" cy="54" rx="5.2" ry="3.2" fill="#F2B8A8" opacity="0.9" />
 
-      {/* Eyes (wide startled in chaotic mode!) */}
+      {/* Eyes (wide startled in chaotic mode, cozy closed in sleepy dark mode!) */}
       {chaotic ? (
         <>
           <circle cx="34" cy="48" r="5" fill="#FFFBF2" stroke="#4A2F27" strokeWidth="2.4" />
           <circle cx="34" cy="48" r="2" fill="#4A2F27" />
           <circle cx="54" cy="48" r="5" fill="#FFFBF2" stroke="#4A2F27" strokeWidth="2.4" />
           <circle cx="54" cy="48" r="2" fill="#4A2F27" />
+        </>
+      ) : isSleepy ? (
+        <>
+          <path d="M29.5 48.5 Q34 52 38.5 48.5" stroke="#4A2F27" strokeWidth="2.7" strokeLinecap="round" fill="none" />
+          <path d="M49.5 48.5 Q54 52 58.5 48.5" stroke="#4A2F27" strokeWidth="2.7" strokeLinecap="round" fill="none" />
+          {/* Tiny golden sleepy moon sticker beside hat */}
+          <path
+            d="M68 22 A8 8 0 1 0 72 34 A6 6 0 1 1 68 22 Z"
+            fill="#F6DFAA"
+            stroke="#4A2F27"
+            strokeWidth="1.7"
+            strokeLinejoin="round"
+          />
         </>
       ) : (
         <>
@@ -244,10 +276,20 @@ export function ChefKittyArt({
  * Cozy footer stamp featuring Suntoup the chef kitty and M&M rights.
  * Tapping Suntoup makes it wiggle and purr!
  */
-export function ChefKittyStamp({ chaotic = false, hat }: { chaotic?: boolean; hat?: HatId }) {
+export function ChefKittyStamp({
+  chaotic = false,
+  sleepy = false,
+  hat,
+}: {
+  chaotic?: boolean;
+  sleepy?: boolean;
+  hat?: HatId;
+}) {
+  const { t, isDark, getPurrLines } = useAppPreferences();
   const [tapCount, setTapCount] = useState(0);
   const [showBubble, setShowBubble] = useState(false);
   const resolvedHat = hat ?? loadSelectedHat();
+  const isSleepy = (sleepy || isDark) && !chaotic;
 
   useEffect(() => {
     if (!showBubble) return;
@@ -261,16 +303,16 @@ export function ChefKittyStamp({ chaotic = false, hat }: { chaotic?: boolean; ha
     bakeryAudio.playPurr();
   };
 
-  const lines = chaotic ? CHAOTIC_PURR_LINES : PURR_LINES;
+  const lines = getPurrLines(chaotic, isSleepy);
   const bubbleText = lines[(tapCount - 1 + lines.length) % lines.length];
 
   return (
     <footer className="relative z-10 mt-8 flex flex-col items-center justify-center pb-2 text-center">
       <div
-        className={`relative inline-flex items-center gap-3 rounded-full border-2 px-4 py-1.5 shadow-bakery-sm transition-transform duration-200 ${
+        className={`relative inline-flex items-center gap-3 rounded-full border-2 px-4 py-1.5 shadow-bakery-sm transition-colors duration-200 ${
           chaotic
-            ? 'border-[#4A2F27]/40 bg-[#FFFBF2]/92 -rotate-1'
-            : 'border-[#4A2F27]/18 bg-[#FFFBF2]/85'
+            ? 'border-[#4A2F27]/40 bg-[#FFFBF2]/92 text-[#4A2F27] dark:border-[#C89D6C]/35 dark:bg-[#271C28]/92 dark:text-[#EAE0D5] -rotate-1'
+            : 'border-[#4A2F27]/18 bg-[#FFFBF2]/85 text-[#4A2F27] dark:border-[#C89D6C]/22 dark:bg-[#211926]/90 dark:text-[#EAE0D5]'
         }`}
       >
         {/* Cute floating purr bubble */}
@@ -279,11 +321,11 @@ export function ChefKittyStamp({ chaotic = false, hat }: { chaotic?: boolean; ha
             key={tapCount}
             role="status"
             aria-live="polite"
-            className="animate-speech-pop pointer-events-none absolute -top-10 left-3 z-20 whitespace-nowrap rounded-xl border-2 border-[#4A2F27] bg-[#FFFBF2] px-3 py-1 font-display text-sm font-semibold text-[#4A2F27] shadow-bakery-sm"
+            className="animate-speech-pop pointer-events-none absolute -top-10 start-3 z-20 whitespace-nowrap rounded-xl border-2 border-[#4A2F27] bg-[#FFFBF2] px-3 py-1 font-display text-sm font-semibold text-[#4A2F27] dark:border-[#C89D6C]/70 dark:bg-[#2B2131] dark:text-[#EAE0D5] shadow-bakery-sm"
           >
             {bubbleText}
             <span
-              className="absolute -bottom-[6px] left-5 h-2.5 w-2.5 rotate-45 border-r-2 border-b-2 border-[#4A2F27] bg-[#FFFBF2]"
+              className="absolute -bottom-[6px] start-5 h-2.5 w-2.5 rotate-45 border-e-2 border-b-2 border-[#4A2F27] bg-[#FFFBF2] dark:border-[#C89D6C]/70 dark:bg-[#2B2131]"
               aria-hidden="true"
             />
           </div>
@@ -294,19 +336,27 @@ export function ChefKittyStamp({ chaotic = false, hat }: { chaotic?: boolean; ha
           onClick={handleTap}
           aria-label="Tap Suntoup the chef kitty for a purr"
           title="Tap Suntoup!"
-          className="cursor-pointer rounded-full p-0.5 transition-transform duration-150 hover:scale-110 focus-visible:outline-offset-2"
+          className="relative cursor-pointer rounded-full p-0.5 transition-transform duration-150 hover:scale-110 focus-visible:outline-offset-2"
         >
+          {isSleepy && (
+            <span
+              className="animate-sleepy-zzz pointer-events-none absolute -top-2 end-0 font-display text-xs font-bold text-[#DCBA87]"
+              aria-hidden="true"
+            >
+              z
+            </span>
+          )}
           <div key={tapCount} className={tapCount > 0 ? (chaotic ? 'animate-chaos-spin' : 'animate-chosen-bounce') : ''}>
-            <ChefKittyArt size={46} blink chaotic={chaotic} hat={resolvedHat} />
+            <ChefKittyArt size={46} blink chaotic={chaotic} sleepy={isSleepy} hat={resolvedHat} />
           </div>
         </button>
 
-        <div className="pr-1 text-left leading-snug">
-          <p className="font-display text-base font-bold text-[#4A2F27]">
+        <div className="pe-1 text-start leading-snug">
+          <p className="font-display text-base font-bold text-[#4A2F27] dark:text-[#EAE0D5]">
             © 2026 M&amp;M
           </p>
-          <p className="text-base font-semibold text-[#6C4B40]">
-            {chaotic ? 'Slightly toasted with Suntoup' : 'Baked with Suntoup'}
+          <p className="text-base font-semibold text-[#6C4B40] dark:text-[#B8A49B]">
+            {chaotic ? t.footerChaotic : isSleepy ? t.footerSleepy : t.footerCozy}
           </p>
         </div>
       </div>

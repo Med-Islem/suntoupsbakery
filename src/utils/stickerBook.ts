@@ -2,14 +2,16 @@ import { REGULAR_DESSERT_IDS, type DessertId } from '../data/quizData';
 
 const STORAGE_KEY = 'which-dessert-stickers-v1';
 const HAT_STORAGE_KEY = 'which-dessert-hat-v1';
+const NIGHTCAP_UNLOCK_KEY = 'suntoup-nightcap-unlocked-v1';
 
-export type HatId = 'classic' | 'bowtie' | 'sunglasses' | 'crown' | 'golden';
+export type HatId = 'classic' | 'bowtie' | 'sunglasses' | 'crown' | 'golden' | 'nightcap';
 
 export interface HatOption {
   id: HatId;
   label: string;
   requiredRegular: number;
   unlockNote: string;
+  nightUnlock?: boolean;
 }
 
 export const HAT_OPTIONS: HatOption[] = [
@@ -18,6 +20,13 @@ export const HAT_OPTIONS: HatOption[] = [
   { id: 'sunglasses', label: 'Tiny Shades', requiredRegular: 6, unlockNote: 'Bake 6 desserts' },
   { id: 'crown', label: 'Berry Crown', requiredRegular: 9, unlockNote: 'Bake 9 desserts' },
   { id: 'golden', label: 'Golden Chef', requiredRegular: 12, unlockNote: 'Bake 12 desserts' },
+  {
+    id: 'nightcap',
+    label: 'Sleepy Nightcap',
+    requiredRegular: 0,
+    unlockNote: 'Finish in Night mode',
+    nightUnlock: true,
+  },
 ];
 
 /**
@@ -26,6 +35,43 @@ export const HAT_OPTIONS: HatOption[] = [
 export function countRegularUnlocked(ids: DessertId[]): number {
   const regularSet = new Set<DessertId>(REGULAR_DESSERT_IDS);
   return ids.filter((id) => regularSet.has(id)).length;
+}
+
+/**
+ * Checks if Suntoup's secret Sleepy Nightcap hat has been unlocked.
+ */
+export function isNightcapUnlocked(): boolean {
+  try {
+    return window.localStorage.getItem(NIGHTCAP_UNLOCK_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Unlocks Suntoup's secret Sleepy Nightcap hat.
+ * Returns true if this call newly unlocked it.
+ */
+export function unlockNightcap(): boolean {
+  try {
+    if (window.localStorage.getItem(NIGHTCAP_UNLOCK_KEY) === '1') {
+      return false;
+    }
+    window.localStorage.setItem(NIGHTCAP_UNLOCK_KEY, '1');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Checks whether a specific hat is unlocked for the player.
+ */
+export function isHatUnlocked(option: HatOption, regularCount: number, nightcapUnlocked?: boolean): boolean {
+  if (option.nightUnlock) {
+    return nightcapUnlocked ?? isNightcapUnlocked();
+  }
+  return regularCount >= option.requiredRegular;
 }
 
 /**
@@ -71,7 +117,7 @@ export function loadSelectedHat(unlockedIds?: DessertId[]): HatId {
     const found = HAT_OPTIONS.find((h) => h.id === raw);
     if (!found) return 'classic';
     const ids = unlockedIds ?? loadUnlockedStickers();
-    if (countRegularUnlocked(ids) >= found.requiredRegular) {
+    if (isHatUnlocked(found, countRegularUnlocked(ids))) {
       return found.id;
     }
     return 'classic';

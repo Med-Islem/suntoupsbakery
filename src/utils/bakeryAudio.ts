@@ -11,6 +11,7 @@ class BakeryAudioEngine {
   private musicTimer: number | null = null;
   private enabled = false;
   private mode: QuizMode = 'cozy';
+  private nightMode = false;
   private stepIndex = 0;
 
   private ensureContext(): AudioContext | null {
@@ -45,6 +46,16 @@ class BakeryAudioEngine {
     }
   }
 
+  public setNightMode(isNight: boolean): void {
+    if (this.nightMode === isNight) return;
+    this.nightMode = isNight;
+    if (this.enabled) {
+      this.stopLoop();
+      this.stepIndex = 0;
+      this.startLoop();
+    }
+  }
+
   public toggle(): boolean {
     this.enabled = !this.enabled;
     const ctx = this.ensureContext();
@@ -54,7 +65,7 @@ class BakeryAudioEngine {
     this.masterGain.gain.cancelScheduledValues(now);
     if (this.enabled) {
       this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now);
-      this.masterGain.gain.linearRampToValueAtTime(0.45, now + 0.35);
+      this.masterGain.gain.linearRampToValueAtTime(this.nightMode ? 0.36 : 0.45, now + 0.4);
       this.stepIndex = 0;
       this.startLoop();
       this.playPop();
@@ -72,13 +83,15 @@ class BakeryAudioEngine {
       if (!this.enabled) return;
       if (this.mode === 'chaotic') {
         this.playChaoticStep(this.stepIndex);
+      } else if (this.nightMode) {
+        this.playLullabyStep(this.stepIndex);
       } else {
         this.playCozyStep(this.stepIndex);
       }
       this.stepIndex = (this.stepIndex + 1) % 32;
     };
     tick();
-    const stepMs = this.mode === 'chaotic' ? 245 : 420;
+    const stepMs = this.mode === 'chaotic' ? (this.nightMode ? 290 : 245) : this.nightMode ? 620 : 420;
     this.musicTimer = window.setInterval(tick, stepMs);
   }
 
@@ -154,6 +167,40 @@ class BakeryAudioEngine {
       this.playNote(note, 0.85, 0.075, 'sine', 0, 2200);
       // Faint octave sparkle
       this.playNote(note * 2, 0.4, 0.018, 'sine', 0.01, 2600);
+    }
+  }
+
+  /** Dreamy, slow bedtime music-box lullaby: Cmaj7 -> Am7 -> Fmaj7 -> G6 */
+  private playLullabyStep(step: number): void {
+    const pads = [
+      [130.81, 196.0, 246.94], // Cmaj7 soft open voicing
+      [110.0, 164.81, 196.0],  // Am7
+      [174.61, 220.0, 261.63], // Fmaj7
+      [196.0, 246.94, 293.66], // G
+    ];
+    const lullaby = [
+      392.0, 0, 493.88, 0, 523.25, 0, 493.88, 0,
+      440.0, 0, 392.0, 0, 329.63, 0, 0, 0,
+      349.23, 0, 440.0, 0, 523.25, 0, 440.0, 0,
+      392.0, 0, 329.63, 0, 293.66, 0, 0, 0,
+    ];
+
+    const chordIdx = Math.floor(step / 8);
+    const beatInBar = step % 8;
+
+    // Warm velvety rocking pad at the start of each bar
+    if (beatInBar === 0) {
+      pads[chordIdx].forEach((hz, i) => {
+        this.playNote(hz, 4.4, 0.032, 'sine', i * 0.14, 720);
+      });
+    }
+
+    // Tender filtered music-box chime
+    const note = lullaby[step];
+    if (note > 0) {
+      this.playNote(note, 1.85, 0.058, 'sine', 0, 1350);
+      // Whisper-soft upper harmonic shimmer
+      this.playNote(note * 2, 0.9, 0.011, 'sine', 0.03, 1700);
     }
   }
 
@@ -293,20 +340,21 @@ class BakeryAudioEngine {
     const filter = ctx.createBiquadFilter();
     const gain = ctx.createGain();
 
+    const isNight = this.nightMode;
     osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(76, now);
+    osc.frequency.setValueAtTime(isNight ? 68 : 76, now);
 
     lfo.type = 'sine';
-    lfo.frequency.setValueAtTime(22, now);
-    lfoGain.gain.setValueAtTime(0.06, now);
+    lfo.frequency.setValueAtTime(isNight ? 18 : 22, now);
+    lfoGain.gain.setValueAtTime(isNight ? 0.045 : 0.06, now);
 
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(240, now);
+    filter.frequency.setValueAtTime(isNight ? 200 : 240, now);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.11, now + 0.09);
-    gain.gain.linearRampToValueAtTime(0.09, now + 0.42);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.62);
+    gain.gain.linearRampToValueAtTime(isNight ? 0.085 : 0.11, now + 0.1);
+    gain.gain.linearRampToValueAtTime(isNight ? 0.07 : 0.09, now + 0.45);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
 
     lfo.connect(lfoGain);
     lfoGain.connect(gain.gain);
@@ -316,11 +364,11 @@ class BakeryAudioEngine {
 
     osc.start(now);
     lfo.start(now);
-    osc.stop(now + 0.65);
-    lfo.stop(now + 0.65);
+    osc.stop(now + 0.75);
+    lfo.stop(now + 0.75);
 
-    // Tiny happy "mew!" chirp at the end
-    this.playNote(680, 0.14, 0.045, 'sine', 0.16, 2000);
+    // Tiny happy "mew!" (or soft sleepy yawn-mew at night)
+    this.playNote(isNight ? 520 : 680, isNight ? 0.22 : 0.14, isNight ? 0.03 : 0.045, 'sine', 0.18, isNight ? 1200 : 2000);
   }
 }
 

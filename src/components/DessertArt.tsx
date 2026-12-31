@@ -1,5 +1,7 @@
-import { useId, type RefObject } from 'react';
+import { createContext, useContext, useId, type RefObject } from 'react';
 import { DESSERTS, type DessertId } from '../data/quizData';
+
+const SleepyContext = createContext(false);
 
 export const DESSERT_CRUMB_COLORS: Record<DessertId, { fill: string; speck: string }> = {
   1: { fill: '#F4D5A3', speck: '#D6A669' },
@@ -258,6 +260,7 @@ interface DessertArtProps {
   size?: number;
   className?: string;
   blink?: boolean;
+  sleepy?: boolean;
   label?: string;
   bites?: number;
   tossedSprinkles?: TossedSprinkle[];
@@ -369,9 +372,11 @@ function CuteFace({
   mood?: 'happy' | 'sleepy' | 'cheeky' | 'calm' | 'goofy';
   bites?: number;
 }) {
+  const contextSleepy = useContext(SleepyContext);
+  const effectiveMood = contextSleepy && bites === 0 ? 'sleepy' : mood;
   const leftX = cx - eyeGap;
   const rightX = cx + eyeGap;
-  const eyeClass = blink && bites < 3 ? 'mascot-eye' : undefined;
+  const eyeClass = blink && bites < 3 && effectiveMood !== 'sleepy' ? 'mascot-eye' : undefined;
 
   return (
     <g>
@@ -410,7 +415,7 @@ function CuteFace({
           <path d={`M${leftX - 5.5} ${cy - 4} L${leftX + 1.5} ${cy} L${leftX - 5.5} ${cy + 4}`} />
           <path d={`M${rightX + 5.5} ${cy - 4} L${rightX - 1.5} ${cy} L${rightX + 5.5} ${cy + 4}`} />
         </g>
-      ) : mood === 'sleepy' && bites === 0 ? (
+      ) : effectiveMood === 'sleepy' && bites === 0 ? (
         <g stroke={STROKE} strokeWidth="3.4" strokeLinecap="round" fill="none">
           <path d={`M${leftX - 6} ${cy} Q${leftX} ${cy + 5.5} ${leftX + 6} ${cy}`} />
           <path d={`M${rightX - 6} ${cy} Q${rightX} ${cy + 5.5} ${rightX + 6} ${cy}`} />
@@ -463,6 +468,14 @@ function CuteFace({
           strokeWidth="3.2"
           strokeLinecap="round"
         />
+      ) : effectiveMood === 'sleepy' ? (
+        <path
+          d={`M${cx - 5.5} ${cy + 8} Q${cx} ${cy + 12} ${cx + 5.5} ${cy + 8}`}
+          fill="none"
+          stroke={STROKE}
+          strokeWidth="2.9"
+          strokeLinecap="round"
+        />
       ) : mood === 'calm' ? (
         <path
           d={`M${cx - 6} ${cy + 7.5} Q${cx} ${cy + 12.5} ${cx + 6} ${cy + 7.5}`}
@@ -493,6 +506,7 @@ export function DessertArt({
   size = 200,
   className = '',
   blink = false,
+  sleepy = false,
   label,
   bites = 0,
   tossedSprinkles = [],
@@ -511,6 +525,7 @@ export function DessertArt({
   const crumbPalette = DESSERT_CRUMB_COLORS[id];
 
   return (
+    <SleepyContext.Provider value={sleepy}>
     <svg
       ref={svgRef}
       width={size}
@@ -1451,5 +1466,6 @@ export function DessertArt({
         </g>
       )}
     </svg>
+    </SleepyContext.Provider>
   );
 }

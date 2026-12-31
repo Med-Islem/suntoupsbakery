@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Award, Lock, Sparkles, X } from 'lucide-react';
-import { DESSERTS, REGULAR_DESSERT_IDS, SECRET_DESSERT_ID, type DessertId } from '../data/quizData';
+import { REGULAR_DESSERT_IDS, SECRET_DESSERT_ID, type DessertId } from '../data/quizData';
+import { useAppPreferences } from '../i18n/AppPreferencesContext';
 import { bakeryAudio } from '../utils/bakeryAudio';
 import {
-  HAT_OPTIONS,
   countRegularUnlocked,
+  isHatUnlocked,
+  isNightcapUnlocked,
   loadSelectedHat,
   saveSelectedHat,
   type HatId,
@@ -29,16 +31,20 @@ export function DisplayCaseModal({
   onHatChange,
   onClose,
 }: DisplayCaseModalProps) {
+  const { t, getDessert, getHatOptions } = useAppPreferences();
   const [tab, setTab] = useState<'display' | 'stickers'>(initialTab);
   const [selectedId, setSelectedId] = useState<DessertId>(currentDessertId);
   const [localHat, setLocalHat] = useState<HatId>(() => selectedHat ?? loadSelectedHat(unlockedIds));
 
   const activeHat = selectedHat ?? localHat;
-  const selected = DESSERTS[selectedId];
-  const friend = DESSERTS[selected.bestFriendId];
-  const rival = DESSERTS[selected.rivalId];
+  const selected = getDessert(selectedId);
+  const friend = getDessert(selected.bestFriendId);
+  const rival = getDessert(selected.rivalId);
+  const secretDessert = getDessert(SECRET_DESSERT_ID);
+  const hatOptions = getHatOptions();
 
   const regularCount = countRegularUnlocked(unlockedIds);
+  const nightcapUnlocked = isNightcapUnlocked();
   const hasSecret = unlockedIds.includes(SECRET_DESSERT_ID);
   const hasAllRegular = regularCount >= 16;
 
@@ -70,7 +76,7 @@ export function DisplayCaseModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#4A2F27]/50 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#4A2F27]/50 dark:bg-[#0B080E]/80 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="display-case-title"
@@ -78,25 +84,28 @@ export function DisplayCaseModal({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="animate-card-pop relative flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-[2rem] border-[3.5px] border-[#4A2F27] bg-[#FFF6E9] shadow-bakery">
+      <div className="animate-card-pop relative flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-[2rem] border-[3.5px] border-[#4A2F27] bg-[#FFF6E9] shadow-bakery dark:border-[#C89D6C]/45 dark:bg-[#1D1721]">
         {/* Header */}
-        <header className="flex flex-col gap-3 border-b-[2.5px] border-[#4A2F27]/15 bg-[#F8E7C4] px-5 py-4 sm:px-7">
+        <header className="flex flex-col gap-3 border-b-[2.5px] border-[#4A2F27]/15 bg-[#F8E7C4] px-5 py-4 sm:px-7 dark:border-[#C89D6C]/18 dark:bg-[#241D2A]">
           <div className="flex items-start justify-between gap-4">
-            <div>
-              <h2 id="display-case-title" className="font-display text-2xl font-bold text-[#4A2F27]">
-                {tab === 'stickers' ? 'Your Sticker Book' : 'Bakery Display Case'}
+            <div className="text-start">
+              <h2
+                id="display-case-title"
+                className="font-display text-2xl font-bold text-[#4A2F27] dark:text-[#EAE0D5]"
+              >
+                {tab === 'stickers' ? t.stickersTitle : t.displayTitle}
               </h2>
-              <p className="text-base font-semibold text-[#6C4B40]">
+              <p className="text-base font-semibold text-[#6C4B40] dark:text-[#B8A49B]">
                 {tab === 'stickers'
-                  ? `Collected ${regularCount} of 16 desserts${hasSecret ? ' + the secret waffle!' : ' (+1 secret menu item).'}`
-                  : 'Tap any sweet treat to peek at its profile.'}
+                  ? t.stickersSub(regularCount, hasSecret)
+                  : t.displaySub}
               </p>
             </div>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close bakery display case"
-              className="jelly-btn flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] text-[#4A2F27] hover:bg-[#F2B8A8]"
+              aria-label={t.close}
+              className="jelly-btn flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] text-[#4A2F27] hover:bg-[#F2B8A8] dark:border-[#C89D6C]/45 dark:bg-[#2C2332] dark:text-[#EAE0D5] dark:hover:bg-[#492D32]"
             >
               <X className="h-5 w-5 stroke-[2.8]" aria-hidden="true" />
             </button>
@@ -104,9 +113,9 @@ export function DisplayCaseModal({
 
           {/* Cute tab switch */}
           <div
-            className="inline-flex w-fit items-center gap-1 rounded-full border-[2.5px] border-[#4A2F27] bg-[#FFF6E9] p-1"
+            className="inline-flex w-fit items-center gap-1 rounded-full border-[2.5px] border-[#4A2F27] bg-[#FFF6E9] p-1 dark:border-[#C89D6C]/35 dark:bg-[#1D1721]"
             role="tablist"
-            aria-label="Bakery collection views"
+            aria-label={t.displayTitle}
           >
             <button
               type="button"
@@ -118,11 +127,11 @@ export function DisplayCaseModal({
               }}
               className={`cursor-pointer rounded-full px-4 py-1.5 font-display text-base font-semibold transition-colors whitespace-nowrap ${
                 tab === 'display'
-                  ? 'bg-[#D99A5B] text-[#4A2F27]'
-                  : 'text-[#6C4B40] hover:text-[#4A2F27]'
+                  ? 'bg-[#D99A5B] text-[#4A2F27] dark:bg-[#B87A48] dark:text-[#1A110E]'
+                  : 'text-[#6C4B40] hover:text-[#4A2F27] dark:text-[#B8A49B] dark:hover:text-[#EAE0D5]'
               }`}
             >
-              Display case
+              {t.tabDisplay}
             </button>
             <button
               type="button"
@@ -134,11 +143,11 @@ export function DisplayCaseModal({
               }}
               className={`cursor-pointer rounded-full px-4 py-1.5 font-display text-base font-semibold transition-colors whitespace-nowrap tabular-nums ${
                 tab === 'stickers'
-                  ? 'bg-[#C7D6B0] text-[#4A2F27]'
-                  : 'text-[#6C4B40] hover:text-[#4A2F27]'
+                  ? 'bg-[#C7D6B0] text-[#4A2F27] dark:bg-[#6E845C] dark:text-[#141A13]'
+                  : 'text-[#6C4B40] hover:text-[#4A2F27] dark:text-[#B8A49B] dark:hover:text-[#EAE0D5]'
               }`}
             >
-              Sticker book ({regularCount}/16{hasSecret ? ' ★' : ''})
+              {t.tabStickers(regularCount, hasSecret)}
             </button>
           </div>
         </header>
@@ -148,39 +157,39 @@ export function DisplayCaseModal({
           {tab === 'stickers' ? (
             <div>
               {/* Stamp card progress strip */}
-              <div className="mb-5 rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-4 shadow-bakery-sm">
+              <div className="mb-5 rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-4 shadow-bakery-sm dark:border-[#C89D6C]/22 dark:bg-[#241D2A]">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-display text-lg font-bold text-[#4A2F27]">
-                    Stamp card progress
+                  <span className="font-display text-lg font-bold text-[#4A2F27] dark:text-[#EAE0D5]">
+                    {t.stampProgress}
                   </span>
-                  <span className="font-display text-lg font-bold text-[#9B5E2A] tabular-nums">
+                  <span className="font-display text-lg font-bold text-[#9B5E2A] dark:text-[#DCBA87] tabular-nums">
                     {regularCount} / 16
                   </span>
                 </div>
-                <div className="mt-2 h-3 w-full overflow-hidden rounded-full border-2 border-[#4A2F27]/30 bg-[#F8E7C4]">
+                <div className="mt-2 h-3 w-full overflow-hidden rounded-full border-2 border-[#4A2F27]/30 bg-[#F8E7C4] dark:border-[#C89D6C]/25 dark:bg-[#19131E]">
                   <div
-                    className="h-full rounded-full bg-[#C7D6B0] transition-all duration-300"
+                    className="h-full rounded-full bg-[#C7D6B0] dark:bg-[#8BA372] transition-all duration-300"
                     style={{ width: `${(regularCount / 16) * 100}%` }}
                   />
                 </div>
               </div>
 
-              {/* Suntoup's Hat Shop powered by sticker unlocks! */}
-              <div className="mb-5 rounded-3xl border-[2.5px] border-[#4A2F27]/30 bg-[#F8E7C4]/80 p-4 shadow-bakery-sm">
+              {/* Suntoup's Hat Shop powered by sticker & Night mode unlocks! */}
+              <div className="mb-5 rounded-3xl border-[2.5px] border-[#4A2F27]/30 bg-[#F8E7C4]/80 p-4 shadow-bakery-sm dark:border-[#C89D6C]/28 dark:bg-[#241D2A]">
                 <div className="mb-3 flex items-center justify-between gap-2">
-                  <div>
-                    <h3 className="font-display text-lg font-bold text-[#4A2F27]">
-                      Suntoup’s Hat Shop
+                  <div className="text-start">
+                    <h3 className="font-display text-lg font-bold text-[#4A2F27] dark:text-[#EAE0D5]">
+                      {t.hatShopTitle}
                     </h3>
-                    <p className="text-sm font-semibold text-[#6C4B40]">
-                      Unlock cute chef accessories by collecting desserts!
+                    <p className="text-sm font-semibold text-[#6C4B40] dark:text-[#B8A49B]">
+                      {t.hatShopSub}
                     </p>
                   </div>
                   <ChefKittyArt size={52} blink hat={activeHat} className="shrink-0" />
                 </div>
-                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-                  {HAT_OPTIONS.map((option) => {
-                    const unlocked = regularCount >= option.requiredRegular;
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  {hatOptions.map((option) => {
+                    const unlocked = isHatUnlocked(option, regularCount, nightcapUnlocked);
                     const active = activeHat === option.id;
                     return (
                       <button
@@ -189,12 +198,12 @@ export function DisplayCaseModal({
                         disabled={!unlocked}
                         onClick={() => unlocked && handleSelectHat(option.id)}
                         aria-pressed={active}
-                        className={`relative flex flex-col items-center rounded-2xl border-2 px-2 py-2 text-center transition-all ${
+                        className={`relative flex flex-col items-center rounded-2xl border-2 px-2 py-2.5 text-center transition-all ${
                           active
-                            ? 'cursor-pointer border-[#4A2F27] bg-[#FFFBF2] shadow-bakery-sm scale-[1.03]'
+                            ? 'cursor-pointer border-[#4A2F27] bg-[#FFFBF2] shadow-bakery-sm scale-[1.02] dark:border-[#D5AF78] dark:bg-[#35293E]'
                             : unlocked
-                              ? 'cursor-pointer border-[#4A2F27]/30 bg-[#FFFBF2]/75 hover:border-[#4A2F27] hover:bg-[#FFFBF2]'
-                              : 'cursor-default border-dashed border-[#4A2F27]/25 bg-[#F8E7C4]/50 opacity-75'
+                              ? 'cursor-pointer border-[#4A2F27]/30 bg-[#FFFBF2]/75 hover:border-[#4A2F27] hover:bg-[#FFFBF2] dark:border-[#C89D6C]/24 dark:bg-[#2B2131] dark:hover:border-[#D5AF78]/70 dark:hover:bg-[#33273B]'
+                              : 'cursor-default border-dashed border-[#4A2F27]/25 bg-[#F8E7C4]/50 opacity-75 dark:border-[#C89D6C]/20 dark:bg-[#1E1723]/80'
                         }`}
                       >
                         <div className="relative">
@@ -206,15 +215,21 @@ export function DisplayCaseModal({
                           />
                           {!unlocked && (
                             <span className="absolute inset-0 flex items-center justify-center">
-                              <Lock className="h-4 w-4 text-[#4A2F27]" aria-hidden="true" />
+                              <Lock className="h-4 w-4 text-[#4A2F27] dark:text-[#EAE0D5]" aria-hidden="true" />
                             </span>
                           )}
                         </div>
-                        <span className="mt-1 font-display text-xs font-bold leading-tight text-[#4A2F27]">
+                        <span className="mt-1 font-display text-xs sm:text-sm font-bold leading-tight text-[#4A2F27] dark:text-[#EAE0D5]">
                           {option.label}
                         </span>
-                        <span className="text-[11px] font-bold text-[#6C4B40]">
-                          {unlocked ? (active ? 'Wearing' : 'Wear') : `${option.requiredRegular} stamps`}
+                        <span className="text-[11px] font-bold text-[#6C4B40] dark:text-[#B8A49B]">
+                          {unlocked
+                            ? active
+                              ? t.wearing
+                              : t.wear
+                            : option.nightUnlock
+                              ? t.nightUnlockReq
+                              : t.stampsCount(option.requiredRegular)}
                         </span>
                       </button>
                     );
@@ -224,18 +239,18 @@ export function DisplayCaseModal({
 
               {/* Secret reward when all 16 regular desserts are collected! */}
               {hasAllRegular && (
-                <div className="mb-5 flex flex-col sm:flex-row items-center gap-4 rounded-3xl border-[3px] border-[#4A2F27] bg-[#F8E7C4] p-5 text-center sm:text-left shadow-bakery-sm">
+                <div className="mb-5 flex flex-col sm:flex-row items-center gap-4 rounded-3xl border-[3px] border-[#4A2F27] bg-[#F8E7C4] p-5 text-center sm:text-start shadow-bakery-sm dark:border-[#D5AF78]/70 dark:bg-[#2B2230]">
                   <ChefKittyArt size={68} blink hat="golden" className="shrink-0" />
                   <div>
-                    <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#4A2F27] bg-[#E5B26B] px-3 py-0.5 font-display text-sm font-bold text-[#4A2F27]">
+                    <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#4A2F27] bg-[#E5B26B] px-3 py-0.5 font-display text-sm font-bold text-[#4A2F27] dark:border-[#24160F] dark:bg-[#C99450] dark:text-[#1A110E]">
                       <Award className="h-4 w-4" aria-hidden="true" />
-                      <span>Baker’s Secret Unlocked!</span>
+                      <span>{t.secretRewardBadge}</span>
                     </div>
-                    <h3 className="mt-1.5 font-display text-xl font-bold text-[#4A2F27]">
-                      Suntoup’s Golden Whisk Award
+                    <h3 className="mt-1.5 font-display text-xl font-bold text-[#4A2F27] dark:text-[#EAE0D5]">
+                      {t.secretRewardTitle}
                     </h3>
-                    <p className="mt-0.5 text-base font-semibold text-[#6C4B40]">
-                      You baked all 16 regular desserts in the bakery! Official legend status—lifetime warm hugs and virtual sprinkles unlocked.
+                    <p className="mt-0.5 text-base font-semibold text-[#6C4B40] dark:text-[#B8A49B]">
+                      {t.secretRewardDesc}
                     </p>
                   </div>
                 </div>
@@ -244,7 +259,7 @@ export function DisplayCaseModal({
               {/* Collectible regular stamp grid (16) */}
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
                 {REGULAR_DESSERT_IDS.map((id) => {
-                  const item = DESSERTS[id];
+                  const item = getDessert(id);
                   const isUnlocked = unlockedIds.includes(id);
                   const isMine = id === currentDessertId;
                   return (
@@ -261,23 +276,25 @@ export function DisplayCaseModal({
                       disabled={!isUnlocked}
                       className={`relative flex flex-col items-center rounded-2xl border-[2.5px] p-3 text-center transition-all ${
                         isUnlocked
-                          ? 'cursor-pointer border-[#4A2F27] bg-[#FFFBF2] shadow-bakery-sm hover:-translate-y-0.5 hover:bg-[#F8E7C4]'
-                          : 'cursor-default border-dashed border-[#4A2F27]/30 bg-[#F8E7C4]/50'
+                          ? 'cursor-pointer border-[#4A2F27] bg-[#FFFBF2] shadow-bakery-sm hover:-translate-y-0.5 hover:bg-[#F8E7C4] dark:border-[#C89D6C]/35 dark:bg-[#241D2A] dark:hover:bg-[#312638]'
+                          : 'cursor-default border-dashed border-[#4A2F27]/30 bg-[#F8E7C4]/50 dark:border-[#C89D6C]/18 dark:bg-[#19131E]'
                       }`}
                     >
                       {isUnlocked && isMine && (
-                        <span className="absolute -top-2 right-1.5 rounded-full border-2 border-[#4A2F27] bg-[#C7D6B0] px-2 py-0.5 font-display text-xs font-bold leading-none text-[#4A2F27]">
-                          New!
+                        <span className="absolute -top-2 end-1.5 rounded-full border-2 border-[#4A2F27] bg-[#C7D6B0] px-2 py-0.5 font-display text-xs font-bold leading-none text-[#4A2F27] dark:border-[#1E261C] dark:bg-[#6E845C] dark:text-[#EAE0D5]">
+                          {t.newBadge}
                         </span>
                       )}
                       {isUnlocked ? (
                         <>
-                          <DessertArt id={id} size={74} className="h-16 w-16 sm:h-18 sm:w-18" />
-                          <span className="mt-1 font-display text-sm sm:text-base font-bold leading-tight text-[#4A2F27]">
+                          <div className="rounded-full dark:bg-[#E4D3BE] dark:p-1">
+                            <DessertArt id={id} size={74} className="h-14 w-14 sm:h-16 sm:w-16" />
+                          </div>
+                          <span className="mt-1.5 font-display text-sm sm:text-base font-bold leading-tight text-[#4A2F27] dark:text-[#EAE0D5]">
                             {item.name}
                           </span>
-                          <span className="mt-0.5 text-xs font-bold text-[#9B5E2A]">
-                            Baked!
+                          <span className="mt-0.5 text-xs font-bold text-[#9B5E2A] dark:text-[#DCBA87]">
+                            {t.bakedBadge}
                           </span>
                         </>
                       ) : (
@@ -288,15 +305,15 @@ export function DisplayCaseModal({
                               size={74}
                               className="h-16 w-16 sm:h-18 sm:w-18 opacity-20 grayscale"
                             />
-                            <span className="absolute flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#4A2F27]/35 bg-[#FFF6E9] text-[#6C4B40]">
+                            <span className="absolute flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#4A2F27]/35 bg-[#FFF6E9] text-[#6C4B40] dark:border-[#C89D6C]/30 dark:bg-[#241D2A] dark:text-[#B8A49B]">
                               <Lock className="h-4 w-4" aria-hidden="true" />
                             </span>
                           </div>
-                          <span className="mt-1 font-display text-sm sm:text-base font-bold leading-tight text-[#6C4B40]/75">
+                          <span className="mt-1 font-display text-sm sm:text-base font-bold leading-tight text-[#6C4B40]/75 dark:text-[#B8A49B]/70">
                             ???
                           </span>
-                          <span className="mt-0.5 text-xs font-semibold text-[#6C4B40]/65">
-                            Bake to unlock
+                          <span className="mt-0.5 text-xs font-semibold text-[#6C4B40]/65 dark:text-[#B8A49B]/60">
+                            {t.bakeToUnlock}
                           </span>
                         </>
                       )}
@@ -317,38 +334,36 @@ export function DisplayCaseModal({
                       bakeryAudio.playSprinkle();
                     }
                   }}
-                  className={`flex w-full flex-col sm:flex-row items-center gap-4 rounded-3xl border-[3px] p-4 text-center sm:text-left transition-all ${
+                  className={`flex w-full flex-col sm:flex-row items-center gap-4 rounded-3xl border-[3px] p-4 text-center sm:text-start transition-all ${
                     hasSecret
-                      ? 'cursor-pointer border-[#4A2F27] bg-[#E6DFEE] shadow-bakery-sm hover:-translate-y-0.5'
-                      : 'cursor-default border-dashed border-[#8B79A8]/65 bg-[#EDE7F4]'
+                      ? 'cursor-pointer border-[#4A2F27] bg-[#E6DFEE] shadow-bakery-sm hover:-translate-y-0.5 dark:border-[#B5A0CF]/55 dark:bg-[#2B2138]'
+                      : 'cursor-default border-dashed border-[#8B79A8]/65 bg-[#EDE7F4] dark:border-[#B5A0CF]/35 dark:bg-[#221A2C]'
                   }`}
                 >
-                  <div className="relative shrink-0">
+                  <div className="relative shrink-0 rounded-full dark:bg-[#E4D3BE]/90 dark:p-1.5">
                     <DessertArt
                       id={SECRET_DESSERT_ID}
                       size={78}
-                      className={hasSecret ? 'h-18 w-18' : 'h-18 w-18 opacity-20 grayscale'}
+                      className={hasSecret ? 'h-16 w-16' : 'h-16 w-16 opacity-20 grayscale'}
                     />
                     {!hasSecret && (
                       <span className="absolute inset-0 flex items-center justify-center">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#8B79A8] bg-[#FFFBF2] text-[#564270]">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#8B79A8] bg-[#FFFBF2] text-[#564270] dark:border-[#B5A0CF]/70 dark:bg-[#221A2C] dark:text-[#D5C6E8]">
                           <Lock className="h-4 w-4" aria-hidden="true" />
                         </span>
                       </span>
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#564270]/45 bg-[#FFFBF2] px-3 py-0.5 font-display text-xs font-bold text-[#564270]">
+                    <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#564270]/45 bg-[#FFFBF2] px-3 py-0.5 font-display text-xs font-bold text-[#564270] dark:border-[#B5A0CF]/45 dark:bg-[#1D1721] dark:text-[#D5C6E8]">
                       <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>SECRET MENU #17</span>
+                      <span>{t.secretMenuTag}</span>
                     </div>
-                    <h3 className="mt-1 font-display text-xl font-bold text-[#4A2F27]">
-                      {hasSecret ? DESSERTS[SECRET_DESSERT_ID].name : '??? Hidden Late-Night Treat'}
+                    <h3 className="mt-1 font-display text-xl font-bold text-[#4A2F27] dark:text-[#EAE0D5]">
+                      {hasSecret ? secretDessert.name : t.secretLockedTitle}
                     </h3>
-                    <p className="text-sm font-semibold text-[#564270]">
-                      {hasSecret
-                        ? DESSERTS[SECRET_DESSERT_ID].title
-                        : 'Hint: Finish Chaotic mode with a top-score tie to summon it!'}
+                    <p className="text-sm font-semibold text-[#564270] dark:text-[#C4B2DC]">
+                      {hasSecret ? secretDessert.title : t.secretLockedHint}
                     </p>
                   </div>
                 </button>
@@ -359,7 +374,7 @@ export function DisplayCaseModal({
               {/* Dessert grid shelves */}
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
                 {displayIds.map((id) => {
-                  const item = DESSERTS[id];
+                  const item = getDessert(id);
                   const isSelected = id === selectedId;
                   const isMine = id === currentDessertId;
                   return (
@@ -373,22 +388,24 @@ export function DisplayCaseModal({
                       aria-pressed={isSelected}
                       className={`relative flex cursor-pointer flex-col items-center rounded-2xl border-[2.5px] p-2.5 text-center transition-all duration-150 ${
                         isSelected
-                          ? 'border-[#4A2F27] bg-[#F8E7C4] shadow-bakery-sm scale-[1.02]'
-                          : 'border-[#4A2F27]/20 bg-[#FFFBF2] hover:border-[#4A2F27]/60 hover:bg-[#FBF0D9]'
+                          ? 'border-[#4A2F27] bg-[#F8E7C4] shadow-bakery-sm scale-[1.02] dark:border-[#D5AF78] dark:bg-[#35293E]'
+                          : 'border-[#4A2F27]/20 bg-[#FFFBF2] hover:border-[#4A2F27]/60 hover:bg-[#FBF0D9] dark:border-[#C89D6C]/20 dark:bg-[#241D2A] dark:hover:border-[#C89D6C]/50 dark:hover:bg-[#2D2434]'
                       }`}
                     >
                       {isMine && (
-                        <span className="absolute -top-2 right-1.5 rounded-full border-2 border-[#4A2F27] bg-[#C7D6B0] px-2 py-0.5 font-display text-xs font-bold leading-none text-[#4A2F27]">
-                          You!
+                        <span className="absolute -top-2 end-1.5 rounded-full border-2 border-[#4A2F27] bg-[#C7D6B0] px-2 py-0.5 font-display text-xs font-bold leading-none text-[#4A2F27] dark:border-[#1E261C] dark:bg-[#6E845C] dark:text-[#EAE0D5]">
+                          {t.youBadge}
                         </span>
                       )}
                       {item.isSecret && (
-                        <span className="absolute -top-2 left-1.5 rounded-full border-2 border-[#564270] bg-[#C8B9DC] px-1.5 py-0.5 font-display text-[10px] font-bold leading-none text-[#4A2F27]">
+                        <span className="absolute -top-2 start-1.5 rounded-full border-2 border-[#564270] bg-[#C8B9DC] px-1.5 py-0.5 font-display text-[10px] font-bold leading-none text-[#4A2F27]">
                           ★
                         </span>
                       )}
-                      <DessertArt id={id} size={76} className="h-16 w-16 sm:h-18 sm:w-18" />
-                      <span className="mt-1 font-display text-sm sm:text-base font-bold leading-tight text-[#4A2F27]">
+                      <div className="rounded-full dark:bg-[#E4D3BE] dark:p-1">
+                        <DessertArt id={id} size={76} className="h-14 w-14 sm:h-16 sm:w-16" />
+                      </div>
+                      <span className="mt-1.5 font-display text-sm sm:text-base font-bold leading-tight text-[#4A2F27] dark:text-[#EAE0D5]">
                         {item.name}
                       </span>
                     </button>
@@ -397,50 +414,71 @@ export function DisplayCaseModal({
               </div>
 
               {/* Selected dessert preview card */}
-              <div className="mt-5 rounded-3xl border-[3px] border-[#4A2F27] bg-[#F8E7C4] p-5 sm:p-6">
-                <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-5 text-center sm:text-left">
-                  <div className="shrink-0">
+              <div className="mt-5 rounded-3xl border-[3px] border-[#4A2F27] bg-[#F8E7C4] p-5 sm:p-6 dark:border-[#C89D6C]/40 dark:bg-[#241D2A]">
+                <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-5 text-center sm:text-start">
+                  <div className="shrink-0 rounded-full dark:bg-[#E4D3BE] dark:p-2 dark:ring-2 dark:ring-[#C89D6C]/55">
                     <DessertArt
                       key={selected.id}
                       id={selected.id}
                       size={120}
                       blink
-                      className="animate-chosen-bounce h-28 w-28"
+                      className="animate-chosen-bounce h-24 w-24 sm:h-26 sm:w-26"
                     />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                      <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#4A2F27]">
+                      <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#4A2F27] dark:text-[#EAE0D5]">
                         {selected.name}
                       </h3>
                       {selected.id === currentDessertId && (
-                        <span className="text-base font-bold text-[#9B5E2A]">· Your match</span>
+                        <span className="text-base font-bold text-[#9B5E2A] dark:text-[#DCBA87]">
+                          {t.yourMatch}
+                        </span>
                       )}
                     </div>
-                    <p className="font-display text-lg font-semibold text-[#9B5E2A]">
+                    <p className="font-display text-lg font-semibold text-[#9B5E2A] dark:text-[#DCBA87]">
                       {selected.title}
                     </p>
-                    <p className="mt-2 text-base font-semibold leading-relaxed text-[#4A2F27]">
+                    <p className="mt-2 text-base font-semibold leading-relaxed text-[#4A2F27] dark:text-[#D9CCBF]">
                       {selected.description}
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
-                  <div className="rounded-2xl border-2 border-[#4A2F27]/15 bg-[#DCE7CB] p-3.5">
-                    <p className="font-display text-base font-bold text-[#4A2F27]">Superpower</p>
-                    <p className="mt-0.5 text-base font-semibold text-[#4A2F27]">{selected.superpower}</p>
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-start">
+                  <div className="rounded-2xl border-2 border-[#4A2F27]/15 bg-[#DCE7CB] p-3.5 dark:border-[#8BA372]/32 dark:bg-[#253126]">
+                    <p className="font-display text-base font-bold text-[#4A2F27] dark:text-[#D4E4C3]">
+                      {t.superpower}
+                    </p>
+                    <p className="mt-0.5 text-base font-semibold text-[#4A2F27] dark:text-[#EAE0D5]">
+                      {selected.superpower}
+                    </p>
                   </div>
-                  <div className="rounded-2xl border-2 border-[#4A2F27]/15 bg-[#F8D3C8] p-3.5">
-                    <p className="font-display text-base font-bold text-[#4A2F27]">Weakness</p>
-                    <p className="mt-0.5 text-base font-semibold text-[#4A2F27]">{selected.weakness}</p>
+                  <div className="rounded-2xl border-2 border-[#4A2F27]/15 bg-[#F8D3C8] p-3.5 dark:border-[#C47D72]/32 dark:bg-[#3A232A]">
+                    <p className="font-display text-base font-bold text-[#4A2F27] dark:text-[#ECC4BC]">
+                      {t.weakness}
+                    </p>
+                    <p className="mt-0.5 text-base font-semibold text-[#4A2F27] dark:text-[#EAE0D5]">
+                      {selected.weakness}
+                    </p>
                   </div>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-base font-semibold text-[#6C4B40]">
-                  <span>Fluffiness: <strong className="text-[#4A2F27] tabular-nums">{selected.fluffiness}%</strong></span>
-                  <span>Best friend: <strong className="text-[#4A2F27]">{friend.name}</strong></span>
-                  <span>Bakery rival: <strong className="text-[#4A2F27]">{rival.name}</strong></span>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-base font-semibold text-[#6C4B40] dark:text-[#B8A49B]">
+                  <span>
+                    {t.fluffiness}:{' '}
+                    <strong className="text-[#4A2F27] dark:text-[#EAE0D5] tabular-nums">
+                      {selected.fluffiness}%
+                    </strong>
+                  </span>
+                  <span>
+                    {t.bestFriend}:{' '}
+                    <strong className="text-[#4A2F27] dark:text-[#EAE0D5]">{friend.name}</strong>
+                  </span>
+                  <span>
+                    {t.bakeryRival}:{' '}
+                    <strong className="text-[#4A2F27] dark:text-[#EAE0D5]">{rival.name}</strong>
+                  </span>
                 </div>
               </div>
             </div>

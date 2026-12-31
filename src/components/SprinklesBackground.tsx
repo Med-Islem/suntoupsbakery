@@ -28,27 +28,94 @@ const CHAOTIC_EXTRA_CONFETTI = [
 
 interface SprinklesBackgroundProps {
   chaotic?: boolean;
+  dark?: boolean;
 }
 
+const NIGHT_STARS = [
+  { left: '8%', top: '12%', size: 13, color: '#DCBA87', dur: '3.6s', delay: '0s' },
+  { left: '19%', top: '28%', size: 8, color: '#A996BF', dur: '4.4s', delay: '0.8s' },
+  { left: '29%', top: '10%', size: 10, color: '#C8A48A', dur: '3.9s', delay: '1.4s' },
+  { left: '72%', top: '14%', size: 12, color: '#DCBA87', dur: '3.3s', delay: '0.4s' },
+  { left: '84%', top: '26%', size: 9, color: '#A996BF', dur: '4.1s', delay: '1.1s' },
+  { left: '91%', top: '9%', size: 14, color: '#D4B07A', dur: '4.8s', delay: '0.2s' },
+  { left: '11%', top: '72%', size: 11, color: '#9D8BB4', dur: '4.0s', delay: '1.6s' },
+  { left: '22%', top: '86%', size: 8, color: '#DCBA87', dur: '3.5s', delay: '0.6s' },
+  { left: '79%', top: '76%', size: 12, color: '#DCBA87', dur: '4.3s', delay: '1.2s' },
+  { left: '89%', top: '88%', size: 9, color: '#BE8980', dur: '3.8s', delay: '0.9s' },
+  { left: '6%', top: '46%', size: 7, color: '#D4B07A', dur: '3.7s', delay: '1.8s' },
+  { left: '93%', top: '54%', size: 8, color: '#A996BF', dur: '4.2s', delay: '0.3s' },
+];
+
 /**
- * Ambient falling bakery sprinkles; switches into faster confetti + floating
- * kitchen doodles (whisks, frosting blobs, sparks) in Chaotic mode.
+ * Ambient falling bakery sprinkles; switches into twinkling stars & crescent moons
+ * in dark mode, and faster confetti + floating kitchen doodles in Chaotic mode.
  */
-export function SprinklesBackground({ chaotic = false }: SprinklesBackgroundProps) {
+export function SprinklesBackground({ chaotic = false, dark = false }: SprinklesBackgroundProps) {
   return (
     <div
       className="pointer-events-none fixed inset-0 overflow-hidden z-0"
       aria-hidden="true"
     >
+      {dark && (
+        <>
+          {/* Soft sleepy crescent moon glowing gently in top corner */}
+          <svg
+            viewBox="0 0 80 80"
+            className="animate-star-twinkle absolute left-[5%] top-[6%] sm:left-[9%] sm:top-[8%] h-13 w-13 sm:h-16 sm:w-16 opacity-65"
+            style={{ ['--tdur' as string]: '6.5s', ['--tdelay' as string]: '0s' }}
+            fill="none"
+          >
+            <path
+              d="M52 14 A28 28 0 1 0 66 56 A22 22 0 1 1 52 14 Z"
+              fill="#DFBE86"
+              stroke="#B58E5A"
+              strokeWidth="2.4"
+              strokeLinejoin="round"
+            />
+          </svg>
+
+          {NIGHT_STARS.map((st, idx) => (
+            <svg
+              key={`star-${idx}`}
+              viewBox="0 0 24 24"
+              className="animate-star-twinkle absolute"
+              style={{
+                left: st.left,
+                top: st.top,
+                width: `${st.size}px`,
+                height: `${st.size}px`,
+                ['--tdur' as string]: st.dur,
+                ['--tdelay' as string]: st.delay,
+              }}
+              fill="none"
+            >
+              <path
+                d="M12 1 L14.5 9.5 L23 12 L14.5 14.5 L12 23 L9.5 14.5 L1 12 L9.5 9.5 Z"
+                fill={st.color}
+              />
+            </svg>
+          ))}
+        </>
+      )}
+
       {SPRINKLES.map((s, idx) => (
         <span
           key={`base-${idx}`}
-          className="animate-sprinkle-fall absolute top-0 block border border-[#4A2F27]/15"
+          className={`animate-sprinkle-fall absolute top-0 block ${
+            dark ? 'border border-[#EAE0D5]/10 opacity-35' : 'border border-[#4A2F27]/15'
+          }`}
           style={{
             left: s.left,
             width: `${s.width}px`,
             height: `${s.height}px`,
-            backgroundColor: s.color,
+            backgroundColor:
+              dark
+                ? idx % 3 === 0
+                  ? '#C49E68'
+                  : idx % 3 === 1
+                    ? '#8A76A2'
+                    : '#A66F68'
+                : s.color,
             borderRadius: '9999px',
             ['--fall-delay' as string]: chaotic ? `${(idx * 0.55) % 5}s` : s.delay,
             ['--fall-duration' as string]: chaotic ? `${6 + (idx % 4) * 0.9}s` : s.duration,

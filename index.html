@@ -6,7 +6,7 @@
     <title>Suntoup’s Bakery · Dessert Quiz</title>
     <meta
       name="description"
-      content="Bake your personality at Suntoup’s Bakery! Answer 15 silly questions to meet your dessert twin, collect all 12 stickers, and share your cozy postcard or bakery receipt."
+      content="Bake your personality at Suntoup’s Bakery! Answer 16 silly questions to meet your dessert twin, collect all 16 stickers (+1 secret!), and share your cozy postcard or bakery receipt."
     />
     <link rel="canonical" href="https://suntoupsbakery.netlify.app/" />
     <meta property="og:site_name" content="Suntoup’s Bakery" />
@@ -14,7 +14,7 @@
     <meta property="og:title" content="Suntoup’s Bakery · Which Dessert Are You?" />
     <meta
       property="og:description"
-      content="Bake your personality at Suntoup’s Bakery! Answer 15 silly questions to meet your dessert twin, collect all 12 stickers, and share your cozy postcard or bakery receipt."
+      content="Bake your personality at Suntoup’s Bakery! Answer 16 silly questions to meet your dessert twin, collect all 16 stickers (+1 secret!), and share your cozy postcard or bakery receipt."
     />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://suntoupsbakery.netlify.app/og-image.jpg" />
@@ -23,7 +23,7 @@
     <meta name="twitter:title" content="Suntoup’s Bakery · Which Dessert Are You?" />
     <meta
       name="twitter:description"
-      content="Bake your personality at Suntoup’s Bakery! Answer 15 silly questions to meet your dessert twin, collect all 12 stickers, and share your cozy postcard or bakery receipt."
+      content="Bake your personality at Suntoup’s Bakery! Answer 16 silly questions to meet your dessert twin, collect all 16 stickers (+1 secret!), and share your cozy postcard or bakery receipt."
     />
     <meta name="twitter:image" content="https://suntoupsbakery.netlify.app/og-image.jpg" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -31,7 +31,20 @@
     <link rel="apple-touch-icon" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('suntoup-theme-v1');
+          if (t === 'dark') document.documentElement.classList.add('dark');
+          var l = localStorage.getItem('suntoup-lang-v1');
+          if (l === 'ar') {
+            document.documentElement.lang = 'ar';
+            document.documentElement.dir = 'rtl';
+          }
+        } catch (e) {}
+      })();
+    </script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -40,7 +53,7 @@
         "url": "https://suntoupsbakery.netlify.app/",
         "applicationCategory": "EntertainmentApplication",
         "operatingSystem": "All",
-        "description": "Bake your personality at Suntoup's Bakery! Answer 15 silly questions to meet your dessert twin, collect all 12 stickers, and share your cozy postcard or bakery receipt.",
+        "description": "Bake your personality at Suntoup's Bakery! Answer 16 silly questions to meet your dessert twin, collect all 16 stickers (+1 secret!), and share your cozy postcard or bakery receipt.",
         "offers": {
           "@type": "Offer",
           "price": "0",

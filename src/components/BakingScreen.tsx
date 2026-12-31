@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react';
-import {
-  BAKING_MESSAGES,
-  CHAOTIC_BAKING_MESSAGES,
-  type QuizMode,
-} from '../data/quizData';
+import { type QuizMode } from '../data/quizData';
+import { useAppPreferences } from '../i18n/AppPreferencesContext';
 import { bakeryAudio } from '../utils/bakeryAudio';
 import { BakeryOven } from './BakeryOven';
 
@@ -16,9 +13,11 @@ interface BakingScreenProps {
  * 2.9-second playful baking transition with wobbling oven, steam puffs, and rotating fake disasters.
  */
 export function BakingScreen({ mode, onComplete }: BakingScreenProps) {
+  const { t, getBakingMessages } = useAppPreferences();
   const [messageIndex, setMessageIndex] = useState(0);
   const [isDone, setIsDone] = useState(false);
-  const messages = mode === 'chaotic' ? CHAOTIC_BAKING_MESSAGES : BAKING_MESSAGES;
+  const isChaotic = mode === 'chaotic';
+  const messages = getBakingMessages(isChaotic);
 
   useEffect(() => {
     const msgTimer1 = window.setTimeout(() => setMessageIndex(1), 620);
@@ -49,15 +48,13 @@ export function BakingScreen({ mode, onComplete }: BakingScreenProps) {
           ? '72%'
           : '90%';
 
-  const isChaotic = mode === 'chaotic';
-
   return (
     <main className="relative z-10 flex min-h-dvh w-full flex-col items-center justify-center px-5 py-10 text-center">
       <div className="flex w-full max-w-md flex-col items-center">
         {isChaotic && !isDone && (
           <div className="chaos-tape mb-2 -rotate-2 rounded-full px-4 py-0.5">
             <span className="font-display text-sm font-bold tracking-wide text-[#4A2F27]">
-              ★ MAXIMUM OVEN CHAOS ★
+              {t.bakingMaxChaos}
             </span>
           </div>
         )}
@@ -65,36 +62,36 @@ export function BakingScreen({ mode, onComplete }: BakingScreenProps) {
         <BakeryOven isDone={isDone} isChaotic={isChaotic} />
 
         <h1
-          className={`mt-6 font-display text-[clamp(1.85rem,5vw,2.4rem)] font-bold text-[#4A2F27] ${
+          className={`mt-6 font-display text-[clamp(1.85rem,5vw,2.4rem)] font-bold text-[#4A2F27] dark:text-[#EAE0D5] ${
             isChaotic ? '-rotate-1' : ''
           }`}
         >
           {isDone
             ? isChaotic
-              ? 'It somehow survived!!'
-              : 'Fresh out of the oven!'
+              ? t.bakingDoneChaotic
+              : t.bakingDoneCozy
             : isChaotic
-              ? 'Hold on, the oven is panicking...'
-              : 'Baking your dessert...'}
+              ? t.bakingTitleChaotic
+              : t.bakingTitleCozy}
         </h1>
 
         <p
           key={isDone ? 'ready' : messageIndex}
-          className="animate-fade-rise mt-3 min-h-[2rem] text-lg font-bold text-[#6C4B40]"
+          className="animate-fade-rise mt-3 min-h-[2rem] text-lg font-bold text-[#6C4B40] dark:text-[#B8A49B]"
           role="status"
           aria-live="polite"
         >
-          {isDone ? 'Time to meet your sweet twin.' : messages[messageIndex]}
+          {isDone ? t.bakingDoneSub : messages[messageIndex]}
         </p>
 
         {/* Cozy (or panicking) progress strip */}
         <div
-          className="mt-6 h-3.5 w-56 overflow-hidden rounded-full border-[2.5px] border-[#4A2F27] bg-[#F8E7C4]"
+          className="mt-6 h-3.5 w-56 overflow-hidden rounded-full border-[2.5px] border-[#4A2F27] bg-[#F8E7C4] dark:border-[#C89D6C]/45 dark:bg-[#211926]"
           aria-hidden="true"
         >
           <div
             className={`h-full rounded-full transition-all ease-out ${
-              isChaotic ? 'bg-[#E68A7B]' : 'bg-[#D99A5B]'
+              isChaotic ? 'bg-[#E68A7B] dark:bg-[#B87266]' : 'bg-[#D99A5B] dark:bg-[#B87A48]'
             }`}
             style={{
               width: progressWidth,

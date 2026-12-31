@@ -12,9 +12,9 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { PEP_TALKS } from '../data/bakeryExtras';
 import { DESSERT_CARD_THEMES } from '../data/dessertThemes';
-import { DESSERTS, type Dessert, type DessertId, type QuizMode } from '../data/quizData';
+import { type DessertId, type QuizMode } from '../data/quizData';
+import { useAppPreferences } from '../i18n/AppPreferencesContext';
 import { bakeryAudio } from '../utils/bakeryAudio';
 import {
   buildChallengeUrl,
@@ -23,16 +23,20 @@ import {
   downloadReceiptCardPng,
   downloadResultCardPng,
 } from '../utils/exportResultCard';
-import { countRegularUnlocked, unlockSticker, type HatId } from '../utils/stickerBook';
+import {
+  countRegularUnlocked,
+  saveSelectedHat,
+  unlockNightcap,
+  unlockSticker,
+  type HatId,
+} from '../utils/stickerBook';
 import { CardPatternLayer, CornerMotif } from './CardThemeDecor';
-import { ChefKittyStamp } from './ChefKittyStamp';
+import { ChefKittyArt, ChefKittyStamp } from './ChefKittyStamp';
 import { ConfettiBurst } from './ConfettiBurst';
 import { DESSERT_CRUMB_COLORS, DessertArt, type TossedSprinkle } from './DessertArt';
 import { DisplayCaseModal } from './DisplayCaseModal';
 import { FriendCompareCard } from './FriendCompareCard';
 import {
-  DRINK_OPTIONS,
-  TOPPING_OPTIONS,
   DrinkArt,
   ToppingArt,
   type DrinkId,
@@ -41,9 +45,9 @@ import {
 import { ReceiptCardView } from './ReceiptCardView';
 
 interface ResultScreenProps {
-  dessert: Dessert;
+  dessertId: DessertId;
   mode: QuizMode;
-  challengerDessert?: Dessert | null;
+  challengerDessertId?: DessertId | null;
   selectedHat: HatId;
   onHatChange: (hat: HatId) => void;
   onRestart: () => void;
@@ -60,14 +64,25 @@ const CRUMB_VECTORS = [
 ];
 
 export function ResultScreen({
-  dessert,
+  dessertId,
   mode,
-  challengerDessert = null,
+  challengerDessertId = null,
   selectedHat,
   onHatChange,
   onRestart,
   onHome,
 }: ResultScreenProps) {
+  const {
+    t,
+    lang,
+    isDark,
+    getDessert,
+    getPepTalks,
+    getReceiptExtras,
+    getDrinkOptions,
+    getToppingOptions,
+  } = useAppPreferences();
+
   const [playerName, setPlayerName] = useState('');
   const [copied, setCopied] = useState(false);
   const [savedCard, setSavedCard] = useState(false);
@@ -85,15 +100,29 @@ export function ResultScreen({
   const [unlockedIds, setUnlockedIds] = useState<DessertId[]>([]);
   const [pepIndex, setPepIndex] = useState<number | null>(null);
   const [pepKey, setPepKey] = useState(0);
+  const [justUnlockedNightcap, setJustUnlockedNightcap] = useState(false);
 
   const dessertSvgRef = useRef<SVGSVGElement | null>(null);
   const friendSvgRef = useRef<SVGSVGElement | null>(null);
   const rivalSvgRef = useRef<SVGSVGElement | null>(null);
   const sprinkleCounterRef = useRef(0);
 
+  const dessert = getDessert(dessertId);
+  const pepTalks = getPepTalks(dessertId);
+  const receiptExtra = getReceiptExtras(dessertId);
+  const drinkOptions = getDrinkOptions();
+  const toppingOptions = getToppingOptions();
+
   useEffect(() => {
-    setUnlockedIds(unlockSticker(dessert.id));
-  }, [dessert.id]);
+    setUnlockedIds(unlockSticker(dessertId));
+  }, [dessertId]);
+
+  useEffect(() => {
+    if (isDark && unlockNightcap()) {
+      setJustUnlockedNightcap(true);
+      bakeryAudio.playSprinkle();
+    }
+  }, [dessertId, isDark]);
 
   useEffect(() => {
     if (pepIndex === null) return;
@@ -102,8 +131,8 @@ export function ResultScreen({
   }, [pepIndex, pepKey]);
 
   const cleanName = playerName.trim();
-  const bestFriend = DESSERTS[dessert.bestFriendId];
-  const rival = DESSERTS[dessert.rivalId];
+  const bestFriend = getDessert(dessert.bestFriendId);
+  const rival = getDessert(dessert.rivalId);
   const crumbPalette = DESSERT_CRUMB_COLORS[dessert.id];
   const theme = DESSERT_CARD_THEMES[dessert.id];
   const regularCount = countRegularUnlocked(unlockedIds);
@@ -118,11 +147,11 @@ export function ResultScreen({
 
   const ribbonLabel = cleanName
     ? mode === 'chaotic'
-      ? `Chaotic order for ${cleanName}!`
-      : `Baked for ${cleanName}!`
+      ? t.ribbonNamedChaotic(cleanName)
+      : t.ribbonNamedCozy(cleanName)
     : mode === 'chaotic'
-      ? 'Fresh chaotic order!'
-      : 'Fresh from the bakery!';
+      ? t.ribbonDefaultChaotic
+      : t.ribbonDefaultCozy;
 
   const handleTossSprinkles = () => {
     const batch: TossedSprinkle[] = Array.from({ length: 6 }).map((_, i) => {
@@ -155,10 +184,17 @@ export function ResultScreen({
   };
 
   const handleMoodBoost = () => {
-    const nextIdx = pepIndex === null ? 0 : (pepIndex + 1) % PEP_TALKS[dessert.id].length;
+    const nextIdx = pepIndex === null ? 0 : (pepIndex + 1) % pepTalks.length;
     setPepIndex(nextIdx);
     setPepKey((k) => k + 1);
     setHopKey((k) => k + 1);
+    bakeryAudio.playSprinkle();
+  };
+
+  const handleWearNightcap = () => {
+    saveSelectedHat('nightcap');
+    onHatChange('nightcap');
+    setJustUnlockedNightcap(false);
     bakeryAudio.playSprinkle();
   };
 
@@ -170,7 +206,12 @@ export function ResultScreen({
         ? await downloadReceiptCardPng({
             dessert,
             mode,
+            lang,
+            dark: isDark,
             playerName: cleanName,
+            friendName: bestFriend.name,
+            rivalName: rival.name,
+            receiptExtra,
             bites,
             hat: selectedHat,
             dessertSvgEl: dessertSvgRef.current,
@@ -178,7 +219,11 @@ export function ResultScreen({
         : await downloadResultCardPng({
             dessert,
             mode,
+            lang,
+            dark: isDark,
             playerName: cleanName,
+            friendName: bestFriend.name,
+            rivalName: rival.name,
             drink: selectedDrink,
             toppings: selectedToppings,
             hat: selectedHat,
@@ -195,17 +240,17 @@ export function ResultScreen({
 
   const buildShareText = () => {
     const lead = cleanName
-      ? `${cleanName} got ${dessert.name} — ${dessert.title}!`
-      : `I got ${dessert.name} — ${dessert.title}!`;
+      ? `${cleanName} — ${dessert.name} (${dessert.title})!`
+      : `${dessert.name} — ${dessert.title}!`;
 
     return [
-      `${lead}${mode === 'chaotic' ? ' (Chaotic mode)' : ''}`,
+      `${lead}${mode === 'chaotic' ? ` · ${t.chaoticMode}` : ''}`,
       dessert.summary,
-      `Sweetness ${dessert.stats.sweetness}% · Spice ${dessert.stats.spice}% · Fluff ${dessert.stats.fluff}% · Chaos ${dessert.stats.chaos}%`,
-      `Order: ${dessert.order.drink} | Vibe: ${dessert.order.songVibe} | Red flag: ${dessert.order.redFlag}`,
-      `Superpower: ${dessert.superpower}`,
-      `Best dessert friend: ${bestFriend.name} · Rival: ${rival.name}`,
-      `Take the quiz & compare with me: ${challengeUrl}`,
+      `${t.statSweetness} ${dessert.stats.sweetness}% · ${t.statSpice} ${dessert.stats.spice}% · ${t.statFluff} ${dessert.stats.fluff}% · ${t.statChaos} ${dessert.stats.chaos}%`,
+      `${t.orderDrink}: ${dessert.order.drink} | ${t.orderSong}: ${dessert.order.songVibe} | ${t.orderRedFlag}: ${dessert.order.redFlag}`,
+      `${t.superpower}: ${dessert.superpower}`,
+      `${t.bestFriend}: ${bestFriend.name} · ${t.bakeryRival}: ${rival.name}`,
+      challengeUrl,
     ].join('\n');
   };
 
@@ -213,8 +258,8 @@ export function ResultScreen({
     if (sharing) return;
     setSharing(true);
     const shortLead = cleanName
-      ? `${cleanName} got ${dessert.name} — ${dessert.title} at Suntoup’s Bakery!`
-      : `I got ${dessert.name} — ${dessert.title} at Suntoup’s Bakery! What dessert are you?`;
+      ? `${cleanName} — ${dessert.name} (${dessert.title}) · ${t.pageTitle}`
+      : `${dessert.name} — ${dessert.title} · ${t.pageTitle}`;
 
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
@@ -223,7 +268,12 @@ export function ResultScreen({
             ? await buildReceiptCardPngBlob({
                 dessert,
                 mode,
+                lang,
+                dark: isDark,
                 playerName: cleanName,
+                friendName: bestFriend.name,
+                rivalName: rival.name,
+                receiptExtra,
                 bites,
                 hat: selectedHat,
                 dessertSvgEl: dessertSvgRef.current,
@@ -231,7 +281,11 @@ export function ResultScreen({
             : await buildResultCardPngBlob({
                 dessert,
                 mode,
+                lang,
+                dark: isDark,
                 playerName: cleanName,
+                friendName: bestFriend.name,
+                rivalName: rival.name,
                 drink: selectedDrink,
                 toppings: selectedToppings,
                 hat: selectedHat,
@@ -252,14 +306,14 @@ export function ResultScreen({
 
         if (canShareFiles && file) {
           await navigator.share({
-            title: 'Suntoup’s Bakery · Which Dessert Are You?',
+            title: t.pageTitle,
             text: shortLead,
             url: challengeUrl,
             files: [file],
           });
         } else {
           await navigator.share({
-            title: 'Suntoup’s Bakery · Which Dessert Are You?',
+            title: t.pageTitle,
             text: shortLead,
             url: challengeUrl,
           });
@@ -272,7 +326,6 @@ export function ResultScreen({
         window.setTimeout(() => setSharedStatus('none'), 2400);
       }
     } catch (err) {
-      // User closing the native share sheet is normal — do nothing
       const isAbort = err instanceof Error && err.name === 'AbortError';
       if (!isAbort) {
         await handleCopy();
@@ -324,13 +377,41 @@ export function ResultScreen({
   return (
     <div className="relative z-10 flex min-h-dvh w-full flex-col items-center px-4 pt-18 pb-10 sm:px-6 sm:pt-16 lg:pt-10">
       <main className="w-full max-w-2xl">
+        {/* Celebratory Sleepy Nightcap unlock banner when finishing in Night mode! */}
+        {justUnlockedNightcap && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="animate-speech-pop mb-5 flex flex-col sm:flex-row items-center justify-between gap-3 rounded-3xl border-[2.5px] border-[#D5AF78]/70 bg-[#251E30] px-5 py-3.5 text-center sm:text-start shadow-bakery-sm"
+          >
+            <div className="flex items-center gap-3">
+              <ChefKittyArt size={56} blink hat="nightcap" className="shrink-0" />
+              <div>
+                <p className="font-display text-base sm:text-lg font-bold text-[#DCBA87]">
+                  {t.nightcapBannerTitle}
+                </p>
+                <p className="text-sm font-semibold text-[#C8B9AE]">
+                  {t.nightcapBannerSub}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleWearNightcap}
+              className="jelly-btn shrink-0 cursor-pointer rounded-full border-2 border-[#D5AF78] bg-[#463866] px-4 py-1.5 font-display text-sm sm:text-base font-bold text-[#EAE0D5] hover:bg-[#524376] shadow-bakery-sm whitespace-nowrap"
+            >
+              {t.nightcapWearNow}
+            </button>
+          </div>
+        )}
+
         {/* Cute optional name tag bar */}
-        <div className="mb-5 flex flex-col sm:flex-row items-center justify-center gap-3 rounded-3xl border-[2.5px] border-[#4A2F27]/25 bg-[#FFFBF2] px-5 py-3.5 shadow-bakery-sm">
+        <div className="mb-5 flex flex-col sm:flex-row items-center justify-center gap-3 rounded-3xl border-[2.5px] border-[#4A2F27]/25 bg-[#FFFBF2] px-5 py-3.5 shadow-bakery-sm dark:border-[#C89D6C]/28 dark:bg-[#211926]">
           <label
             htmlFor="result-name-input"
-            className="font-display text-base sm:text-lg font-semibold text-[#4A2F27] whitespace-nowrap"
+            className="font-display text-base sm:text-lg font-semibold text-[#4A2F27] dark:text-[#EAE0D5] whitespace-nowrap"
           >
-            Put your name on the card:
+            {t.namePrompt}
           </label>
           <div className="relative flex w-full sm:w-56 items-center">
             <input
@@ -339,16 +420,16 @@ export function ResultScreen({
               value={playerName}
               onChange={(event) => setPlayerName(event.target.value)}
               maxLength={24}
-              placeholder="e.g. Maya"
+              placeholder={t.namePlaceholder}
               autoComplete="given-name"
-              className="w-full rounded-full border-[2.5px] border-[#4A2F27] bg-[#FFF6E9] px-4 py-1.5 pr-9 text-base font-bold text-[#4A2F27] placeholder:text-[#6C4B40]/55 focus:outline-none focus:ring-[3px] focus:ring-[#D99A5B]/60"
+              className="w-full rounded-full border-[2.5px] border-[#4A2F27] bg-[#FFF6E9] px-4 py-1.5 pe-9 text-base font-bold text-[#4A2F27] placeholder:text-[#6C4B40]/55 focus:outline-none focus:ring-[3px] focus:ring-[#D99A5B]/60 dark:border-[#C89D6C]/42 dark:bg-[#19131E] dark:text-[#EAE0D5] dark:placeholder:text-[#B8A49B]/55 dark:focus:ring-[#D5AF78]/45"
             />
             {playerName && (
               <button
                 type="button"
                 onClick={() => setPlayerName('')}
-                aria-label="Clear name"
-                className="absolute right-2 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[#6C4B40] hover:bg-[#F2B8A8] hover:text-[#4A2F27]"
+                aria-label={t.clearName}
+                className="absolute end-2 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[#6C4B40] hover:bg-[#F2B8A8] hover:text-[#4A2F27] dark:text-[#B8A49B] dark:hover:bg-[#492D32] dark:hover:text-[#F0CCC4]"
               >
                 <X className="h-4 w-4 stroke-[2.8]" aria-hidden="true" />
               </button>
@@ -359,9 +440,9 @@ export function ResultScreen({
         {/* Card style switcher: Postcard vs Bakery Receipt */}
         <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
           <div
-            className="inline-flex items-center gap-1 rounded-full border-[2.5px] border-[#4A2F27] bg-[#F8E7C4] p-1 shadow-bakery-sm"
+            className="inline-flex items-center gap-1 rounded-full border-[2.5px] border-[#4A2F27] bg-[#F8E7C4] p-1 shadow-bakery-sm dark:border-[#C89D6C]/38 dark:bg-[#211926]"
             role="group"
-            aria-label="Result card style"
+            aria-label={t.postcard}
           >
             <button
               type="button"
@@ -372,11 +453,11 @@ export function ResultScreen({
               aria-pressed={cardStyle === 'postcard'}
               className={`cursor-pointer rounded-full px-4 py-1.5 font-display text-base font-semibold transition-colors whitespace-nowrap ${
                 cardStyle === 'postcard'
-                  ? 'bg-[#FFFBF2] text-[#4A2F27] shadow-bakery-sm'
-                  : 'text-[#6C4B40] hover:text-[#4A2F27]'
+                  ? 'bg-[#FFFBF2] text-[#4A2F27] shadow-bakery-sm dark:bg-[#382D41] dark:text-[#EAE0D5]'
+                  : 'text-[#6C4B40] hover:text-[#4A2F27] dark:text-[#B8A49B] dark:hover:text-[#EAE0D5]'
               }`}
             >
-              Postcard
+              {t.postcard}
             </button>
             <button
               type="button"
@@ -387,12 +468,12 @@ export function ResultScreen({
               aria-pressed={cardStyle === 'receipt'}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-1.5 font-display text-base font-semibold transition-colors whitespace-nowrap ${
                 cardStyle === 'receipt'
-                  ? 'bg-[#FFFBF2] text-[#4A2F27] shadow-bakery-sm'
-                  : 'text-[#6C4B40] hover:text-[#4A2F27]'
+                  ? 'bg-[#FFFBF2] text-[#4A2F27] shadow-bakery-sm dark:bg-[#382D41] dark:text-[#EAE0D5]'
+                  : 'text-[#6C4B40] hover:text-[#4A2F27] dark:text-[#B8A49B] dark:hover:text-[#EAE0D5]'
               }`}
             >
               <Receipt className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
-              <span>Bakery receipt</span>
+              <span>{t.receipt}</span>
             </button>
           </div>
         </div>
@@ -403,10 +484,10 @@ export function ResultScreen({
             key={pepKey}
             role="status"
             aria-live="polite"
-            className="animate-speech-pop mx-auto mb-4 flex w-fit max-w-md items-center gap-2 rounded-2xl border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] px-5 py-2.5 text-center font-display text-base sm:text-lg font-semibold text-[#4A2F27] shadow-bakery-sm"
+            className="animate-speech-pop mx-auto mb-4 flex w-fit max-w-md items-center gap-2 rounded-2xl border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] px-5 py-2.5 text-center font-display text-base sm:text-lg font-semibold text-[#4A2F27] shadow-bakery-sm dark:border-[#D5AF78]/60 dark:bg-[#2B2131] dark:text-[#EAE0D5]"
           >
-            <Sparkles className="h-5 w-5 shrink-0 text-[#D99A5B]" aria-hidden="true" />
-            <span>{PEP_TALKS[dessert.id][pepIndex]}</span>
+            <Sparkles className="h-5 w-5 shrink-0 text-[#D99A5B] dark:text-[#DCBA87]" aria-hidden="true" />
+            <span>{pepTalks[pepIndex]}</span>
           </div>
         )}
 
@@ -431,56 +512,58 @@ export function ResultScreen({
               <button
                 type="button"
                 onClick={handleTossSprinkles}
-                className="jelly-btn cursor-pointer rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#F2B8A8] shadow-bakery-sm"
+                className="jelly-btn cursor-pointer rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#F2B8A8] shadow-bakery-sm dark:border-[#C89D6C]/38 dark:bg-[#2B2131] dark:text-[#EAE0D5] dark:hover:bg-[#382D41]"
               >
-                Toss sprinkles
+                {t.tossSprinkles}
               </button>
               <button
                 type="button"
                 onClick={handleBiteToggle}
-                className="jelly-btn cursor-pointer rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#FBF0D9] shadow-bakery-sm"
+                className="jelly-btn cursor-pointer rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#FBF0D9] shadow-bakery-sm dark:border-[#C89D6C]/38 dark:bg-[#2B2131] dark:text-[#EAE0D5] dark:hover:bg-[#382D41]"
               >
                 {bites >= 3
-                  ? 'Bake whole again'
+                  ? t.bakeWholeAgain
                   : bites === 0
-                    ? 'Take a bite'
-                    : `Take another bite (${3 - bites} left)`}
+                    ? t.takeBite
+                    : t.takeAnotherBite(3 - bites)}
               </button>
               <button
                 type="button"
                 onClick={handleMoodBoost}
-                className="jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#4A2F27] bg-[#C7D6B0] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#D5E1C2] shadow-bakery-sm"
+                className="jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#4A2F27] bg-[#C7D6B0] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#D5E1C2] shadow-bakery-sm dark:border-[#1E261C] dark:bg-[#6E845C] dark:text-[#141A13] dark:hover:bg-[#7A9267]"
               >
                 <Sparkles className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
-                <span>Mood boost</span>
+                <span>{t.moodBoost}</span>
               </button>
             </div>
           </div>
         ) : (
-        /* Main dessert-themed postcard result card */
+        /* Main postcard result card (Midnight Bakery velvet edition with gold stars at night!) */
         <section
-          className={`relative overflow-hidden rounded-[2.25rem] border-[3.5px] border-[#4A2F27] p-3 sm:p-4 shadow-bakery text-center transition-colors duration-300 ${
+          className={`relative overflow-hidden rounded-[2.25rem] border-[3.5px] border-[#4A2F27] dark:border-[#D5AF78]/75 p-3 sm:p-4 shadow-bakery text-center text-[#4A2F27] dark:text-[#EAE0D5] transition-colors duration-300 ${
             isChaotic ? '-rotate-[0.6deg]' : ''
           }`}
-          style={{ backgroundColor: theme.cardBg }}
+          style={{
+            backgroundColor: isDark ? (isChaotic ? '#281C26' : '#221A29') : theme.cardBg,
+          }}
         >
-          {/* Subtle repeating motif pattern unique to this dessert */}
-          <CardPatternLayer theme={theme} />
+          {/* Subtle repeating motif pattern (soft antique-gold stars in dark mode!) */}
+          <CardPatternLayer theme={theme} dark={isDark} />
 
           {/* Tilted rubber-stamp seal in Chaotic mode */}
           {isChaotic && (
             <div
-              className="animate-chaos-stamp pointer-events-none absolute right-5 top-5 sm:right-7 sm:top-7 z-20 flex h-20 w-20 sm:h-24 sm:w-24 flex-col items-center justify-center rounded-full border-[3.5px] border-[#B85A43] bg-[#FFFBF2]/88 p-1 text-center shadow-bakery-sm"
-              aria-label="Chaos certified"
+              className="animate-chaos-stamp pointer-events-none absolute end-5 top-5 sm:end-7 sm:top-7 z-20 flex h-20 w-20 sm:h-24 sm:w-24 flex-col items-center justify-center rounded-full border-[3.5px] border-[#B85A43] dark:border-[#E2907E] bg-[#FFFBF2]/88 dark:bg-[#2B1B24]/92 p-1 text-center shadow-bakery-sm"
+              aria-label={`${t.chaosStampTop} ${t.chaosStampBottom}`}
             >
-              <div className="flex h-full w-full flex-col items-center justify-center rounded-full border-2 border-dashed border-[#B85A43]">
-                <span className="font-display text-[11px] sm:text-xs font-bold leading-none tracking-wider text-[#B85A43]">
-                  CHAOS
+              <div className="flex h-full w-full flex-col items-center justify-center rounded-full border-2 border-dashed border-[#B85A43] dark:border-[#E2907E]">
+                <span className="font-display text-[11px] sm:text-xs font-bold leading-none tracking-wider text-[#B85A43] dark:text-[#E2907E]">
+                  {t.chaosStampTop}
                 </span>
-                <span className="mt-0.5 font-display text-[9px] sm:text-[10px] font-bold leading-none tracking-wider text-[#B85A43]">
-                  CERTIFIED
+                <span className="mt-0.5 font-display text-[9px] sm:text-[10px] font-bold leading-none tracking-wider text-[#B85A43] dark:text-[#E2907E]">
+                  {t.chaosStampBottom}
                 </span>
-                <span className="mt-0.5 text-[10px] leading-none text-[#B85A43]" aria-hidden="true">
+                <span className="mt-0.5 text-[10px] leading-none text-[#B85A43] dark:text-[#E2907E]" aria-hidden="true">
                   ★ ★ ★
                 </span>
               </div>
@@ -490,58 +573,74 @@ export function ResultScreen({
           {/* Dashed inner pastry-ticket frame */}
           <div
             className="relative rounded-[1.6rem] border-2 border-dashed px-4 py-7 sm:px-8 sm:py-9"
-            style={{ borderColor: theme.frameDash }}
+            style={{
+              borderColor: isDark ? 'rgba(213, 175, 120, 0.4)' : theme.frameDash,
+            }}
           >
-            {/* Tiny corner motifs matching this dessert */}
-            <CornerMotif
-              kind={theme.cornerMotif}
-              color={theme.cornerLeftColor}
-              className="pointer-events-none absolute left-4 top-4 h-5 w-5"
-            />
-            <CornerMotif
-              kind={theme.cornerMotif}
-              color={theme.cornerRightColor}
-              className="pointer-events-none absolute right-4 top-4 h-5 w-5"
-            />
-            <CornerMotif
-              kind={theme.cornerMotif}
-              color={theme.cornerRightColor}
-              className="pointer-events-none absolute left-4 bottom-4 h-4 w-4 opacity-85"
-            />
-            <CornerMotif
-              kind={theme.cornerMotif}
-              color={theme.cornerLeftColor}
-              className="pointer-events-none absolute right-4 bottom-4 h-4 w-4 opacity-85"
-            />
+            {/* Tiny corner motifs (soft gold stars at night!) */}
+            {isDark ? (
+              <>
+                <span className="pointer-events-none absolute left-4 top-4 text-sm text-[#DCBA87]/80" aria-hidden="true">✦</span>
+                <span className="pointer-events-none absolute right-4 top-4 text-sm text-[#DCBA87]/80" aria-hidden="true">✦</span>
+                <span className="pointer-events-none absolute left-4 bottom-4 text-xs text-[#C4AECE]/65" aria-hidden="true">✦</span>
+                <span className="pointer-events-none absolute right-4 bottom-4 text-xs text-[#C4AECE]/65" aria-hidden="true">✦</span>
+              </>
+            ) : (
+              <>
+                <CornerMotif
+                  kind={theme.cornerMotif}
+                  color={theme.cornerLeftColor}
+                  className="pointer-events-none absolute left-4 top-4 h-5 w-5"
+                />
+                <CornerMotif
+                  kind={theme.cornerMotif}
+                  color={theme.cornerRightColor}
+                  className="pointer-events-none absolute right-4 top-4 h-5 w-5"
+                />
+                <CornerMotif
+                  kind={theme.cornerMotif}
+                  color={theme.cornerRightColor}
+                  className="pointer-events-none absolute left-4 bottom-4 h-4 w-4 opacity-85"
+                />
+                <CornerMotif
+                  kind={theme.cornerMotif}
+                  color={theme.cornerLeftColor}
+                  className="pointer-events-none absolute right-4 bottom-4 h-4 w-4 opacity-85"
+                />
+              </>
+            )}
 
             {/* Personalized ribbon banner */}
-            <p className="text-base font-semibold text-[#6C4B40]">
-              {isChaotic ? 'Which Dessert Are You? · Chaotic mode' : 'Which Dessert Are You?'}
+            <p className="text-base font-semibold text-[#6C4B40] dark:text-[#C8B2A4]">
+              {isChaotic ? t.cardKickerChaotic : t.cardKickerCozy}
             </p>
             <div
               className={`mt-2.5 inline-flex max-w-full items-center justify-center rounded-full px-5 py-1.5 shadow-bakery-sm ${
                 isChaotic
                   ? 'chaos-tape -rotate-1'
-                  : 'border-[2.5px] border-[#4A2F27]'
+                  : 'border-[2.5px] border-[#4A2F27] dark:border-[#D5AF78]/75'
               }`}
-              style={isChaotic ? undefined : { backgroundColor: theme.ribbonBg }}
+              style={isChaotic ? undefined : { backgroundColor: isDark ? '#382B40' : theme.ribbonBg }}
             >
-              <span className="font-display text-lg sm:text-xl font-bold text-[#4A2F27] truncate">
+              <span className="font-display text-lg sm:text-xl font-bold text-[#4A2F27] dark:text-[#EAE0D5] truncate">
                 {isChaotic ? `★ ${ribbonLabel} ★` : ribbonLabel}
               </span>
             </div>
 
-            {/* Hero dessert framed inside a cozy lace doily medallion */}
+            {/* Hero dessert framed inside a cozy lace doily medallion (candlelit warm oat at night!) */}
             <div className="relative mx-auto my-5 flex h-56 w-56 sm:h-64 sm:w-64 items-center justify-center">
               <div
                 className="animate-soft-glow absolute h-52 w-52 sm:h-60 sm:w-60 rounded-full"
-                style={{ backgroundColor: dessert.glowColor, filter: 'blur(24px)' }}
+                style={{
+                  backgroundColor: isDark ? 'rgba(220, 186, 135, 0.22)' : dessert.glowColor,
+                  filter: 'blur(24px)',
+                }}
                 aria-hidden="true"
               />
               {/* Doily circle */}
               <div
-                className="pointer-events-none absolute h-48 w-48 sm:h-56 sm:w-56 rounded-full border-[3px] border-dashed bg-[#FFFBF2]/92 shadow-bakery-sm"
-                style={{ borderColor: theme.accentStroke }}
+                className="pointer-events-none absolute h-48 w-48 sm:h-56 sm:w-56 rounded-full border-[3px] border-dashed bg-[#FFFBF2]/92 dark:bg-[#E4D3BE] shadow-bakery-sm"
+                style={{ borderColor: isDark ? '#C89D6C' : theme.accentStroke }}
                 aria-hidden="true"
               />
 
@@ -602,8 +701,7 @@ export function ResultScreen({
                   bakeryAudio.playBounce();
                 }}
                 className="relative z-10 cursor-pointer rounded-full focus-visible:outline-offset-4"
-                aria-label={`Give your ${dessert.name} a happy squish`}
-                title="Tap for a happy bounce!"
+                aria-label={dessert.name}
               >
                 <div key={hopKey} className={hopKey === 0 ? 'animate-dessert-jump' : 'animate-chosen-bounce'}>
                   <DessertArt
@@ -624,38 +722,38 @@ export function ResultScreen({
               <button
                 type="button"
                 onClick={handleTossSprinkles}
-                className="jelly-btn cursor-pointer rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#F2B8A8] shadow-bakery-sm"
+                className="jelly-btn cursor-pointer rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#F2B8A8] shadow-bakery-sm dark:border-[#C89D6C]/40 dark:bg-[#2D2335] dark:text-[#EAE0D5] dark:hover:bg-[#3A2E45]"
               >
-                Toss sprinkles
+                {t.tossSprinkles}
               </button>
               <button
                 type="button"
                 onClick={handleBiteToggle}
-                className="jelly-btn cursor-pointer rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#FBF0D9] shadow-bakery-sm"
+                className="jelly-btn cursor-pointer rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#FBF0D9] shadow-bakery-sm dark:border-[#C89D6C]/40 dark:bg-[#2D2335] dark:text-[#EAE0D5] dark:hover:bg-[#3A2E45]"
               >
                 {bites >= 3
-                  ? 'Bake whole again'
+                  ? t.bakeWholeAgain
                   : bites === 0
-                    ? 'Take a bite'
-                    : `Take another bite (${3 - bites} left)`}
+                    ? t.takeBite
+                    : t.takeAnotherBite(3 - bites)}
               </button>
               <button
                 type="button"
                 onClick={handleMoodBoost}
-                className="jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#4A2F27] bg-[#C7D6B0] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#D5E1C2] shadow-bakery-sm"
+                className="jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#4A2F27] bg-[#C7D6B0] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#D5E1C2] shadow-bakery-sm dark:border-[#1E261C] dark:bg-[#6E845C] dark:text-[#141A13] dark:hover:bg-[#7A9267]"
               >
                 <Sparkles className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
-                <span>Mood boost</span>
+                <span>{t.moodBoost}</span>
               </button>
             </div>
 
             {/* Drink & Topping Pairing Bar (renders live & onto exported Postcard PNG!) */}
-            <div className="mx-auto mb-5 max-w-lg rounded-2xl border-2 border-[#4A2F27]/18 bg-[#FFFBF2]/90 px-3.5 py-2.5 text-center shadow-bakery-sm">
-              <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[#6C4B40]">
-                Pair a drink &amp; extra toppings
+            <div className="mx-auto mb-5 max-w-lg rounded-2xl border-2 border-[#4A2F27]/18 bg-[#FFFBF2]/90 px-3.5 py-2.5 text-center shadow-bakery-sm dark:border-[#D5AF78]/24 dark:bg-[#2D2335]/92">
+              <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[#6C4B40] dark:text-[#B8A49B]">
+                {t.pairHeading}
               </p>
               <div className="flex flex-wrap items-center justify-center gap-1.5">
-                {DRINK_OPTIONS.map((opt) => {
+                {drinkOptions.map((opt) => {
                   const active = selectedDrink === opt.id;
                   return (
                     <button
@@ -668,8 +766,8 @@ export function ResultScreen({
                       aria-pressed={active}
                       className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors ${
                         active
-                          ? 'border-[#4A2F27] bg-[#F8E7C4] text-[#4A2F27]'
-                          : 'border-[#4A2F27]/20 bg-[#FFFBF2] text-[#6C4B40] hover:border-[#4A2F27]/60'
+                          ? 'border-[#4A2F27] bg-[#F8E7C4] text-[#4A2F27] dark:border-[#D5AF78] dark:bg-[#42324A] dark:text-[#EAE0D5]'
+                          : 'border-[#4A2F27]/20 bg-[#FFFBF2] text-[#6C4B40] hover:border-[#4A2F27]/60 dark:border-[#C89D6C]/22 dark:bg-[#221A29] dark:text-[#B8A49B] dark:hover:border-[#C89D6C]/55'
                       }`}
                     >
                       {opt.id !== 'none' && <DrinkArt id={opt.id} size={18} />}
@@ -679,7 +777,7 @@ export function ResultScreen({
                 })}
               </div>
               <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5">
-                {TOPPING_OPTIONS.map((opt) => {
+                {toppingOptions.map((opt) => {
                   const active = selectedToppings.includes(opt.id);
                   return (
                     <button
@@ -689,8 +787,8 @@ export function ResultScreen({
                       aria-pressed={active}
                       className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors ${
                         active
-                          ? 'border-[#4A2F27] bg-[#DCE7CB] text-[#4A2F27]'
-                          : 'border-[#4A2F27]/20 bg-[#FFFBF2] text-[#6C4B40] hover:border-[#4A2F27]/60'
+                          ? 'border-[#4A2F27] bg-[#DCE7CB] text-[#4A2F27] dark:border-[#8BA372] dark:bg-[#253126] dark:text-[#D4E4C3]'
+                          : 'border-[#4A2F27]/20 bg-[#FFFBF2] text-[#6C4B40] hover:border-[#4A2F27]/60 dark:border-[#C89D6C]/22 dark:bg-[#221A29] dark:text-[#B8A49B] dark:hover:border-[#C89D6C]/55'
                       }`}
                     >
                       <ToppingArt id={opt.id} size={18} />
@@ -701,73 +799,76 @@ export function ResultScreen({
               </div>
             </div>
 
-            {/* Dessert name & cute cream title pill */}
-            <h1 className="font-display text-[clamp(2.2rem,6vw,3.25rem)] font-bold leading-tight text-[#4A2F27]">
+            {/* Dessert name & cute title pill */}
+            <h1 className="font-display text-[clamp(2.2rem,6vw,3.25rem)] font-bold leading-tight text-[#4A2F27] dark:text-[#EAE0D5]">
               {dessert.name}
             </h1>
-            <div className="mt-2 inline-block rounded-full border-2 border-[#4A2F27]/20 bg-[#FFFBF2] px-5 py-1 shadow-bakery-sm">
+            <div className="mt-2 inline-block rounded-full border-2 border-[#4A2F27]/20 bg-[#FFFBF2] px-5 py-1 shadow-bakery-sm dark:border-[#D5AF78]/32 dark:bg-[#2D2335]">
               <p
                 className="font-display text-lg sm:text-xl font-semibold"
-                style={{ color: theme.titleColor }}
+                style={{ color: isDark ? '#DCBA87' : theme.titleColor }}
               >
                 {dessert.title}
               </p>
             </div>
 
             {/* Friendly description */}
-            <p className="mx-auto mt-4 max-w-lg text-[17px] font-semibold leading-relaxed text-[#4A2F27]">
+            <p className="mx-auto mt-4 max-w-lg text-[17px] font-semibold leading-relaxed text-[#4A2F27] dark:text-[#D9CCBF]">
               {dessert.description}
             </p>
 
             {/* Three cute Baking Report mini-cards */}
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
-              <div className="rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-4 shadow-bakery-sm">
-                <p className="text-base font-semibold text-[#6C4B40]">Fluffiness</p>
-                <p className="font-display text-2xl font-bold text-[#4A2F27] tabular-nums">
+              <div className="rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-4 shadow-bakery-sm dark:border-[#D5AF78]/22 dark:bg-[#2D2335]">
+                <p className="text-base font-semibold text-[#6C4B40] dark:text-[#B8A49B]">{t.fluffiness}</p>
+                <p className="font-display text-2xl font-bold text-[#4A2F27] dark:text-[#EAE0D5] tabular-nums">
                   {dessert.fluffiness}%
                 </p>
                 <div
-                  className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full border border-[#4A2F27]/25"
-                  style={{ backgroundColor: theme.cardBg }}
+                  className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full border border-[#4A2F27]/25 dark:border-[#D5AF78]/24"
+                  style={{ backgroundColor: isDark ? '#1B1421' : theme.cardBg }}
                 >
                   <div
                     className="h-full rounded-full"
-                    style={{ width: `${dessert.fluffiness}%`, backgroundColor: theme.barFill }}
+                    style={{
+                      width: `${dessert.fluffiness}%`,
+                      backgroundColor: isDark ? '#D5AF78' : theme.barFill,
+                    }}
                   />
                 </div>
               </div>
 
-              <div className="rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-4 shadow-bakery-sm">
-                <p className="text-base font-semibold text-[#6C4B40]">Chaos level</p>
-                <p className="mt-1 font-display text-lg font-bold leading-snug text-[#4A2F27]">
+              <div className="rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-4 shadow-bakery-sm dark:border-[#D5AF78]/22 dark:bg-[#2D2335]">
+                <p className="text-base font-semibold text-[#6C4B40] dark:text-[#B8A49B]">{t.chaosLevel}</p>
+                <p className="mt-1 font-display text-lg font-bold leading-snug text-[#4A2F27] dark:text-[#EAE0D5]">
                   {dessert.chaosLabel}
                 </p>
               </div>
 
-              <div className="rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-4 shadow-bakery-sm">
-                <p className="text-base font-semibold text-[#6C4B40]">Best time to eat</p>
-                <p className="mt-1 font-display text-lg font-bold leading-snug text-[#4A2F27]">
+              <div className="rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-4 shadow-bakery-sm dark:border-[#D5AF78]/22 dark:bg-[#2D2335]">
+                <p className="text-base font-semibold text-[#6C4B40] dark:text-[#B8A49B]">{t.bestTimeToEat}</p>
+                <p className="mt-1 font-display text-lg font-bold leading-snug text-[#4A2F27] dark:text-[#EAE0D5]">
                   {dessert.bestTimeToEat}
                 </p>
               </div>
             </div>
 
             {/* 4-Stat Personality Mini Meter */}
-            <div className="mt-3.5 grid grid-cols-2 gap-x-5 gap-y-3 rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-4 text-left shadow-bakery-sm">
+            <div className="mt-3.5 grid grid-cols-2 gap-x-5 gap-y-3 rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-4 text-start shadow-bakery-sm dark:border-[#D5AF78]/22 dark:bg-[#2D2335]">
               {[
-                { label: 'Sweetness', value: dessert.stats.sweetness, color: '#E68A7B' },
-                { label: 'Spice', value: dessert.stats.spice, color: '#D99A5B' },
-                { label: 'Fluff', value: dessert.stats.fluff, color: '#9EB37E' },
-                { label: 'Chaos', value: dessert.stats.chaos, color: '#8B79A8' },
+                { label: t.statSweetness, value: dessert.stats.sweetness, color: isDark ? '#C47D72' : '#E68A7B' },
+                { label: t.statSpice, value: dessert.stats.spice, color: isDark ? '#C6905B' : '#D99A5B' },
+                { label: t.statFluff, value: dessert.stats.fluff, color: isDark ? '#8BA372' : '#9EB37E' },
+                { label: t.statChaos, value: dessert.stats.chaos, color: isDark ? '#A482A8' : '#8B79A8' },
               ].map((stat) => (
                 <div key={stat.label}>
                   <div className="flex items-center justify-between text-sm font-bold">
-                    <span className="font-display text-[#4A2F27]">{stat.label}</span>
-                    <span className="text-[#6C4B40] tabular-nums">{stat.value}%</span>
+                    <span className="font-display text-[#4A2F27] dark:text-[#EAE0D5]">{stat.label}</span>
+                    <span className="text-[#6C4B40] dark:text-[#B8A49B] tabular-nums">{stat.value}%</span>
                   </div>
                   <div
-                    className="mt-1 h-2.5 w-full overflow-hidden rounded-full border border-[#4A2F27]/20"
-                    style={{ backgroundColor: theme.cardBg }}
+                    className="mt-1 h-2.5 w-full overflow-hidden rounded-full border border-[#4A2F27]/20 dark:border-[#D5AF78]/22"
+                    style={{ backgroundColor: isDark ? '#1B1421' : theme.cardBg }}
                   >
                     <div
                       className="h-full rounded-full transition-all duration-300"
@@ -779,96 +880,103 @@ export function ResultScreen({
             </div>
 
             {/* Superpower & Weakness */}
-            <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-left">
+            <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-start">
               <div
-                className="relative rounded-2xl border-2 border-[#4A2F27]/20 p-5"
-                style={{ backgroundColor: theme.superpowerBg }}
+                className="relative rounded-2xl border-2 border-[#4A2F27]/20 dark:border-[#8BA372]/35 p-5"
+                style={{ backgroundColor: isDark ? '#253126' : theme.superpowerBg }}
               >
                 <Heart
-                  className="pointer-events-none absolute right-4 top-4 h-4 w-4 fill-[#FFFBF2] text-[#4A2F27]/40"
+                  className="pointer-events-none absolute end-4 top-4 h-4 w-4 fill-[#FFFBF2] text-[#4A2F27]/40 dark:fill-[#8BA372] dark:text-[#253126]"
                   aria-hidden="true"
                 />
-                <h2 className="font-display text-lg font-bold text-[#4A2F27]">
-                  Superpower
+                <h2 className="font-display text-lg font-bold text-[#4A2F27] dark:text-[#D4E4C3]">
+                  {t.superpower}
                 </h2>
-                <p className="mt-1.5 text-base font-semibold leading-relaxed text-[#4A2F27]">
+                <p className="mt-1.5 text-base font-semibold leading-relaxed text-[#4A2F27] dark:text-[#EAE0D5]">
                   {dessert.superpower}
                 </p>
               </div>
 
               <div
-                className="relative rounded-2xl border-2 border-[#4A2F27]/20 p-5"
-                style={{ backgroundColor: theme.weaknessBg }}
+                className="relative rounded-2xl border-2 border-[#4A2F27]/20 dark:border-[#C47D72]/35 p-5"
+                style={{ backgroundColor: isDark ? '#3A232A' : theme.weaknessBg }}
               >
                 <Heart
-                  className="pointer-events-none absolute right-4 top-4 h-4 w-4 fill-[#FFFBF2] text-[#4A2F27]/40"
+                  className="pointer-events-none absolute end-4 top-4 h-4 w-4 fill-[#FFFBF2] text-[#4A2F27]/40 dark:fill-[#C47D72] dark:text-[#3A232A]"
                   aria-hidden="true"
                 />
-                <h2 className="font-display text-lg font-bold text-[#4A2F27]">
-                  Weakness
+                <h2 className="font-display text-lg font-bold text-[#4A2F27] dark:text-[#ECC4BC]">
+                  {t.weakness}
                 </h2>
-                <p className="mt-1.5 text-base font-semibold leading-relaxed text-[#4A2F27]">
+                <p className="mt-1.5 text-base font-semibold leading-relaxed text-[#4A2F27] dark:text-[#EAE0D5]">
                   {dessert.weakness}
                 </p>
               </div>
             </div>
 
             {/* Official Bakery Order */}
-            <div className="mt-3.5 rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-4 sm:p-5 text-left shadow-bakery-sm">
-              <h2 className="mb-2.5 font-display text-base font-bold uppercase tracking-wider text-[#6C4B40]">
-                Official Bakery Order
+            <div className="mt-3.5 rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-4 sm:p-5 text-start shadow-bakery-sm dark:border-[#D5AF78]/22 dark:bg-[#2D2335]">
+              <h2 className="mb-2.5 font-display text-base font-bold uppercase tracking-wider text-[#6C4B40] dark:text-[#B8A49B]">
+                {t.officialOrder}
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[
-                  { label: 'Café Drink', value: dessert.order.drink },
-                  { label: 'Comfort Song Vibe', value: dessert.order.songVibe },
-                  { label: 'Ideal Weather', value: dessert.order.weather },
-                  { label: 'Red Flag', value: dessert.order.redFlag },
+                  { label: t.orderDrink, value: dessert.order.drink },
+                  { label: t.orderSong, value: dessert.order.songVibe },
+                  { label: t.orderWeather, value: dessert.order.weather },
+                  { label: t.orderRedFlag, value: dessert.order.redFlag },
                 ].map((item) => (
                   <div key={item.label}>
-                    <p className="font-display text-xs font-bold uppercase tracking-wider" style={{ color: theme.titleColor }}>
+                    <p
+                      className="font-display text-xs font-bold uppercase tracking-wider"
+                      style={{ color: isDark ? '#DCBA87' : theme.titleColor }}
+                    >
                       {item.label}
                     </p>
-                    <p className="text-base font-bold text-[#4A2F27]">{item.value}</p>
+                    <p className="text-base font-bold text-[#4A2F27] dark:text-[#EAE0D5]">{item.value}</p>
                   </div>
                 ))}
               </div>
             </div>
 
             {/* Best dessert friend & Bakery rival (refs also exported onto PNG card!) */}
-            <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-left">
-              <div className="flex flex-col items-center sm:items-start gap-2 rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-5 text-center sm:text-left">
+            <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-start">
+              <div className="flex flex-col items-center sm:items-start gap-2 rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-5 text-center sm:text-start dark:border-[#D5AF78]/22 dark:bg-[#2D2335]">
                 <div className="flex items-center gap-3">
-                  <DessertArt
-                    id={bestFriend.id}
-                    size={68}
-                    svgRef={friendSvgRef}
-                    className="h-16 w-16 shrink-0"
-                  />
+                  <div className="shrink-0 rounded-full dark:bg-[#E4D3BE] dark:p-1">
+                    <DessertArt
+                      id={bestFriend.id}
+                      size={68}
+                      svgRef={friendSvgRef}
+                      className="h-14 w-14 shrink-0"
+                    />
+                  </div>
                   <div>
-                    <p className="text-base font-bold text-[#6C4B40]">Best dessert friend</p>
-                    <h2 className="font-display text-xl font-bold text-[#4A2F27]">{bestFriend.name}</h2>
+                    <p className="text-base font-bold text-[#6C4B40] dark:text-[#B8A49B]">{t.bestFriend}</p>
+                    <h2 className="font-display text-xl font-bold text-[#4A2F27] dark:text-[#EAE0D5]">{bestFriend.name}</h2>
                   </div>
                 </div>
-                <p className="text-base font-semibold text-[#6C4B40]">
-                  {bestFriend.title} — {bestFriend.summary.toLowerCase()}.
+                <p className="text-base font-semibold text-[#6C4B40] dark:text-[#C8B2A4]">
+                  {bestFriend.title} — {bestFriend.summary}
                 </p>
               </div>
 
-              <div className="flex flex-col items-center sm:items-start gap-2 rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-5 text-center sm:text-left">
+              <div className="flex flex-col items-center sm:items-start gap-2 rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-5 text-center sm:text-start dark:border-[#D5AF78]/22 dark:bg-[#2D2335]">
                 <div className="flex items-center gap-3">
-                  <DessertArt
-                    id={rival.id}
-                    size={68}
-                    svgRef={rivalSvgRef}
-                    className="h-16 w-16 shrink-0"
-                  />
+                  <div className="shrink-0 rounded-full dark:bg-[#E4D3BE] dark:p-1">
+                    <DessertArt
+                      id={rival.id}
+                      size={68}
+                      svgRef={rivalSvgRef}
+                      className="h-14 w-14 shrink-0"
+                    />
+                  </div>
                   <div>
-                    <p className="text-base font-bold text-[#6C4B40]">Bakery rival</p>
-                    <h2 className="font-display text-xl font-bold text-[#4A2F27]">{rival.name}</h2>
+                    <p className="text-base font-bold text-[#6C4B40] dark:text-[#B8A49B]">{t.bakeryRival}</p>
+                    <h2 className="font-display text-xl font-bold text-[#4A2F27] dark:text-[#EAE0D5]">{rival.name}</h2>
                   </div>
                 </div>
-                <p className="text-base font-semibold text-[#6C4B40]">
+                <p className="text-base font-semibold text-[#6C4B40] dark:text-[#C8B2A4]">
                   {dessert.rivalReason}
                 </p>
               </div>
@@ -883,17 +991,17 @@ export function ResultScreen({
             type="button"
             onClick={handleShare}
             disabled={sharing}
-            className="jelly-btn shadow-bakery-press inline-flex min-h-[54px] w-full sm:w-auto cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#F2B8A8] border-[3px] border-[#4A2F27] px-6 py-3 font-display text-xl font-semibold text-[#4A2F27] hover:bg-[#F5C5B7] whitespace-nowrap disabled:opacity-70"
+            className="jelly-btn shadow-bakery-press inline-flex min-h-[54px] w-full sm:w-auto cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#F2B8A8] border-[3px] border-[#4A2F27] px-6 py-3 font-display text-xl font-semibold text-[#4A2F27] hover:bg-[#F5C5B7] dark:border-[#24160F] dark:bg-[#9E655E] dark:text-[#FAF0E8] dark:hover:bg-[#AC736B] whitespace-nowrap disabled:opacity-70"
           >
             {sharedStatus !== 'none' ? (
               <>
                 <Check className="h-5 w-5 stroke-[2.8]" aria-hidden="true" />
-                <span>{sharedStatus === 'shared' ? 'Shared!' : 'Link copied!'}</span>
+                <span>{sharedStatus === 'shared' ? t.shared : t.linkCopied}</span>
               </>
             ) : (
               <>
                 <Share2 className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
-                <span>{sharing ? 'Preparing...' : 'Share'}</span>
+                <span>{sharing ? t.preparing : t.share}</span>
               </>
             )}
           </button>
@@ -902,22 +1010,22 @@ export function ResultScreen({
             type="button"
             onClick={handleSaveCard}
             disabled={savingCard}
-            className="jelly-btn shadow-bakery-press inline-flex min-h-[54px] w-full sm:w-auto cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#D99A5B] border-[3px] border-[#4A2F27] px-6 py-3 font-display text-xl font-semibold text-[#4A2F27] hover:bg-[#E0A467] whitespace-nowrap disabled:opacity-70"
+            className="jelly-btn shadow-bakery-press inline-flex min-h-[54px] w-full sm:w-auto cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#D99A5B] border-[3px] border-[#4A2F27] px-6 py-3 font-display text-xl font-semibold text-[#4A2F27] hover:bg-[#E0A467] dark:border-[#24160F] dark:bg-[#B87A48] dark:text-[#1A110E] dark:hover:bg-[#C68856] whitespace-nowrap disabled:opacity-70"
           >
             {savedCard ? (
               <>
                 <Check className="h-5 w-5 stroke-[2.8]" aria-hidden="true" />
-                <span>{cardStyle === 'receipt' ? 'Receipt saved!' : 'Card saved!'}</span>
+                <span>{cardStyle === 'receipt' ? t.receiptSaved : t.cardSaved}</span>
               </>
             ) : (
               <>
                 <Download className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
                 <span>
                   {savingCard
-                    ? 'Baking PNG...'
+                    ? t.bakingPng
                     : cardStyle === 'receipt'
-                      ? 'Save receipt'
-                      : 'Save card'}
+                      ? t.saveReceipt
+                      : t.saveCard}
                 </span>
               </>
             )}
@@ -926,17 +1034,17 @@ export function ResultScreen({
           <button
             type="button"
             onClick={handleCopy}
-            className="jelly-btn shadow-vanilla-btn inline-flex min-h-[54px] w-full sm:w-auto cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#F8E7C4] border-[3px] border-[#4A2F27] px-6 py-3 font-display text-xl font-semibold text-[#4A2F27] hover:bg-[#FBF0D9] whitespace-nowrap"
+            className="jelly-btn shadow-vanilla-btn inline-flex min-h-[54px] w-full sm:w-auto cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#F8E7C4] border-[3px] border-[#4A2F27] px-6 py-3 font-display text-xl font-semibold text-[#4A2F27] hover:bg-[#FBF0D9] dark:border-[#C89D6C]/45 dark:bg-[#2C2332] dark:text-[#EAE0D5] dark:hover:bg-[#382D41] whitespace-nowrap"
           >
             {copied ? (
               <>
                 <Check className="h-5 w-5 stroke-[2.8]" aria-hidden="true" />
-                <span>Copied result!</span>
+                <span>{t.copiedResult}</span>
               </>
             ) : (
               <>
                 <Copy className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
-                <span>Copy my result</span>
+                <span>{t.copyResult}</span>
               </>
             )}
           </button>
@@ -944,10 +1052,10 @@ export function ResultScreen({
           <button
             type="button"
             onClick={onRestart}
-            className="jelly-btn shadow-vanilla-btn inline-flex min-h-[54px] w-full sm:w-auto cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#FFFBF2] border-[3px] border-[#4A2F27] px-6 py-3 font-display text-xl font-semibold text-[#4A2F27] hover:bg-[#F8E7C4] whitespace-nowrap"
+            className="jelly-btn shadow-vanilla-btn inline-flex min-h-[54px] w-full sm:w-auto cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#FFFBF2] border-[3px] border-[#4A2F27] px-6 py-3 font-display text-xl font-semibold text-[#4A2F27] hover:bg-[#F8E7C4] dark:border-[#C89D6C]/32 dark:bg-[#211926] dark:text-[#EAE0D5] dark:hover:bg-[#2C2332] whitespace-nowrap"
           >
             <RotateCcw className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
-            <span>Bake again</span>
+            <span>{t.bakeAgain}</span>
           </button>
         </div>
 
@@ -955,7 +1063,7 @@ export function ResultScreen({
         <FriendCompareCard
           myDessertId={dessert.id}
           unlockedIds={unlockedIds}
-          initialFriendId={challengerDessert?.id}
+          initialFriendId={challengerDessertId ?? undefined}
           hat={selectedHat}
         />
 
@@ -967,10 +1075,10 @@ export function ResultScreen({
               setModalTab('stickers');
               bakeryAudio.playPop();
             }}
-            className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#4A2F27] bg-[#C7D6B0] px-4 py-2 text-base font-bold text-[#4A2F27] hover:bg-[#D5E1C2] shadow-bakery-sm tabular-nums"
+            className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#4A2F27] bg-[#C7D6B0] px-4 py-2 text-base font-bold text-[#4A2F27] hover:bg-[#D5E1C2] dark:border-[#1E261C] dark:bg-[#293829] dark:text-[#D5E4C6] dark:hover:bg-[#324432] shadow-bakery-sm tabular-nums"
           >
             <BookOpen className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
-            <span>Sticker book ({regularCount}/16)</span>
+            <span>{t.stickerBook(regularCount)}</span>
           </button>
 
           <button
@@ -979,22 +1087,22 @@ export function ResultScreen({
               setModalTab('display');
               bakeryAudio.playPop();
             }}
-            className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#4A2F27]/40 bg-[#FFFBF2] px-4 py-2 text-base font-bold text-[#4A2F27] hover:border-[#4A2F27] hover:bg-[#F8E7C4]"
+            className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#4A2F27]/40 bg-[#FFFBF2] px-4 py-2 text-base font-bold text-[#4A2F27] hover:border-[#4A2F27] hover:bg-[#F8E7C4] dark:border-[#C89D6C]/35 dark:bg-[#211926] dark:text-[#EAE0D5] dark:hover:border-[#D5AF78]/65 dark:hover:bg-[#2C2332]"
           >
             <LayoutGrid className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
-            <span>See all 16 desserts</span>
+            <span>{t.seeAllDesserts}</span>
           </button>
 
           <button
             type="button"
             onClick={onHome}
-            className="cursor-pointer rounded-md px-3 py-1.5 text-base font-semibold text-[#6C4B40] underline decoration-[#6C4B40]/45 underline-offset-4 hover:text-[#4A2F27] hover:decoration-[#4A2F27]"
+            className="cursor-pointer rounded-md px-3 py-1.5 text-base font-semibold text-[#6C4B40] underline decoration-[#6C4B40]/45 underline-offset-4 hover:text-[#4A2F27] hover:decoration-[#4A2F27] dark:text-[#B8A49B] dark:decoration-[#B8A49B]/40 dark:hover:text-[#DCBA87] dark:hover:decoration-[#DCBA87]"
           >
-            Back to welcome screen
+            {t.backToWelcome}
           </button>
         </div>
 
-        <ChefKittyStamp chaotic={isChaotic} hat={selectedHat} />
+        <ChefKittyStamp chaotic={isChaotic} sleepy={isDark && !isChaotic} hat={selectedHat} />
       </main>
 
       {modalTab !== null && (

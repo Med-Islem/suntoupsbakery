@@ -1,21 +1,23 @@
 import { useEffect, useState } from 'react';
 import { RefreshCw, Sparkles, X } from 'lucide-react';
-import { FORTUNE_COOKIES } from '../data/bakeryExtras';
+import { useAppPreferences } from '../i18n/AppPreferencesContext';
 import { bakeryAudio } from '../utils/bakeryAudio';
 
 interface FortuneCookieModalProps {
   onClose: () => void;
 }
 
-function getDailyFortuneIndex(): number {
+function getDailyFortuneIndex(length: number): number {
   const now = new Date();
   const seed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
-  return seed % FORTUNE_COOKIES.length;
+  return seed % length;
 }
 
 export function FortuneCookieModal({ onClose }: FortuneCookieModalProps) {
+  const { t, getFortuneCookies } = useAppPreferences();
+  const fortunes = getFortuneCookies();
   const [cracked, setCracked] = useState(false);
-  const [fortuneIdx, setFortuneIdx] = useState<number>(() => getDailyFortuneIndex());
+  const [fortuneIdx, setFortuneIdx] = useState<number>(() => getDailyFortuneIndex(fortunes.length));
   const [isExtra, setIsExtra] = useState(false);
   const [popKey, setPopKey] = useState(0);
 
@@ -39,9 +41,9 @@ export function FortuneCookieModal({ onClose }: FortuneCookieModalProps) {
   };
 
   const handleExtra = () => {
-    let next = Math.floor(Math.random() * FORTUNE_COOKIES.length);
+    let next = Math.floor(Math.random() * fortunes.length);
     if (next === fortuneIdx) {
-      next = (next + 1) % FORTUNE_COOKIES.length;
+      next = (next + 1) % fortunes.length;
     }
     setFortuneIdx(next);
     setIsExtra(true);
@@ -58,7 +60,7 @@ export function FortuneCookieModal({ onClose }: FortuneCookieModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#4A2F27]/50 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#4A2F27]/50 dark:bg-[#0B080E]/80 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="fortune-cookie-title"
@@ -66,21 +68,21 @@ export function FortuneCookieModal({ onClose }: FortuneCookieModalProps) {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="animate-card-pop relative w-full max-w-md rounded-[2rem] border-[3.5px] border-[#4A2F27] bg-[#FFF6E9] p-6 sm:p-7 text-center shadow-bakery">
+      <div className="animate-card-pop relative w-full max-w-md rounded-[2rem] border-[3.5px] border-[#4A2F27] bg-[#FFF6E9] p-6 sm:p-7 text-center shadow-bakery dark:border-[#C89D6C]/45 dark:bg-[#1D1721]">
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close fortune cookie"
-          className="jelly-btn absolute right-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] text-[#4A2F27] hover:bg-[#F2B8A8]"
+          aria-label={t.close}
+          className="jelly-btn absolute end-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] text-[#4A2F27] hover:bg-[#F2B8A8] dark:border-[#C89D6C]/45 dark:bg-[#2B2131] dark:text-[#EAE0D5] dark:hover:bg-[#492D32]"
         >
           <X className="h-5 w-5 stroke-[2.8]" aria-hidden="true" />
         </button>
 
-        <p className="font-display text-sm font-bold uppercase tracking-wider text-[#9B5E2A]">
-          {isExtra ? 'Bonus Bakery Treat' : 'Daily Bakery Treat'}
+        <p className="font-display text-sm font-bold tracking-wider text-[#9B5E2A] dark:text-[#DCBA87]">
+          {isExtra ? t.fortuneBonus : t.fortuneDaily}
         </p>
-        <h2 id="fortune-cookie-title" className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#4A2F27]">
-          Fortune Cookie
+        <h2 id="fortune-cookie-title" className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#4A2F27] dark:text-[#EAE0D5]">
+          {t.fortuneTitle}
         </h2>
 
         {/* Interactive animated fortune cookie SVG */}
@@ -89,7 +91,7 @@ export function FortuneCookieModal({ onClose }: FortuneCookieModalProps) {
             type="button"
             onClick={cracked ? handleExtra : handleCrack}
             className="group relative cursor-pointer rounded-full p-2 focus-visible:outline-offset-4"
-            aria-label={cracked ? 'Crack another fortune cookie' : 'Tap to crack open today’s fortune cookie'}
+            aria-label={cracked ? t.fortuneExtra : t.fortuneCrack}
           >
             <svg
               key={popKey}
@@ -100,10 +102,9 @@ export function FortuneCookieModal({ onClose }: FortuneCookieModalProps) {
               className={cracked ? 'animate-chosen-bounce h-28 w-44 sm:h-32 sm:w-48' : 'animate-mascot-breathe h-28 w-44 sm:h-32 sm:w-48'}
               aria-hidden="true"
             >
-              <ellipse cx="98" cy="112" rx="68" ry="10" fill="#4A2F27" opacity="0.12" />
+              <ellipse cx="98" cy="112" rx="68" ry="10" fill="#4A2F27" opacity="0.16" />
 
               {!cracked ? (
-                /* Whole golden fortune cookie */
                 <g>
                   <path
                     d="M28 76 C28 32 72 18 98 20 C124 18 168 32 168 76 C168 96 146 106 126 98 C110 92 106 72 98 70 C90 72 86 92 70 98 C50 106 28 96 28 76 Z"
@@ -127,9 +128,7 @@ export function FortuneCookieModal({ onClose }: FortuneCookieModalProps) {
                   <path d="M93 66 Q98 71 103 66" stroke="#4A2F27" strokeWidth="2.4" strokeLinecap="round" fill="none" />
                 </g>
               ) : (
-                /* Cracked open cookie halves with paper slip */
                 <g>
-                  {/* Paper fortune slip peeking out center */}
                   <rect
                     x="56"
                     y="16"
@@ -144,7 +143,6 @@ export function FortuneCookieModal({ onClose }: FortuneCookieModalProps) {
                   <line x1="70" y1="36" x2="124" y2="33" stroke="#E68A7B" strokeWidth="2.4" strokeLinecap="round" opacity="0.7" />
                   <line x1="74" y1="48" x2="120" y2="45" stroke="#D99A5B" strokeWidth="2.4" strokeLinecap="round" opacity="0.7" />
 
-                  {/* Left half */}
                   <g transform="rotate(-20 56 80)">
                     <path
                       d="M18 82 C18 46 56 38 78 58 C88 68 82 94 64 102 C44 108 18 100 18 82 Z"
@@ -156,7 +154,6 @@ export function FortuneCookieModal({ onClose }: FortuneCookieModalProps) {
                     <path d="M36 58 Q50 50 64 56" stroke="#FFFBF2" strokeWidth="3.2" strokeLinecap="round" opacity="0.55" />
                   </g>
 
-                  {/* Right half */}
                   <g transform="rotate(20 140 80)">
                     <path
                       d="M178 82 C178 46 140 38 118 58 C108 68 114 94 132 102 C152 108 178 100 178 82 Z"
@@ -168,7 +165,6 @@ export function FortuneCookieModal({ onClose }: FortuneCookieModalProps) {
                     <path d="M132 56 Q146 50 160 58" stroke="#FFFBF2" strokeWidth="3.2" strokeLinecap="round" opacity="0.55" />
                   </g>
 
-                  {/* Sparkle crumbs */}
                   <circle cx="96" cy="100" r="3.2" fill="#F2C87B" stroke="#4A2F27" strokeWidth="1.6" />
                   <circle cx="110" cy="106" r="2.6" fill="#E3A864" stroke="#4A2F27" strokeWidth="1.4" />
                   <circle cx="84" cy="107" r="2.2" fill="#F2B8A8" stroke="#4A2F27" strokeWidth="1.4" />
@@ -181,23 +177,23 @@ export function FortuneCookieModal({ onClose }: FortuneCookieModalProps) {
             <button
               type="button"
               onClick={handleCrack}
-              className="jelly-btn shadow-bakery-press mt-2 inline-flex cursor-pointer items-center gap-2 rounded-full border-[3px] border-[#4A2F27] bg-[#D99A5B] px-7 py-3 font-display text-lg font-bold text-[#4A2F27] hover:bg-[#E0A467]"
+              className="jelly-btn shadow-bakery-press mt-2 inline-flex cursor-pointer items-center gap-2 rounded-full border-[3px] border-[#4A2F27] bg-[#D99A5B] px-7 py-3 font-display text-lg font-bold text-[#4A2F27] hover:bg-[#E0A467] dark:border-[#24160F] dark:bg-[#B87A48] dark:hover:bg-[#C68856] dark:text-[#1A110E]"
             >
               <Sparkles className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
-              <span>Crack it open!</span>
+              <span>{t.fortuneCrack}</span>
             </button>
           ) : (
             <div
               key={popKey}
               role="status"
               aria-live="polite"
-              className="animate-speech-pop mt-2 w-full rounded-2xl border-[2.5px] border-dashed border-[#E68A7B] bg-[#FFFBF2] px-5 py-4 shadow-bakery-sm"
+              className="animate-speech-pop mt-2 w-full rounded-2xl border-[2.5px] border-dashed border-[#E68A7B] bg-[#FFFBF2] px-5 py-4 shadow-bakery-sm dark:bg-[#2B2131] dark:border-[#C89D6C]/60"
             >
-              <p className="font-display text-lg sm:text-xl font-semibold leading-snug text-[#4A2F27]">
-                “{FORTUNE_COOKIES[fortuneIdx]}”
+              <p className="font-display text-lg sm:text-xl font-semibold leading-snug text-[#4A2F27] dark:text-[#EAE0D5]">
+                “{fortunes[fortuneIdx % fortunes.length]}”
               </p>
-              <p className="mt-2.5 text-sm font-bold text-[#9B5E2A] tabular-nums">
-                Lucky crumbs: {luckyNums.join(' · ')}
+              <p className="mt-2.5 text-sm font-bold text-[#9B5E2A] dark:text-[#DCBA87] tabular-nums">
+                {t.fortuneLucky} {luckyNums.join(' · ')}
               </p>
             </div>
           )}
@@ -208,17 +204,17 @@ export function FortuneCookieModal({ onClose }: FortuneCookieModalProps) {
             <button
               type="button"
               onClick={handleExtra}
-              className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-[2.5px] border-[#4A2F27] bg-[#F8E7C4] px-5 py-2 font-display text-base font-bold text-[#4A2F27] hover:bg-[#FBF0D9] shadow-bakery-sm"
+              className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-[2.5px] border-[#4A2F27] bg-[#F8E7C4] px-5 py-2 font-display text-base font-bold text-[#4A2F27] hover:bg-[#FBF0D9] dark:border-[#C89D6C]/45 dark:bg-[#2B2131] dark:text-[#EAE0D5] dark:hover:bg-[#382D41] shadow-bakery-sm"
             >
               <RefreshCw className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
-              <span>Extra cookie</span>
+              <span>{t.fortuneExtra}</span>
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="jelly-btn cursor-pointer rounded-full border-[2.5px] border-[#4A2F27] bg-[#C7D6B0] px-5 py-2 font-display text-base font-bold text-[#4A2F27] hover:bg-[#D5E1C2] shadow-bakery-sm"
+              className="jelly-btn cursor-pointer rounded-full border-[2.5px] border-[#4A2F27] bg-[#C7D6B0] px-5 py-2 font-display text-base font-bold text-[#4A2F27] hover:bg-[#D5E1C2] dark:border-[#24160F] dark:bg-[#6E845C] dark:text-[#141A13] shadow-bakery-sm"
             >
-              Sweet, thanks!
+              {t.fortuneDone}
             </button>
           </div>
         )}

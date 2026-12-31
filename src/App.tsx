@@ -4,12 +4,13 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Volume2, VolumeX } from 'lucide-react';
+import { Languages, Moon, Sun, Volume2, VolumeX } from 'lucide-react';
 import { BakingScreen } from './components/BakingScreen';
 import { QuestionScreen } from './components/QuestionScreen';
 import { ResultScreen } from './components/ResultScreen';
 import { SprinklesBackground } from './components/SprinklesBackground';
 import { WelcomeScreen } from './components/WelcomeScreen';
+import { useAppPreferences } from './i18n/AppPreferencesContext';
 import { bakeryAudio } from './utils/bakeryAudio';
 import { loadSelectedHat, type HatId } from './utils/stickerBook';
 import {
@@ -21,30 +22,30 @@ import {
   type Dessert,
   type DessertId,
   type QuizMode,
-  type QuizOption,
   type QuizQuestion,
 } from './data/quizData';
 
 type Screen = 'welcome' | 'quiz' | 'baking' | 'result';
 
-function buildShuffledOptionMap(questions: QuizQuestion[]): Record<number, QuizOption[]> {
-  const map: Record<number, QuizOption[]> = {};
+function buildShuffledOptionIds(questions: QuizQuestion[]): Record<number, string[]> {
+  const map: Record<number, string[]> = {};
   for (const question of questions) {
-    map[question.id] = shuffleOptions(question.options);
+    map[question.id] = shuffleOptions(question.options).map((o) => o.id);
   }
   return map;
 }
 
 export default function App() {
+  const { isDark, toggleTheme, toggleLang, t, getQuestions } = useAppPreferences();
   const [screen, setScreen] = useState<Screen>('welcome');
   const [mode, setMode] = useState<QuizMode>('cozy');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, DessertId>>({});
   const answersRef = useRef<Record<number, DessertId>>({});
-  const [shuffledOptions, setShuffledOptions] = useState<Record<number, QuizOption[]>>(
-    () => buildShuffledOptionMap(QUIZ_QUESTIONS)
+  const [optionOrder, setOptionOrder] = useState<Record<number, string[]>>(
+    () => buildShuffledOptionIds(QUIZ_QUESTIONS)
   );
-  const [result, setResult] = useState<Dessert | null>(null);
+  const [resultId, setResultId] = useState<DessertId | null>(null);
   const [soundOn, setSoundOn] = useState(false);
   const [selectedHat, setSelectedHat] = useState<HatId>(() => loadSelectedHat());
   const [challengerDessert] = useState<Dessert | null>(() => {
@@ -64,19 +65,23 @@ export default function App() {
     };
   }, [mode]);
 
+  useEffect(() => {
+    bakeryAudio.setNightMode(isDark);
+  }, [isDark]);
+
   const handleToggleSound = useCallback(() => {
     setSoundOn(bakeryAudio.toggle());
   }, []);
 
-  const activeQuestions = mode === 'chaotic' ? CHAOTIC_QUESTIONS : QUIZ_QUESTIONS;
+  const activeQuestions = getQuestions(mode);
 
   const startFreshQuiz = useCallback(() => {
     const questions = mode === 'chaotic' ? CHAOTIC_QUESTIONS : QUIZ_QUESTIONS;
     answersRef.current = {};
-    setShuffledOptions(buildShuffledOptionMap(questions));
+    setOptionOrder(buildShuffledOptionIds(questions));
     setAnswers({});
     setCurrentIndex(0);
-    setResult(null);
+    setResultId(null);
     setScreen('quiz');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [mode]);
@@ -96,7 +101,8 @@ export default function App() {
       setCurrentIndex((prev) => prev + 1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      setResult(calculateDessertResult(answersRef.current, questions, mode));
+      const computed = calculateDessertResult(answersRef.current, questions, mode);
+      setResultId(computed.id);
       setScreen('baking');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -124,37 +130,94 @@ export default function App() {
 
   const activeQuestion = activeQuestions[currentIndex];
   const answeredCount = Object.keys(answers).length;
-
   const isChaotic = mode === 'chaotic';
 
-  return (
-    <div className="relative min-h-dvh w-full">
-      {isChaotic && screen !== 'welcome' && <SprinklesBackground chaotic />}
+  // Keep shuffled order stable even when user switches EN <-> AR mid-question!
+  const orderedOptions = activeQuestion
+    ? (optionOrder[activeQuestion.id]
+        ? optionOrder[activeQuestion.id]
+            .map((id) => activeQuestion.options.find((o) => o.id === id))
+            .filter((o): o is NonNullable<typeof o> => Boolean(o))
+        : activeQuestion.options)
+    : [];
 
-      {/* Gentle opt-in cozy music & sound effects toggle */}
-      <button
-        type="button"
-        onClick={handleToggleSound}
-        aria-pressed={soundOn}
-        aria-label={soundOn ? 'Turn bakery music and sounds off' : 'Turn bakery music and sounds on'}
-        title={soundOn ? 'Mute bakery sounds' : isChaotic ? 'Play chaotic bakery tunes' : 'Play cozy café music'}
-        className={`jelly-btn fixed top-4 right-4 z-40 inline-flex cursor-pointer items-center gap-2 rounded-full border-[2.5px] border-[#4A2F27] px-3.5 py-2 font-display text-base font-semibold shadow-bakery-sm transition-colors duration-150 ${
-          soundOn
-            ? isChaotic
-              ? 'bg-[#F2B8A8] text-[#4A2F27] hover:bg-[#F5C5B7]'
-              : 'bg-[#C7D6B0] text-[#4A2F27] hover:bg-[#D5E1C2]'
-            : 'bg-[#FFFBF2] text-[#6C4B40] hover:bg-[#F8E7C4] hover:text-[#4A2F27]'
-        }`}
-      >
-        {soundOn ? (
-          <Volume2 className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
-        ) : (
-          <VolumeX className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
-        )}
-        <span className="hidden sm:inline">
-          {soundOn ? (isChaotic ? 'Chaos music on' : 'Cozy music on') : 'Music off'}
-        </span>
-      </button>
+  return (
+    <div className="relative min-h-dvh w-full text-[#4A2F27] dark:text-[#EAE0D5]">
+      {(isChaotic || isDark) && screen !== 'welcome' && (
+        <SprinklesBackground chaotic={isChaotic} dark={isDark} />
+      )}
+
+      {/* Compact floating controls: Language, Night mode, Sound */}
+      <div className="fixed top-3.5 end-3.5 sm:top-4 sm:end-4 z-40 flex items-center gap-1.5 sm:gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            toggleLang();
+            bakeryAudio.playPop();
+          }}
+          aria-label={t.langToggleAria}
+          title={t.langToggleAria}
+          className="jelly-btn inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] px-3 py-1.5 font-display text-sm sm:text-base font-bold text-[#4A2F27] hover:bg-[#F8E7C4] dark:border-[#C89D6C]/40 dark:bg-[#211926] dark:text-[#EAE0D5] dark:hover:bg-[#2E2335] shadow-bakery-sm whitespace-nowrap shrink-0"
+        >
+          <Languages className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+          <span>{t.langToggleLabel}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            toggleTheme();
+            bakeryAudio.playPop();
+          }}
+          aria-pressed={isDark}
+          aria-label={isDark ? t.themeAriaToLight : t.themeAriaToDark}
+          title={isDark ? t.themeAriaToLight : t.themeAriaToDark}
+          className={`jelly-btn inline-flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border-[2.5px] px-2.5 sm:px-3 py-1.5 font-display text-sm sm:text-base font-bold shadow-bakery-sm transition-colors duration-150 whitespace-nowrap shrink-0 ${
+            isDark
+              ? 'border-[#C89D6C]/60 bg-[#2C2236] text-[#DCBA87] hover:bg-[#382B45]'
+              : 'border-[#4A2F27] bg-[#FFFBF2] text-[#4A2F27] hover:bg-[#F8E7C4]'
+          }`}
+        >
+          {isDark ? (
+            <Sun className="h-4 w-4 sm:h-4.5 sm:w-4.5 stroke-[2.5]" aria-hidden="true" />
+          ) : (
+            <Moon className="h-4 w-4 sm:h-4.5 sm:w-4.5 stroke-[2.5]" aria-hidden="true" />
+          )}
+          <span className="hidden md:inline">
+            {isDark ? t.themeToLight : t.themeToDark}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={handleToggleSound}
+          aria-pressed={soundOn}
+          aria-label={soundOn ? t.musicAriaOn : t.musicAriaOff}
+          title={soundOn ? t.musicAriaOn : t.musicAriaOff}
+          className={`jelly-btn inline-flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border-[2.5px] px-2.5 sm:px-3 py-1.5 font-display text-sm sm:text-base font-bold shadow-bakery-sm transition-colors duration-150 whitespace-nowrap shrink-0 ${
+            soundOn
+              ? isChaotic
+                ? 'border-[#4A2F27] bg-[#F2B8A8] text-[#4A2F27] hover:bg-[#F5C5B7] dark:border-[#B97D74]/80 dark:bg-[#492D32] dark:text-[#F0CCC4]'
+                : 'border-[#4A2F27] bg-[#C7D6B0] text-[#4A2F27] hover:bg-[#D5E1C2] dark:border-[#8CA574]/65 dark:bg-[#293829] dark:text-[#D5E4C6]'
+              : 'border-[#4A2F27] bg-[#FFFBF2] text-[#6C4B40] hover:bg-[#F8E7C4] hover:text-[#4A2F27] dark:border-[#C89D6C]/35 dark:bg-[#211926] dark:text-[#B8A49B] dark:hover:bg-[#2E2335] dark:hover:text-[#EAE0D5]'
+          }`}
+        >
+          {soundOn ? (
+            <Volume2 className="h-4 w-4 sm:h-4.5 sm:w-4.5 stroke-[2.5]" aria-hidden="true" />
+          ) : (
+            <VolumeX className="h-4 w-4 sm:h-4.5 sm:w-4.5 stroke-[2.5]" aria-hidden="true" />
+          )}
+          <span className="hidden lg:inline">
+            {soundOn
+              ? isChaotic
+                ? t.musicOnChaos
+                : isDark
+                  ? t.musicOnLullaby
+                  : t.musicOnCozy
+              : t.musicOff}
+          </span>
+        </button>
+      </div>
 
       {screen === 'welcome' && (
         <WelcomeScreen
@@ -172,7 +235,7 @@ export default function App() {
           question={activeQuestion}
           questionIndex={currentIndex}
           totalQuestions={activeQuestions.length}
-          options={shuffledOptions[activeQuestion.id] ?? activeQuestion.options}
+          options={orderedOptions}
           selectedDessertId={answers[activeQuestion.id]}
           answeredCount={answeredCount}
           mode={mode}
@@ -186,11 +249,11 @@ export default function App() {
         <BakingScreen mode={mode} onComplete={handleBakingComplete} />
       )}
 
-      {screen === 'result' && result && (
+      {screen === 'result' && resultId !== null && (
         <ResultScreen
-          dessert={result}
+          dessertId={resultId}
           mode={mode}
-          challengerDessert={challengerDessert}
+          challengerDessertId={challengerDessert?.id ?? null}
           selectedHat={selectedHat}
           onHatChange={setSelectedHat}
           onRestart={startFreshQuiz}

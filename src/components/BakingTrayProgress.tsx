@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useAppPreferences } from '../i18n/AppPreferencesContext';
 import { bakeryAudio } from '../utils/bakeryAudio';
 
 interface BakingTrayProgressProps {
@@ -14,6 +15,7 @@ const CHAOTIC_TILTS = [-14, 11, -7, 16, -12, 9, -15, 13, -8, 15, -10, 12, -16, 8
  * Slightly tilted and extra-bouncy in Chaotic mode!
  */
 export function BakingTrayProgress({ total, filled, chaotic = false }: BakingTrayProgressProps) {
+  const { t } = useAppPreferences();
   const [squishCounts, setSquishCounts] = useState<Record<number, number>>({});
 
   const handleCookieSquish = (idx: number) => {
@@ -35,26 +37,28 @@ export function BakingTrayProgress({ total, filled, chaotic = false }: BakingTra
       aria-valuenow={filled}
       aria-valuemin={0}
       aria-valuemax={total}
-      aria-label={`${filled} of ${total} questions answered`}
+      aria-label={t.ofTotal(filled, total)}
     >
       <div className="mb-1 flex items-center justify-between px-1">
-        <span className={`font-display text-sm sm:text-base font-semibold text-[#4A2F27] ${chaotic ? '-rotate-1' : ''}`}>
-          {chaotic ? 'Chaotic baking tray!' : 'Baking tray'}
+        <span className={`font-display text-sm sm:text-base font-semibold text-[#4A2F27] dark:text-[#EAE0D5] ${chaotic ? '-rotate-1' : ''}`}>
+          {chaotic ? t.chaoticBakingTray : t.bakingTray}
         </span>
-        <span className="text-sm sm:text-base font-bold text-[#6C4B40] tabular-nums">
-          {filled} of {total}
+        <span className="text-sm sm:text-base font-bold text-[#6C4B40] dark:text-[#B8A49B] tabular-nums">
+          {t.ofTotal(filled, total)}
         </span>
       </div>
 
       {/* Metal baking tray rim (single compact row even on mobile so answers stay on screen) */}
       <div
-        className={`relative rounded-2xl border-[2.5px] sm:border-[3px] border-[#4A2F27] p-1 sm:p-1.5 shadow-bakery-sm transition-transform duration-300 ${
-          chaotic ? 'bg-[#E3B59B] -rotate-[0.5deg]' : 'bg-[#D8C1A1]'
+        className={`relative rounded-2xl border-[2.5px] sm:border-[3px] border-[#4A2F27] p-1 sm:p-1.5 shadow-bakery-sm transition-transform duration-300 dark:border-[#C89D6C]/40 ${
+          chaotic ? 'bg-[#E3B59B] dark:bg-[#492C33] -rotate-[0.5deg]' : 'bg-[#D8C1A1] dark:bg-[#322739]'
         }`}
       >
         <div
           className={`grid grid-cols-[repeat(16,minmax(0,1fr))] gap-0.5 sm:gap-1 rounded-xl border-2 px-1 py-1.5 sm:px-2 sm:py-2 place-items-center ${
-            chaotic ? 'bg-[#FFF7EA] border-[#C89477]' : 'bg-[#FFFBF2] border-[#C8B08E]'
+            chaotic
+              ? 'bg-[#FFF7EA] border-[#C89477] dark:bg-[#241820] dark:border-[#BE8980]/35'
+              : 'bg-[#FFFBF2] border-[#C8B08E] dark:bg-[#1E1723] dark:border-[#C89D6C]/28'
           }`}
         >
           {Array.from({ length: total }).map((_, idx) => {
@@ -67,7 +71,9 @@ export function BakingTrayProgress({ total, filled, chaotic = false }: BakingTra
               <div
                 key={idx}
                 className={`relative flex h-4 w-4 sm:h-5.5 sm:w-5.5 items-center justify-center rounded-full border border-dashed sm:border-2 ${
-                  chaotic ? 'border-[#D6A58C]' : 'border-[#D6BE9C]'
+                  chaotic
+                    ? 'border-[#D6A58C] dark:border-[#BE8980]/30'
+                    : 'border-[#D6BE9C] dark:border-[#C89D6C]/28'
                 }`}
               >
                 {hasCookie && (

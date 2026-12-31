@@ -1,3 +1,5 @@
+import { useAppPreferences } from '../i18n/AppPreferencesContext';
+
 interface BakeryOvenProps {
   isDone: boolean;
   isChaotic?: boolean;
@@ -15,6 +17,7 @@ const CHAOS_SPARKS = [
  * Turns delightfully dramatic in Chaotic mode with flour clouds, sparks & 900° dial!
  */
 export function BakeryOven({ isDone, isChaotic = false }: BakeryOvenProps) {
+  const { t } = useAppPreferences();
   return (
     <div className="relative flex flex-col items-center justify-center pt-12">
       {/* Rising steam or dramatic flour puffs */}
@@ -99,7 +102,7 @@ export function BakeryOven({ isDone, isChaotic = false }: BakeryOvenProps) {
           role="status"
         >
           <span className="font-display text-xl font-bold text-[#4A2F27] tracking-wide">
-            {isChaotic ? 'DING!!' : 'Ding!'}
+            {isChaotic ? t.dingChaotic : t.dingCozy}
           </span>
         </div>
       )}

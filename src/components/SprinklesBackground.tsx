@@ -98,56 +98,113 @@ export function SprinklesBackground({ chaotic = false, dark = false }: Sprinkles
         </>
       )}
 
-      {SPRINKLES.map((s, idx) => (
-        <span
-          key={`base-${idx}`}
-          className={`animate-sprinkle-fall absolute top-0 block ${
-            dark ? 'border border-[#D8DCE6]/10 opacity-30' : 'border border-[#4A2F27]/15'
-          }`}
-          style={{
-            left: s.left,
-            width: `${s.width}px`,
-            height: `${s.height}px`,
-            backgroundColor:
+      {SPRINKLES.map((s, idx) => {
+        const darkColor =
+          idx % 4 === 0
+            ? '#8FA2C4'
+            : idx % 4 === 1
+              ? '#B8A88D'
+              : idx % 4 === 2
+                ? '#A479A0'
+                : '#6E948A';
+        const isStar = dark && idx % 3 === 0;
+        const isPearl = dark && idx % 3 === 1;
+        const sharedStyle = {
+          left: s.left,
+          ['--fall-delay' as string]: chaotic ? `${(idx * 0.55) % 5}s` : s.delay,
+          ['--fall-duration' as string]: chaotic ? `${6 + (idx % 4) * 0.9}s` : s.duration,
+          ['--drift-x' as string]: chaotic ? `${idx % 2 === 0 ? 44 : -44}px` : s.drift,
+          ['--spin' as string]: chaotic ? `${idx % 2 === 0 ? 540 : -540}deg` : s.spin,
+        };
+
+        if (isStar) {
+          return (
+            <svg
+              key={`base-${idx}`}
+              viewBox="0 0 18 18"
+              className="animate-sprinkle-fall absolute top-0 block opacity-45"
+              style={{ ...sharedStyle, width: '13px', height: '13px' }}
+              fill="none"
+            >
+              <path
+                d="M9 1 L11.2 6.8 L17 9 L11.2 11.2 L9 17 L6.8 11.2 L1 9 L6.8 6.8 Z"
+                fill={darkColor}
+              />
+            </svg>
+          );
+        }
+
+        if (isPearl) {
+          return (
+            <span
+              key={`base-${idx}`}
+              className="animate-sprinkle-fall absolute top-0 block rounded-full border border-[#141A29]/60 opacity-45"
+              style={{
+                ...sharedStyle,
+                width: '9px',
+                height: '9px',
+                background: `radial-gradient(circle at 32% 32%, #E8ECF5 0%, ${darkColor} 48%, ${darkColor} 100%)`,
+              }}
+            />
+          );
+        }
+
+        return (
+          <span
+            key={`base-${idx}`}
+            className={`animate-sprinkle-fall absolute top-0 block ${
               dark
-                ? idx % 3 === 0
-                  ? '#6C7F9E'
-                  : idx % 3 === 1
-                    ? '#7C7496'
-                    : '#8C8375'
-                : s.color,
-            borderRadius: '9999px',
-            ['--fall-delay' as string]: chaotic ? `${(idx * 0.55) % 5}s` : s.delay,
-            ['--fall-duration' as string]: chaotic ? `${6 + (idx % 4) * 0.9}s` : s.duration,
-            ['--drift-x' as string]: chaotic ? `${idx % 2 === 0 ? 44 : -44}px` : s.drift,
-            ['--spin' as string]: chaotic ? `${idx % 2 === 0 ? 540 : -540}deg` : s.spin,
-          }}
-        />
-      ))}
+                ? 'border border-[#141A29]/60 opacity-42 shadow-[inset_0_1px_0_rgba(232,236,245,0.35)]'
+                : 'border border-[#4A2F27]/15 shadow-[inset_0_1px_0_rgba(255,251,242,0.45)]'
+            }`}
+            style={{
+              ...sharedStyle,
+              width: `${s.width}px`,
+              height: `${s.height}px`,
+              backgroundColor: dark ? darkColor : s.color,
+              borderRadius: '9999px',
+            }}
+          />
+        );
+      })}
 
       {chaotic && (
         <>
-          {CHAOTIC_EXTRA_CONFETTI.map((c, idx) => (
-            <span
-              key={`chaos-${idx}`}
-              className="animate-sprinkle-fall absolute top-0 block border border-[#4A2F27]/20"
-              style={{
-                left: c.left,
-                width: `${c.width}px`,
-                height: `${c.height}px`,
-                backgroundColor: c.color,
-                borderRadius: c.shape === 'pill' ? '9999px' : c.shape === 'square' ? '3px' : '2px',
-                clipPath:
-                  c.shape === 'diamond'
-                    ? 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)'
-                    : undefined,
-                ['--fall-delay' as string]: c.delay,
-                ['--fall-duration' as string]: c.duration,
-                ['--drift-x' as string]: c.drift,
-                ['--spin' as string]: c.spin,
-              }}
-            />
-          ))}
+          {CHAOTIC_EXTRA_CONFETTI.map((c, idx) => {
+            const darkChaosColor =
+              idx % 4 === 0
+                ? '#A479A0'
+                : idx % 4 === 1
+                  ? '#8FA2C4'
+                  : idx % 4 === 2
+                    ? '#6E948A'
+                    : '#B8A88D';
+            return (
+              <span
+                key={`chaos-${idx}`}
+                className={`animate-sprinkle-fall absolute top-0 block ${
+                  dark
+                    ? 'border border-[#141A29]/60 opacity-40 shadow-[inset_0_1px_0_rgba(232,236,245,0.28)]'
+                    : 'border border-[#4A2F27]/20'
+                }`}
+                style={{
+                  left: c.left,
+                  width: `${c.width}px`,
+                  height: `${c.height}px`,
+                  backgroundColor: dark ? darkChaosColor : c.color,
+                  borderRadius: c.shape === 'pill' ? '9999px' : c.shape === 'square' ? '3px' : '2px',
+                  clipPath:
+                    c.shape === 'diamond'
+                      ? 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)'
+                      : undefined,
+                  ['--fall-delay' as string]: c.delay,
+                  ['--fall-duration' as string]: c.duration,
+                  ['--drift-x' as string]: c.drift,
+                  ['--spin' as string]: c.spin,
+                }}
+              />
+            );
+          })}
 
           {/* Floating whisk doodle — top left */}
           <svg

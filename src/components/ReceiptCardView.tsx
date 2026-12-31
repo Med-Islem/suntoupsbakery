@@ -161,10 +161,11 @@ export function ReceiptCardView({
               id={dessert.id}
               size={140}
               blink
+              dark={isDark}
               bites={bites}
               tossedSprinkles={tossedSprinkles}
               svgRef={svgRef}
-              className="relative z-10 h-32 w-32 dark:drop-shadow-[0_0_2px_rgba(216,220,230,0.38)]"
+              className="relative z-10 h-32 w-32 overflow-visible dark:drop-shadow-[0_0_2px_rgba(216,220,230,0.38)]"
             />
           </button>
           <h1 className="mt-2 font-display text-3xl font-bold text-[#4A2F27] dark:text-[#D8DCE6]">

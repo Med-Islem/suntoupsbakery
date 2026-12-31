@@ -1,5 +1,10 @@
 import { createContext, useContext, useId, type RefObject } from 'react';
 import { DESSERTS, type DessertId } from '../data/quizData';
+import {
+  DARK_SPRINKLE_STROKE,
+  getSprinkleColor,
+  pickSprinkleShape,
+} from '../utils/sprinkles';
 
 const SleepyContext = createContext(false);
 
@@ -253,6 +258,11 @@ export interface TossedSprinkle {
   v: number;
   rotate: number;
   color: string;
+  colorIndex?: number;
+  delayMs?: number;
+  dropY?: number;
+  swayX?: number;
+  spinStart?: number;
 }
 
 interface DessertArtProps {
@@ -261,6 +271,7 @@ interface DessertArtProps {
   className?: string;
   blink?: boolean;
   sleepy?: boolean;
+  dark?: boolean;
   label?: string;
   bites?: number;
   tossedSprinkles?: TossedSprinkle[];
@@ -269,27 +280,147 @@ interface DessertArtProps {
 
 /**
  * Exact edible surface zone (in 200x200 SVG coords) for each dessert's tossed sprinkles,
- * keeping them squarely on the frosting/top and off the face or empty background.
+ * keeping them squarely on the frosting/top and off the face, donut hole, or empty background.
  */
 const SPRINKLE_BOUNDS: Record<DessertId, { x: number; y: number; w: number; h: number }> = {
-  1: { x: 56, y: 58, w: 88, h: 48 },   // Cupcake frosting tiers
-  2: { x: 48, y: 79, w: 104, h: 17 },  // Tiramisu cocoa top
-  3: { x: 54, y: 60, w: 92, h: 36 },   // Cinnamon roll icing cap
-  4: { x: 50, y: 48, w: 100, h: 36 },  // Macaron upper shell
-  5: { x: 52, y: 48, w: 96, h: 40 },   // Cookie top half (above eyes)
-  6: { x: 54, y: 76, w: 92, h: 24 },   // Crème brûlée caramelized top
-  7: { x: 46, y: 44, w: 108, h: 54 },  // Donut glaze ring (hole masked out!)
-  8: { x: 58, y: 58, w: 84, h: 44 },   // Baklava diamond top
-  9: { x: 56, y: 60, w: 88, h: 36 },   // Marshmallow top dome
-  10: { x: 58, y: 68, w: 84, h: 26 },  // Cheesecake top wedge
-  11: { x: 52, y: 60, w: 96, h: 26 },  // Brownie fudge top
-  12: { x: 58, y: 76, w: 84, h: 20 },  // Pancake syrup top
-  13: { x: 58, y: 64, w: 84, h: 26 },  // Matcha roll sponge rim
-  14: { x: 56, y: 68, w: 88, h: 24 },  // Shortcake whipped cream top
-  15: { x: 54, y: 70, w: 92, h: 28 },  // Croissant golden ridge
-  16: { x: 58, y: 60, w: 84, h: 36 },  // Churros sugar shafts
-  17: { x: 54, y: 64, w: 92, h: 30 },  // Midnight waffle upper grid
+  1: { x: 58, y: 58, w: 84, h: 46 },   // Cupcake frosting tiers
+  2: { x: 48, y: 80, w: 104, h: 14 },  // Tiramisu cocoa top
+  3: { x: 56, y: 60, w: 88, h: 32 },   // Cinnamon roll icing cap
+  4: { x: 60, y: 47, w: 80, h: 13 },   // Macaron upper dome (safely above eyes at cy=70)
+  5: { x: 56, y: 50, w: 88, h: 34 },   // Cookie top half (above eyes at cy=104)
+  6: { x: 56, y: 76, w: 88, h: 24 },   // Crème brûlée caramelized top
+  7: { x: 50, y: 46, w: 100, h: 46 },  // Donut glaze ring (hole masked out!)
+  8: { x: 60, y: 58, w: 80, h: 42 },   // Baklava diamond top
+  9: { x: 58, y: 58, w: 84, h: 30 },   // Marshmallow top dome
+  10: { x: 68, y: 66, w: 72, h: 24 },  // Cheesecake top wedge
+  11: { x: 56, y: 62, w: 88, h: 22 },  // Brownie fudge top
+  12: { x: 58, y: 79, w: 84, h: 16 },  // Pancake syrup top
+  13: { x: 60, y: 68, w: 80, h: 22 },  // Matcha roll sponge rim
+  14: { x: 66, y: 66, w: 74, h: 22 },  // Shortcake whipped cream top
+  15: { x: 58, y: 72, w: 84, h: 20 },  // Croissant golden ridge (above eyes at cy=106)
+  16: { x: 56, y: 60, w: 88, h: 40 },  // Churros sugar shafts
+  17: { x: 56, y: 66, w: 88, h: 22 },  // Midnight waffle upper grid
 };
+
+function pointInTriangle(
+  px: number,
+  py: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+  cx: number,
+  cy: number
+): boolean {
+  const d1 = (px - bx) * (ay - by) - (ax - bx) * (py - by);
+  const d2 = (px - cx) * (by - cy) - (bx - cx) * (py - cy);
+  const d3 = (px - ax) * (cy - ay) - (cx - ax) * (py - ay);
+  const hasNeg = d1 < 0 || d2 < 0 || d3 < 0;
+  const hasPos = d1 > 0 || d2 > 0 || d3 > 0;
+  return !(hasNeg && hasPos);
+}
+
+/** Exact geometric hit test so tossed sprinkles always land strictly on edible frosting/top. */
+function isOnDessertSurface(id: DessertId, x: number, y: number): boolean {
+  switch (id) {
+    case 1: {
+      // Cupcake top dome or lower ruffled tier
+      const top = ((x - 100) / 33) ** 2 + ((y - 80) / 24) ** 2 <= 1 && y <= 84;
+      const mid = ((x - 100) / 46) ** 2 + ((y - 98) / 16) ** 2 <= 1 && y >= 81 && y <= 105;
+      return top || mid;
+    }
+    case 2:
+      return x >= 50 && x <= 150 && y >= 81 && y <= 93;
+    case 3:
+      return ((x - 100) / 43) ** 2 + ((y - 90) / 30) ** 2 <= 1 && y <= 92;
+    case 4:
+      return ((x - 100) / 42) ** 2 + ((y - 68) / 21) ** 2 <= 1 && y >= 47 && y <= 60;
+    case 5:
+      return Math.hypot(x - 100, y - 102) <= 53 && y <= 84;
+    case 6:
+      return ((x - 100) / 45) ** 2 + ((y - 88) / 11.5) ** 2 <= 1;
+    case 7: {
+      const outer = ((x - 100) / 51) ** 2 + ((y - 90) / 44) ** 2 <= 1 && y <= 92;
+      const hole = Math.hypot(x - 100, y - 96) >= 26.5;
+      return outer && hole;
+    }
+    case 8: {
+      // Diamond top (100,56)-(146,94)-(100,104)-(54,94)
+      const normX = Math.abs(x - 100) / 42;
+      if (y < 57 || y > 100) return false;
+      const t = y <= 92 ? (y - 57) / 35 : (100 - y) / 8;
+      return normX <= Math.max(0, t);
+    }
+    case 9:
+      return ((x - 100) / 44) ** 2 + ((y - 82) / 26) ** 2 <= 1 && y <= 88;
+    case 10:
+      return pointInTriangle(x, y, 60, 91, 126, 65, 146, 91);
+    case 11: {
+      if (y < 63 || y > 84) return false;
+      const halfW = 34 + ((y - 63) / 21) * 16;
+      return Math.abs(x - 100) <= halfW;
+    }
+    case 12:
+      return ((x - 100) / 45) ** 2 + ((y - 87) / 10) ** 2 <= 1;
+    case 13:
+      return ((x - 100) / 45) ** 2 + ((y - 92) / 28) ** 2 <= 1 && y <= 89;
+    case 14:
+      return pointInTriangle(x, y, 60, 88, 123, 64, 145, 88);
+    case 15:
+      return ((x - 100) / 46) ** 2 + ((y - 104) / 31) ** 2 <= 1 && y <= 91;
+    case 16: {
+      // Two tilted churro sticks (no sprinkles floating in the gap between them!)
+      const leftStick = (() => {
+        const dx = x - 69;
+        const dy = y - 106;
+        const ang = (10 * Math.PI) / 180;
+        const lx = dx * Math.cos(ang) - dy * Math.sin(ang);
+        const ly = dx * Math.sin(ang) + dy * Math.cos(ang);
+        return Math.abs(lx) <= 11 && ly >= -44 && ly <= -2;
+      })();
+      const rightStick = (() => {
+        const dx = x - 127;
+        const dy = y - 108;
+        const ang = (-10 * Math.PI) / 180;
+        const lx = dx * Math.cos(ang) - dy * Math.sin(ang);
+        const ly = dx * Math.sin(ang) + dy * Math.cos(ang);
+        return Math.abs(lx) <= 11 && ly >= -42 && ly <= -2;
+      })();
+      return leftStick || rightStick;
+    }
+    case 17:
+      return x >= 56 && x <= 144 && y >= 67 && y <= 88;
+  }
+}
+
+/** Samples a well-spaced normalized (u, v) sprinkle landing spot strictly inside this dessert's edible surface. */
+export function sampleSprinkleSpot(
+  id: DessertId,
+  existing: TossedSprinkle[] = []
+): { u: number; v: number } {
+  const zone = SPRINKLE_BOUNDS[id];
+  const minDist = id === 2 || id === 4 || id === 12 ? 9.5 : 11.5;
+
+  for (let attempt = 0; attempt < 42; attempt++) {
+    const u = Math.random();
+    const v = Math.random();
+    const x = zone.x + u * zone.w;
+    const y = zone.y + v * zone.h;
+    if (!isOnDessertSurface(id, x, y)) continue;
+
+    if (attempt < 28) {
+      const tooClose = existing.some((s) => {
+        const ex = zone.x + s.u * zone.w;
+        const ey = zone.y + s.v * zone.h;
+        return Math.hypot(x - ex, y - ey) < minDist;
+      });
+      if (tooClose) continue;
+    }
+    return { u, v };
+  }
+
+  return { u: 0.5 + (Math.random() - 0.5) * 0.3, v: 0.45 + (Math.random() - 0.5) * 0.2 };
+}
 
 function renderSprinkleClipShape(id: DessertId) {
   switch (id) {
@@ -507,6 +638,7 @@ export function DessertArt({
   className = '',
   blink = false,
   sleepy = false,
+  dark = false,
   label,
   bites = 0,
   tossedSprinkles = [],
@@ -1397,28 +1529,102 @@ export function DessertArt({
           </g>
         )}
 
-        {/* User-tossed sprinkles clipped strictly onto this dessert's edible surface */}
+        {/* User-tossed sprinkles fall onto exact valid surface spots (clipped for bites/donut hole only on settled PNGs) */}
         {tossedSprinkles.length > 0 && (
-          <g clipPath={`url(#${sprinkleClipId})`} aria-hidden="true">
+          <g clipPath={hasCutoutBites ? `url(#${sprinkleClipId})` : undefined} aria-hidden="true">
             {tossedSprinkles.map((s) => {
               const zone = SPRINKLE_BOUNDS[id];
               const sx = zone.x + s.u * zone.w;
               const sy = zone.y + s.v * zone.h;
+              const fill =
+                s.colorIndex !== undefined ? getSprinkleColor(s.colorIndex, dark) : s.color;
+              const stroke = dark ? DARK_SPRINKLE_STROKE : STROKE;
+              const shape = pickSprinkleShape(s.id, dark);
+              const animStyle = {
+                ['--sx0' as string]: `${(s.swayX ?? 0).toFixed(1)}px`,
+                ['--sy0' as string]: `${(-(s.dropY ?? 72)).toFixed(1)}px`,
+                ['--sr0' as string]: `${s.spinStart ?? -95}deg`,
+                ['--sr1' as string]: `${(s.id % 2 === 0 ? 12 : -12)}deg`,
+                ['--sr2' as string]: `${(s.id % 2 === 0 ? -6 : 6)}deg`,
+                ['--sdelay' as string]: `${s.delayMs ?? 0}ms`,
+                ['--sdur' as string]: '540ms',
+                transformBox: 'fill-box' as const,
+                transformOrigin: 'center center',
+              };
+              const shadowStyle = {
+                ['--sdelay' as string]: `${s.delayMs ?? 0}ms`,
+                ['--sdur' as string]: '540ms',
+                transformBox: 'fill-box' as const,
+                transformOrigin: 'center center',
+              };
+
               return (
-                <g
-                  key={s.id}
-                  transform={`translate(${sx.toFixed(1)} ${sy.toFixed(1)}) rotate(${s.rotate})`}
-                >
-                  <rect
-                    x="-5.5"
-                    y="-2.4"
-                    width="11"
-                    height="4.8"
-                    rx="2.4"
-                    fill={s.color}
-                    stroke={STROKE}
-                    strokeWidth="1.5"
+                <g key={s.id} transform={`translate(${sx.toFixed(1)} ${sy.toFixed(1)})`}>
+                  {/* Tiny soft shadow sitting right on the frosting */}
+                  <ellipse
+                    cx="0"
+                    cy={shape === 'pearl' ? 2.1 : 1.7}
+                    rx={shape === 'pearl' ? 3.2 : shape === 'star' ? 3.8 : 5.2}
+                    ry={shape === 'pearl' ? 1.5 : 1.7}
+                    fill={dark ? '#050811' : STROKE}
+                    className="animate-sprinkle-shadow"
+                    style={shadowStyle}
                   />
+                  {/* Gravity-falling animated wrapper */}
+                  <g className="animate-sprinkle-toss" style={animStyle}>
+                    <g transform={`rotate(${s.rotate})`}>
+                      {shape === 'star' ? (
+                        <path
+                          d="M0 -5.6 L1.5 -1.6 L5.6 0 L1.5 1.6 L0 5.6 L-1.5 1.6 L-5.6 0 L-1.5 -1.6 Z"
+                          fill={fill}
+                          stroke={stroke}
+                          strokeWidth="1.25"
+                          strokeLinejoin="round"
+                        />
+                      ) : shape === 'pearl' ? (
+                        <>
+                          <circle
+                            cx="0"
+                            cy="0"
+                            r="3.2"
+                            fill={fill}
+                            stroke={stroke}
+                            strokeWidth="1.35"
+                          />
+                          <circle
+                            cx="-1.05"
+                            cy="-1.05"
+                            r="0.95"
+                            fill={dark ? '#E8ECF5' : '#FFFBF2'}
+                            opacity={dark ? 0.72 : 0.68}
+                          />
+                        </>
+                      ) : (
+                        <>
+                          <rect
+                            x="-5.6"
+                            y="-2.4"
+                            width="11.2"
+                            height="4.8"
+                            rx="2.4"
+                            fill={fill}
+                            stroke={stroke}
+                            strokeWidth="1.35"
+                          />
+                          <line
+                            x1="-3.1"
+                            y1="-0.9"
+                            x2="2.6"
+                            y2="-0.9"
+                            stroke={dark ? '#E8ECF5' : '#FFFBF2'}
+                            strokeWidth="1.15"
+                            strokeLinecap="round"
+                            opacity={dark ? 0.48 : 0.45}
+                          />
+                        </>
+                      )}
+                    </g>
+                  </g>
                 </g>
               );
             })}

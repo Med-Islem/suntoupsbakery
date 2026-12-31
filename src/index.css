@@ -535,24 +535,75 @@ html.dark .chaos-tape {
   animation: speech-pop 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Extra tossed sprinkle landing animation */
+/* Realistic gravity-accelerated sprinkle drop with subtle flutter & landing bounce */
 @keyframes sprinkle-toss {
   0% {
     opacity: 0;
-    transform: translateY(-48px) scale(0.7) rotate(-40deg);
+    transform: translate3d(var(--sx0, 0px), var(--sy0, -78px), 0) rotate(var(--sr0, -110deg)) scale(0.86);
   }
-  60% {
+  12% {
     opacity: 1;
-    transform: translateY(3px) scale(1.08) rotate(var(--sr, 22deg));
+  }
+  58% {
+    opacity: 1;
+    transform: translate3d(calc(var(--sx0, 0px) * 0.2), 1.5px, 0) rotate(var(--sr1, 14deg)) scale(1.16, 0.8);
+  }
+  74% {
+    opacity: 1;
+    transform: translate3d(0px, -6px, 0) rotate(var(--sr2, -7deg)) scale(0.94, 1.08);
+  }
+  88% {
+    opacity: 1;
+    transform: translate3d(0px, 0.8px, 0) rotate(2deg) scale(1.04, 0.96);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1) rotate(var(--sr, 22deg));
+    transform: translate3d(0px, 0px, 0) rotate(0deg) scale(1, 1);
   }
 }
 
 .animate-sprinkle-toss {
-  animation: sprinkle-toss 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: sprinkle-toss var(--sdur, 560ms) cubic-bezier(0.32, 0.02, 0.58, 1) var(--sdelay, 0ms) both;
+}
+
+/* Soft radial sugar-dust puff at sprinkle tap point */
+@keyframes sugar-puff {
+  0% {
+    opacity: 0.72;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.9);
+  }
+}
+
+.animate-sugar-puff {
+  animation: sugar-puff 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Falling sprinkle shadow expands as it lands right on the surface */
+@keyframes sprinkle-shadow-land {
+  0% {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+  58% {
+    opacity: 0.28;
+    transform: scale(1.1);
+  }
+  74% {
+    opacity: 0.16;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 0.24;
+    transform: scale(1);
+  }
+}
+
+.animate-sprinkle-shadow {
+  animation: sprinkle-shadow-land var(--sdur, 560ms) cubic-bezier(0.32, 0.02, 0.58, 1) var(--sdelay, 0ms) both;
 }
 
 /* Cartoon bite crumbs falling away */
@@ -767,7 +818,8 @@ html.dark .chaos-tape {
   .animate-star-twinkle,
   .animate-confetti-burst,
   .animate-heart-burst,
-  .animate-crumb-fall {
+  .animate-crumb-fall,
+  .animate-sugar-puff {
     animation: none !important;
   }
 
@@ -777,7 +829,8 @@ html.dark .chaos-tape {
   .animate-steam-puff,
   .animate-chaos-flour,
   .animate-chaos-spark,
-  .animate-crumb-fall {
+  .animate-crumb-fall,
+  .animate-sugar-puff {
     opacity: 0 !important;
   }
 
@@ -801,7 +854,8 @@ html.dark .chaos-tape {
   .animate-ding-pop,
   .animate-dessert-jump,
   .animate-speech-pop,
-  .animate-sprinkle-toss {
+  .animate-sprinkle-toss,
+  .animate-sprinkle-shadow {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     opacity: 1 !important;

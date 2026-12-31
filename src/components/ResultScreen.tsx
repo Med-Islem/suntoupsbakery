@@ -39,7 +39,13 @@ import { BakeTreatModal } from './BakeTreatModal';
 import { CardPatternLayer, CornerMotif } from './CardThemeDecor';
 import { ChefKittyArt, ChefKittyStamp } from './ChefKittyStamp';
 import { ConfettiBurst } from './ConfettiBurst';
-import { DESSERT_CRUMB_COLORS, DessertArt, type TossedSprinkle } from './DessertArt';
+import {
+  DESSERT_CRUMB_COLORS,
+  DessertArt,
+  sampleSprinkleSpot,
+  type TossedSprinkle,
+} from './DessertArt';
+import { getSprinkleColor } from '../utils/sprinkles';
 import { DisplayCaseModal } from './DisplayCaseModal';
 import { FriendCompareCard } from './FriendCompareCard';
 import {
@@ -59,8 +65,6 @@ interface ResultScreenProps {
   onRestart: () => void;
   onHome: () => void;
 }
-
-const SPRINKLE_COLORS = ['#F2B8A8', '#C7D6B0', '#D99A5B', '#F8E7C4', '#E68A7B'];
 
 const CRUMB_VECTORS = [
   { x: '-16px', s: 7 },
@@ -167,17 +171,28 @@ export function ResultScreen({
       : t.ribbonDefaultCozy;
 
   const handleTossSprinkles = () => {
-    const batch: TossedSprinkle[] = Array.from({ length: 6 }).map((_, i) => {
-      sprinkleCounterRef.current += 1;
-      return {
-        id: sprinkleCounterRef.current,
-        u: 0.08 + Math.random() * 0.84,
-        v: 0.1 + Math.random() * 0.8,
-        rotate: Math.round(-75 + Math.random() * 150),
-        color: SPRINKLE_COLORS[(sprinkleCounterRef.current + i) % SPRINKLE_COLORS.length],
-      };
+    setTossedSprinkles((prev) => {
+      const next = [...prev.slice(-24)];
+      for (let i = 0; i < 6; i++) {
+        sprinkleCounterRef.current += 1;
+        const idNum = sprinkleCounterRef.current;
+        const spot = sampleSprinkleSpot(dessert.id, next);
+        const colorIndex = (idNum + i) % 6;
+        next.push({
+          id: idNum,
+          u: spot.u,
+          v: spot.v,
+          rotate: Math.round(-78 + Math.random() * 156),
+          color: getSprinkleColor(colorIndex, isDark),
+          colorIndex,
+          delayMs: i * 52,
+          dropY: 64 + Math.random() * 34,
+          swayX: (Math.random() - 0.5) * 26,
+          spinStart: Math.round((Math.random() > 0.5 ? 1 : -1) * (80 + Math.random() * 90)),
+        });
+      }
+      return next;
     });
-    setTossedSprinkles((prev) => [...prev.slice(-24), ...batch]);
     setHopKey((k) => k + 1);
     bakeryAudio.playSprinkle();
   };
@@ -713,10 +728,11 @@ export function ResultScreen({
                     id={dessert.id}
                     size={220}
                     blink
+                    dark={isDark}
                     bites={bites}
                     tossedSprinkles={tossedSprinkles}
                     svgRef={dessertSvgRef}
-                    className="h-46 w-46 sm:h-54 sm:w-54 drop-shadow-[0_12px_16px_rgba(74,47,39,0.16)] dark:drop-shadow-[0_0_2px_rgba(216,220,230,0.38)]"
+                    className="h-46 w-46 sm:h-54 sm:w-54 overflow-visible drop-shadow-[0_12px_16px_rgba(74,47,39,0.16)] dark:drop-shadow-[0_0_2px_rgba(216,220,230,0.38)]"
                   />
                 </div>
               </button>

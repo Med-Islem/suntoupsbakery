@@ -9,6 +9,11 @@ import {
 } from '../utils/stickerBook';
 import { ChefKittyArt } from './ChefKittyStamp';
 import { ToppingArt } from './PairingArt';
+import {
+  DARK_SPRINKLE_STROKE,
+  getSprinkleColor,
+  pickSprinkleShape,
+} from '../utils/sprinkles';
 
 interface BakeTreatModalProps {
   onClose: () => void;
@@ -20,10 +25,21 @@ type BakeOutcome = 'golden' | 'early' | 'late';
 
 interface DroppedSprinkle {
   id: number;
-  x: number;
-  y: number;
+  /** Exact SVG coordinates inside viewBox 0..176 on the circular cookie (center 88,88 r<=55) */
+  cx: number;
+  cy: number;
   rotate: number;
-  color: string;
+  colorIndex: number;
+  delayMs: number;
+  dropY: number;
+  swayX: number;
+  spinStart: number;
+}
+
+interface TapPuff {
+  id: number;
+  xPct: number;
+  yPct: number;
 }
 
 const TOTAL_GAME_MS = 10000;
@@ -31,7 +47,122 @@ const STIR_GOAL = 6;
 const SPRINKLE_GOAL = 5;
 const SWEET_MIN = 52;
 const SWEET_MAX = 76;
-const SPRINKLE_COLORS = ['#F2B8A8', '#C7D6B0', '#E8BA7E', '#F8E7C4', '#9EB37E', '#DCBA87'];
+const COOKIE_CENTER = 88;
+const COOKIE_SAFE_RADIUS = 55; // Cookie r=66 minus sprinkle size & rim padding
+
+function clampInsideCookie(x: number, y: number, maxRadius = COOKIE_SAFE_RADIUS): { cx: number; cy: number } {
+  const dx = x - COOKIE_CENTER;
+  const dy = y - COOKIE_CENTER;
+  const dist = Math.hypot(dx, dy);
+  if (dist <= maxRadius || dist === 0) return { cx: x, cy: y };
+  const ratio = maxRadius / dist;
+  return { cx: COOKIE_CENTER + dx * ratio, cy: COOKIE_CENTER + dy * ratio };
+}
+
+function hitsCookieFace(cx: number, cy: number): boolean {
+  const leftEye = Math.hypot(cx - 62, cy - 70) < 12;
+  const rightEye = Math.hypot(cx - 114, cy - 70) < 12;
+  const mouth = Math.hypot(cx - 88, cy - 84) < 13;
+  return leftEye || rightEye || mouth;
+}
+
+function renderCookieSprinkles(sprinkles: DroppedSprinkle[], dark: boolean, animated: boolean) {
+  const stroke = dark ? DARK_SPRINKLE_STROKE : '#4A2F27';
+  const shine = dark ? '#E8ECF5' : '#FFFBF2';
+
+  return (
+    <g aria-hidden="true">
+      {sprinkles.map((s) => {
+        const fill = getSprinkleColor(s.colorIndex, dark);
+        const shape = pickSprinkleShape(s.id, dark);
+        const animStyle = animated
+          ? {
+              ['--sx0' as string]: `${s.swayX.toFixed(1)}px`,
+              ['--sy0' as string]: `${(-s.dropY).toFixed(1)}px`,
+              ['--sr0' as string]: `${s.spinStart}deg`,
+              ['--sr1' as string]: `${s.id % 2 === 0 ? 12 : -12}deg`,
+              ['--sr2' as string]: `${s.id % 2 === 0 ? -6 : 6}deg`,
+              ['--sdelay' as string]: `${s.delayMs}ms`,
+              ['--sdur' as string]: '520ms',
+              transformBox: 'fill-box' as const,
+              transformOrigin: 'center center',
+            }
+          : undefined;
+        const shadowStyle = animated
+          ? {
+              ['--sdelay' as string]: `${s.delayMs}ms`,
+              ['--sdur' as string]: '520ms',
+              transformBox: 'fill-box' as const,
+              transformOrigin: 'center center',
+            }
+          : undefined;
+
+        return (
+          <g key={s.id} transform={`translate(${s.cx.toFixed(1)} ${s.cy.toFixed(1)})`}>
+            {/* Soft resting shadow right on the cookie */}
+            <ellipse
+              cx="0"
+              cy={shape === 'pearl' ? 2.6 : 2.1}
+              rx={shape === 'pearl' ? 4.2 : shape === 'star' ? 4.8 : 6.6}
+              ry={shape === 'pearl' ? 2.0 : 2.2}
+              fill={dark ? '#050811' : '#4A2F27'}
+              opacity={animated ? undefined : 0.24}
+              className={animated ? 'animate-sprinkle-shadow' : undefined}
+              style={shadowStyle}
+            />
+            <g className={animated ? 'animate-sprinkle-toss' : undefined} style={animStyle}>
+              <g transform={`rotate(${s.rotate})`}>
+                {shape === 'star' ? (
+                  <path
+                    d="M0 -7.2 L2 -2 L7.2 0 L2 2 L0 7.2 L-2 2 L-7.2 0 L-2 -2 Z"
+                    fill={fill}
+                    stroke={stroke}
+                    strokeWidth="1.8"
+                    strokeLinejoin="round"
+                  />
+                ) : shape === 'pearl' ? (
+                  <>
+                    <circle cx="0" cy="0" r="4.3" fill={fill} stroke={stroke} strokeWidth="1.9" />
+                    <circle
+                      cx="-1.4"
+                      cy="-1.4"
+                      r="1.3"
+                      fill={shine}
+                      opacity={dark ? 0.72 : 0.7}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <rect
+                      x="-7.4"
+                      y="-3.2"
+                      width="14.8"
+                      height="6.4"
+                      rx="3.2"
+                      fill={fill}
+                      stroke={stroke}
+                      strokeWidth="1.9"
+                    />
+                    <line
+                      x1="-4"
+                      y1="-1.2"
+                      x2="3.4"
+                      y2="-1.2"
+                      stroke={shine}
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      opacity={dark ? 0.52 : 0.48}
+                    />
+                  </>
+                )}
+              </g>
+            </g>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
 
 export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps) {
   const { t, isDark, getToppingOptions } = useAppPreferences();
@@ -39,6 +170,7 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
   const [stirCount, setStirCount] = useState(0);
   const [stirBurst, setStirBurst] = useState(0);
   const [sprinkles, setSprinkles] = useState<DroppedSprinkle[]>([]);
+  const [tapPuffs, setTapPuffs] = useState<TapPuff[]>([]);
   const [sprinkleTaps, setSprinkleTaps] = useState(0);
   const [needlePos, setNeedlePos] = useState(10);
   const [remainingMs, setRemainingMs] = useState(TOTAL_GAME_MS);
@@ -89,6 +221,7 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
     setStirCount(0);
     setStirBurst(0);
     setSprinkles([]);
+    setTapPuffs([]);
     setSprinkleTaps(0);
     setNeedlePos(6);
     setRemainingMs(TOTAL_GAME_MS);
@@ -116,21 +249,56 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
   }, [phase]);
 
   const addSprinkleAt = useCallback(
-    (normX: number, normY: number) => {
+    (normX: number, normY: number, isButtonDrop = false) => {
       if (phase !== 'sprinkle') return;
+      const targetSvg = clampInsideCookie((normX / 100) * 176, (normY / 100) * 176, COOKIE_SAFE_RADIUS - 3);
+
+      // Gentle radial scatter centered right on the player's tap point (or avoiding the face for button drops)
       const batch: DroppedSprinkle[] = Array.from({ length: 4 }).map((_, i) => {
         sprinkleIdRef.current += 1;
-        const jx = (Math.random() - 0.5) * 18;
-        const jy = (Math.random() - 0.5) * 18;
+        const idNum = sprinkleIdRef.current;
+
+        let cx = targetSvg.cx;
+        let cy = targetSvg.cy;
+        for (let attempt = 0; attempt < 18; attempt++) {
+          if (isButtonDrop) {
+            const ang = Math.random() * Math.PI * 2;
+            const rad = Math.sqrt(Math.random()) * (COOKIE_SAFE_RADIUS - 2);
+            cx = COOKIE_CENTER + Math.cos(ang) * rad;
+            cy = COOKIE_CENTER + Math.sin(ang) * rad;
+            if (!hitsCookieFace(cx, cy)) break;
+          } else {
+            const ang = (i / 4) * Math.PI * 2 + (Math.random() - 0.5) * 1.1;
+            const rad = 4 + Math.random() * 14;
+            const clamped = clampInsideCookie(targetSvg.cx + Math.cos(ang) * rad, targetSvg.cy + Math.sin(ang) * rad);
+            cx = clamped.cx;
+            cy = clamped.cy;
+            break;
+          }
+        }
+
         return {
-          id: sprinkleIdRef.current,
-          x: Math.min(82, Math.max(18, normX + jx)),
-          y: Math.min(80, Math.max(20, normY + jy)),
-          rotate: Math.round(-75 + Math.random() * 150),
-          color: SPRINKLE_COLORS[(sprinkleIdRef.current + i) % SPRINKLE_COLORS.length],
+          id: idNum,
+          cx,
+          cy,
+          rotate: Math.round(-78 + Math.random() * 156),
+          colorIndex: (idNum + i) % 6,
+          delayMs: i * 48,
+          dropY: 56 + Math.random() * 28,
+          swayX: (Math.random() - 0.5) * 20,
+          spinStart: Math.round((Math.random() > 0.5 ? 1 : -1) * (75 + Math.random() * 85)),
         };
       });
-      setSprinkles((prev) => [...prev.slice(-28), ...batch]);
+
+      const puffId = sprinkleIdRef.current;
+      const puffX = (targetSvg.cx / 176) * 100;
+      const puffY = (targetSvg.cy / 176) * 100;
+      setTapPuffs((prev) => [...prev.slice(-4), { id: puffId, xPct: puffX, yPct: puffY }]);
+      window.setTimeout(() => {
+        setTapPuffs((prev) => prev.filter((p) => p.id !== puffId));
+      }, 450);
+
+      setSprinkles((prev) => [...prev.slice(-24), ...batch]);
       bakeryAudio.playSprinkle();
 
       setSprinkleTaps((prev) => {
@@ -142,7 +310,7 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
               setPhase('oven');
               bakeryAudio.playPop();
             }
-          }, 220);
+          }, 580);
         }
         return next;
       });
@@ -154,7 +322,7 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
     const rect = event.currentTarget.getBoundingClientRect();
     const nx = ((event.clientX - rect.left) / rect.width) * 100;
     const ny = ((event.clientY - rect.top) / rect.height) * 100;
-    addSprinkleAt(nx, ny);
+    addSprinkleAt(nx, ny, false);
   };
 
   const handlePullOven = useCallback(() => {
@@ -225,7 +393,7 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
         event.preventDefault();
         if (phase === 'intro') handleStart();
         else if (phase === 'stir') handleStir();
-        else if (phase === 'sprinkle') addSprinkleAt(30 + Math.random() * 40, 30 + Math.random() * 40);
+        else if (phase === 'sprinkle') addSprinkleAt(50, 50, true);
         else if (phase === 'oven') handlePullOven();
       }
     };
@@ -443,6 +611,7 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
                 height="176"
                 viewBox="0 0 176 176"
                 fill="none"
+                className="overflow-visible"
                 aria-hidden="true"
               >
                 <circle
@@ -450,7 +619,7 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
                   cy="88"
                   r="66"
                   fill="#E8BA7E"
-                  stroke="#4A2F27"
+                  stroke={isDark ? '#141A29' : '#4A2F27'}
                   strokeWidth="4.5"
                 />
                 <circle cx="62" cy="70" r="6" fill="#4A2F27" />
@@ -465,20 +634,17 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
                 />
                 <ellipse cx="52" cy="82" rx="7" ry="4" fill="#F2B8A8" opacity="0.72" />
                 <ellipse cx="124" cy="82" rx="7" ry="4" fill="#F2B8A8" opacity="0.72" />
+                {/* Realistic gravity-falling sprinkles locked inside cookie coordinates */}
+                {renderCookieSprinkles(sprinkles, isDark, true)}
               </svg>
 
-              {/* Placed sprinkles */}
+              {/* Soft tap-spot sugar puff feedback */}
               <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-                {sprinkles.map((s) => (
+                {tapPuffs.map((p) => (
                   <span
-                    key={s.id}
-                    className="animate-speech-pop absolute block h-2.5 w-5 rounded-full border border-[#4A2F27]/70"
-                    style={{
-                      left: `${s.x}%`,
-                      top: `${s.y}%`,
-                      backgroundColor: s.color,
-                      transform: `translate(-50%, -50%) rotate(${s.rotate}deg)`,
-                    }}
+                    key={p.id}
+                    className="animate-sugar-puff absolute block h-8 w-8 rounded-full border-2 border-[#FFFBF2]/80 bg-[#F8E7C4]/35 dark:border-[#C5D0E4]/70 dark:bg-[#8FA2C4]/25"
+                    style={{ left: `${p.xPct}%`, top: `${p.yPct}%` }}
                   />
                 ))}
               </div>
@@ -499,7 +665,7 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
 
             <button
               type="button"
-              onClick={() => addSprinkleAt(28 + Math.random() * 44, 28 + Math.random() * 44)}
+              onClick={() => addSprinkleAt(50, 50, true)}
               className="jelly-btn shadow-bakery-press mt-4 cursor-pointer rounded-full border-[3px] border-[#4A2F27] bg-[#C7D6B0] px-8 py-2.5 font-display text-lg font-bold text-[#4A2F27] hover:bg-[#D5E1C2] dark:border-[#0B0F1A] dark:bg-[#2F433D] dark:hover:bg-[#39514A] dark:text-[#D1E3DC]"
             >
               {t.miniSprinkleBtn} ({Math.min(sprinkleTaps, SPRINKLE_GOAL)}/{SPRINKLE_GOAL})
@@ -519,7 +685,13 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
               <div
                 className="flex h-full w-full items-center justify-center rounded-2xl border-2 border-[#4A2F27]/60 transition-colors"
                 style={{
-                  backgroundColor: inSweetSpot ? '#F7D388' : '#E5AE70',
+                  backgroundColor: isDark
+                    ? inSweetSpot
+                      ? '#9C8260'
+                      : '#5E4D42'
+                    : inSweetSpot
+                      ? '#F7D388'
+                      : '#E5AE70',
                 }}
               >
                 <div className="relative h-24 w-24">
@@ -529,7 +701,7 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
                       cy="88"
                       r="66"
                       fill={needlePos > SWEET_MAX ? '#C78A52' : inSweetSpot ? '#E8BA7E' : '#F3DAB2'}
-                      stroke="#4A2F27"
+                      stroke={isDark ? '#141A29' : '#4A2F27'}
                       strokeWidth="6"
                     />
                     <circle cx="62" cy="70" r="7" fill="#4A2F27" />
@@ -540,25 +712,12 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
                       strokeWidth="5"
                       strokeLinecap="round"
                     />
+                    {renderCookieSprinkles(sprinkles.slice(-24), isDark, false)}
                   </svg>
-                  <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-                    {sprinkles.slice(0, 14).map((s) => (
-                      <span
-                        key={s.id}
-                        className="absolute block h-1.5 w-3 rounded-full border border-[#4A2F27]/60"
-                        style={{
-                          left: `${s.x}%`,
-                          top: `${s.y}%`,
-                          backgroundColor: s.color,
-                          transform: `translate(-50%, -50%) rotate(${s.rotate}deg)`,
-                        }}
-                      />
-                    ))}
-                  </div>
                 </div>
               </div>
               {inSweetSpot && (
-                <span className="animate-speech-pop absolute -top-3 rounded-full border-2 border-[#4A2F27] bg-[#F2C87B] px-3 py-0.5 font-display text-xs font-bold text-[#4A2F27] shadow-bakery-sm">
+                <span className="animate-speech-pop absolute -top-3 rounded-full border-2 border-[#4A2F27] bg-[#F2C87B] px-3 py-0.5 font-display text-xs font-bold text-[#4A2F27] shadow-bakery-sm dark:border-[#0B0F1A] dark:bg-[#B8A88D] dark:text-[#131926]">
                   {t.miniSweetSpot}
                 </span>
               )}
@@ -630,24 +789,11 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
                   />
                   <ellipse cx="52" cy="82" rx="7.5" ry="4.2" fill="#F2B8A8" opacity="0.78" />
                   <ellipse cx="124" cy="82" rx="7.5" ry="4.2" fill="#F2B8A8" opacity="0.78" />
+                  {renderCookieSprinkles(sprinkles.slice(-24), isDark, false)}
                 </svg>
-                <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-                  {sprinkles.slice(0, 16).map((s) => (
-                    <span
-                      key={s.id}
-                      className="absolute block h-2 w-3.5 rounded-full border border-[#4A2F27]/60"
-                      style={{
-                        left: `${s.x}%`,
-                        top: `${s.y}%`,
-                        backgroundColor: s.color,
-                        transform: `translate(-50%, -50%) rotate(${s.rotate}deg)`,
-                      }}
-                    />
-                  ))}
-                </div>
               </div>
               {outcome === 'golden' && (
-                <span className="animate-speech-pop absolute -top-2 -end-2 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#4A2F27] bg-[#F2C87B] text-[#4A2F27] shadow-bakery-sm">
+                <span className="animate-speech-pop absolute -top-2 -end-2 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#4A2F27] bg-[#F2C87B] text-[#4A2F27] shadow-bakery-sm dark:border-[#0B0F1A] dark:bg-[#B8A88D] dark:text-[#131926]">
                   <Award className="h-5 w-5" aria-hidden="true" />
                 </span>
               )}

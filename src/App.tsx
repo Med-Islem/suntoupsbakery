@@ -132,6 +132,24 @@ export default function App() {
   const answeredCount = Object.keys(answers).length;
   const isChaotic = mode === 'chaotic';
 
+  // Warn before accidental page refresh/close when progress or result would be lost
+  useEffect(() => {
+    const hasProgressToProtect =
+      (screen === 'quiz' && answeredCount > 0) ||
+      screen === 'baking' ||
+      screen === 'result';
+
+    if (!hasProgressToProtect) return;
+
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [screen, answeredCount]);
+
   // Keep shuffled order stable even when user switches EN <-> AR mid-question!
   const orderedOptions = activeQuestion
     ? (optionOrder[activeQuestion.id]

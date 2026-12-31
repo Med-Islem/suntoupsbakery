@@ -15,7 +15,7 @@ const CHAOTIC_TILTS = [-14, 11, -7, 16, -12, 9, -15, 13, -8, 15, -10, 12, -16, 8
  * Slightly tilted and extra-bouncy in Chaotic mode!
  */
 export function BakingTrayProgress({ total, filled, chaotic = false }: BakingTrayProgressProps) {
-  const { t } = useAppPreferences();
+  const { t, isDark } = useAppPreferences();
   const [squishCounts, setSquishCounts] = useState<Record<number, number>>({});
 
   const handleCookieSquish = (idx: number) => {
@@ -50,7 +50,7 @@ export function BakingTrayProgress({ total, filled, chaotic = false }: BakingTra
 
       {/* Metal baking tray rim (single compact row even on mobile so answers stay on screen) */}
       <div
-        className={`relative rounded-2xl border-[2.5px] sm:border-[3px] border-[#4A2F27] p-1 sm:p-1.5 shadow-bakery-sm transition-transform duration-300 dark:border-[#364461] ${
+        className={`relative rounded-2xl border-[2.5px] sm:border-[3px] border-[#4A2F27] p-1 sm:p-1.5 shadow-bakery-sm transition-transform duration-300 dark:border-[#556788] ${
           chaotic ? 'bg-[#E3B59B] dark:bg-[#2B2030] -rotate-[0.5deg]' : 'bg-[#D8C1A1] dark:bg-[#1A2233]'
         }`}
       >
@@ -66,6 +66,20 @@ export function BakingTrayProgress({ total, filled, chaotic = false }: BakingTra
             const isNewest = idx === filled - 1;
             const squishKey = squishCounts[idx] ?? 0;
             const tiltDeg = chaotic ? CHAOTIC_TILTS[idx % CHAOTIC_TILTS.length] : 0;
+            const isNightStarCookie = isDark && idx % 4 === 3;
+            const cookieFill = isDark
+              ? isNightStarCookie
+                ? chaotic
+                  ? '#8B6B8A'
+                  : '#8FA2C4'
+                : chaotic && idx % 3 === 0
+                  ? '#9B7888'
+                  : '#A69278'
+              : chaotic && idx % 3 === 0
+                ? '#E69F7B'
+                : '#D99A5B';
+            const cookieStroke = isDark ? '#141A29' : '#4A2F27';
+            const chipFill = isDark ? (chaotic ? '#241A2B' : '#1E2538') : '#4A2F27';
 
             return (
               <div
@@ -103,14 +117,31 @@ export function BakingTrayProgress({ total, filled, chaotic = false }: BakingTra
                         cx="14"
                         cy="14"
                         r="11.5"
-                        fill={chaotic && idx % 3 === 0 ? '#E69F7B' : '#D99A5B'}
-                        stroke="#4A2F27"
+                        fill={cookieFill}
+                        stroke={cookieStroke}
                         strokeWidth="2.4"
                       />
-                      <circle cx="10" cy="10.5" r="1.9" fill="#4A2F27" />
-                      <circle cx="17.5" cy="10" r="1.7" fill="#4A2F27" />
-                      <circle cx="14" cy="16.5" r="2" fill="#4A2F27" />
-                      <circle cx="9.5" cy="17.5" r="1.4" fill="#4A2F27" />
+                      {isNightStarCookie ? (
+                        <>
+                          <path
+                            d="M14 7.2 L15.9 12.1 L20.8 14 L15.9 15.9 L14 20.8 L12.1 15.9 L7.2 14 L12.1 12.1 Z"
+                            fill={chaotic ? '#B8A88D' : '#E8DFC8'}
+                            stroke={cookieStroke}
+                            strokeWidth="1.2"
+                            strokeLinejoin="round"
+                          />
+                        </>
+                      ) : (
+                        <>
+                          <circle cx="10" cy="10.5" r="1.9" fill={chipFill} />
+                          <circle cx="17.5" cy="10" r="1.7" fill={chipFill} />
+                          <circle cx="14" cy="16.5" r="2" fill={chipFill} />
+                          <circle cx="9.5" cy="17.5" r="1.4" fill={chipFill} />
+                          {isDark && (
+                            <circle cx="10.2" cy="7.2" r="1.1" fill="#E8DFC8" opacity="0.55" />
+                          )}
+                        </>
+                      )}
                     </svg>
                   </button>
                 )}

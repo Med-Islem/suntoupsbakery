@@ -14,7 +14,7 @@ function getDailyFortuneIndex(length: number): number {
 }
 
 export function FortuneCookieModal({ onClose }: FortuneCookieModalProps) {
-  const { t, getFortuneCookies } = useAppPreferences();
+  const { t, isDark, getFortuneCookies } = useAppPreferences();
   const fortunes = getFortuneCookies();
   const [cracked, setCracked] = useState(false);
   const [fortuneIdx, setFortuneIdx] = useState<number>(() => getDailyFortuneIndex(fortunes.length));
@@ -102,30 +102,84 @@ export function FortuneCookieModal({ onClose }: FortuneCookieModalProps) {
               className={cracked ? 'animate-chosen-bounce h-28 w-44 sm:h-32 sm:w-48' : 'animate-mascot-breathe h-28 w-44 sm:h-32 sm:w-48'}
               aria-hidden="true"
             >
-              <ellipse cx="98" cy="112" rx="68" ry="10" fill="#4A2F27" opacity="0.16" />
+              <ellipse
+                cx="98"
+                cy="112"
+                rx="68"
+                ry="10"
+                fill={isDark ? '#050811' : '#4A2F27'}
+                opacity={isDark ? '0.45' : '0.16'}
+              />
 
               {!cracked ? (
                 <g>
                   <path
                     d="M28 76 C28 32 72 18 98 20 C124 18 168 32 168 76 C168 96 146 106 126 98 C110 92 106 72 98 70 C90 72 86 92 70 98 C50 106 28 96 28 76 Z"
-                    fill="#E3A864"
-                    stroke="#4A2F27"
+                    fill={isDark ? '#B59B78' : '#E3A864'}
+                    stroke={isDark ? '#141A29' : '#4A2F27'}
                     strokeWidth="4.2"
                     strokeLinejoin="round"
                   />
                   <path
                     d="M62 72 C74 52 122 52 134 72"
-                    stroke="#B87638"
+                    stroke={isDark ? '#7E684B' : '#B87638'}
                     strokeWidth="3.6"
                     strokeLinecap="round"
                     fill="none"
                   />
-                  <path d="M52 44 C66 34 86 30 102 31" stroke="#FFFBF2" strokeWidth="4" strokeLinecap="round" opacity="0.58" />
-                  <circle cx="80" cy="64" r="3.4" fill="#4A2F27" />
-                  <circle cx="116" cy="64" r="3.4" fill="#4A2F27" />
-                  <ellipse cx="70" cy="70" rx="5.5" ry="3.2" fill="#F2B8A8" opacity="0.88" />
-                  <ellipse cx="126" cy="70" rx="5.5" ry="3.2" fill="#F2B8A8" opacity="0.88" />
-                  <path d="M93 66 Q98 71 103 66" stroke="#4A2F27" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+                  <path
+                    d="M52 44 C66 34 86 30 102 31"
+                    stroke={isDark ? '#E8DFC8' : '#FFFBF2'}
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    opacity={isDark ? '0.36' : '0.58'}
+                  />
+                  {isDark ? (
+                    <>
+                      <path
+                        d="M75 64 Q80 68 85 64"
+                        stroke="#141A29"
+                        strokeWidth="2.8"
+                        strokeLinecap="round"
+                        fill="none"
+                      />
+                      <path
+                        d="M111 64 Q116 68 121 64"
+                        stroke="#141A29"
+                        strokeWidth="2.8"
+                        strokeLinecap="round"
+                        fill="none"
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <circle cx="80" cy="64" r="3.4" fill="#4A2F27" />
+                      <circle cx="116" cy="64" r="3.4" fill="#4A2F27" />
+                    </>
+                  )}
+                  <ellipse
+                    cx="70"
+                    cy="70"
+                    rx="5.5"
+                    ry="3.2"
+                    fill={isDark ? '#B88B96' : '#F2B8A8'}
+                    opacity={isDark ? '0.68' : '0.88'}
+                  />
+                  <ellipse
+                    cx="126"
+                    cy="70"
+                    rx="5.5"
+                    ry="3.2"
+                    fill={isDark ? '#B88B96' : '#F2B8A8'}
+                    opacity={isDark ? '0.68' : '0.88'}
+                  />
+                  <path
+                    d="M93 66 Q98 71 103 66"
+                    stroke={isDark ? '#141A29' : '#4A2F27'}
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
                 </g>
               ) : (
                 <g>
@@ -135,39 +189,90 @@ export function FortuneCookieModal({ onClose }: FortuneCookieModalProps) {
                     width="84"
                     height="56"
                     rx="6"
-                    fill="#FFFBF2"
-                    stroke="#4A2F27"
+                    fill={isDark ? '#1E2638' : '#FFFBF2'}
+                    stroke={isDark ? '#556788' : '#4A2F27'}
                     strokeWidth="3"
                     transform="rotate(-4 98 44)"
                   />
-                  <line x1="70" y1="36" x2="124" y2="33" stroke="#E68A7B" strokeWidth="2.4" strokeLinecap="round" opacity="0.7" />
-                  <line x1="74" y1="48" x2="120" y2="45" stroke="#D99A5B" strokeWidth="2.4" strokeLinecap="round" opacity="0.7" />
+                  <line
+                    x1="70"
+                    y1="36"
+                    x2="124"
+                    y2="33"
+                    stroke={isDark ? '#B88B96' : '#E68A7B'}
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    opacity="0.7"
+                  />
+                  <line
+                    x1="74"
+                    y1="48"
+                    x2="120"
+                    y2="45"
+                    stroke={isDark ? '#B8A88D' : '#D99A5B'}
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    opacity="0.7"
+                  />
 
                   <g transform="rotate(-20 56 80)">
                     <path
                       d="M18 82 C18 46 56 38 78 58 C88 68 82 94 64 102 C44 108 18 100 18 82 Z"
-                      fill="#E3A864"
-                      stroke="#4A2F27"
+                      fill={isDark ? '#B59B78' : '#E3A864'}
+                      stroke={isDark ? '#141A29' : '#4A2F27'}
                       strokeWidth="4"
                       strokeLinejoin="round"
                     />
-                    <path d="M36 58 Q50 50 64 56" stroke="#FFFBF2" strokeWidth="3.2" strokeLinecap="round" opacity="0.55" />
+                    <path
+                      d="M36 58 Q50 50 64 56"
+                      stroke={isDark ? '#E8DFC8' : '#FFFBF2'}
+                      strokeWidth="3.2"
+                      strokeLinecap="round"
+                      opacity={isDark ? '0.34' : '0.55'}
+                    />
                   </g>
 
                   <g transform="rotate(20 140 80)">
                     <path
                       d="M178 82 C178 46 140 38 118 58 C108 68 114 94 132 102 C152 108 178 100 178 82 Z"
-                      fill="#E3A864"
-                      stroke="#4A2F27"
+                      fill={isDark ? '#B59B78' : '#E3A864'}
+                      stroke={isDark ? '#141A29' : '#4A2F27'}
                       strokeWidth="4"
                       strokeLinejoin="round"
                     />
-                    <path d="M132 56 Q146 50 160 58" stroke="#FFFBF2" strokeWidth="3.2" strokeLinecap="round" opacity="0.55" />
+                    <path
+                      d="M132 56 Q146 50 160 58"
+                      stroke={isDark ? '#E8DFC8' : '#FFFBF2'}
+                      strokeWidth="3.2"
+                      strokeLinecap="round"
+                      opacity={isDark ? '0.34' : '0.55'}
+                    />
                   </g>
 
-                  <circle cx="96" cy="100" r="3.2" fill="#F2C87B" stroke="#4A2F27" strokeWidth="1.6" />
-                  <circle cx="110" cy="106" r="2.6" fill="#E3A864" stroke="#4A2F27" strokeWidth="1.4" />
-                  <circle cx="84" cy="107" r="2.2" fill="#F2B8A8" stroke="#4A2F27" strokeWidth="1.4" />
+                  <circle
+                    cx="96"
+                    cy="100"
+                    r="3.2"
+                    fill={isDark ? '#B8A88D' : '#F2C87B'}
+                    stroke={isDark ? '#141A29' : '#4A2F27'}
+                    strokeWidth="1.6"
+                  />
+                  <circle
+                    cx="110"
+                    cy="106"
+                    r="2.6"
+                    fill={isDark ? '#8F7A60' : '#E3A864'}
+                    stroke={isDark ? '#141A29' : '#4A2F27'}
+                    strokeWidth="1.4"
+                  />
+                  <circle
+                    cx="84"
+                    cy="107"
+                    r="2.2"
+                    fill={isDark ? '#B88B96' : '#F2B8A8'}
+                    stroke={isDark ? '#141A29' : '#4A2F27'}
+                    strokeWidth="1.4"
+                  />
                 </g>
               )}
             </svg>

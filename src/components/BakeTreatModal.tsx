@@ -520,13 +520,13 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
                     width="14"
                     height="56"
                     rx="7"
-                    fill="#D99A5B"
-                    stroke="#4A2F27"
+                    fill={isDark ? '#8A7B65' : '#D99A5B'}
+                    stroke={isDark ? '#141A29' : '#4A2F27'}
                     strokeWidth="3.8"
                   />
                   <path
                     d="M84 62 Q70 78 76 92 Q88 100 100 92 Q106 78 92 62"
-                    stroke="#4A2F27"
+                    stroke={isDark ? '#8FA2C4' : '#4A2F27'}
                     strokeWidth="3.4"
                     fill="none"
                   />
@@ -537,14 +537,30 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
                   cy="88"
                   rx="62"
                   ry="20"
-                  fill={stirCount >= 4 ? '#F3D29C' : '#F8E7C4'}
-                  stroke="#4A2F27"
+                  fill={
+                    isDark
+                      ? stirCount >= 4
+                        ? '#CBB99B'
+                        : '#D6C8AF'
+                      : stirCount >= 4
+                        ? '#F3D29C'
+                        : '#F8E7C4'
+                  }
+                  stroke={isDark ? '#141A29' : '#4A2F27'}
                   strokeWidth="4"
                 />
                 {/* Swirl spiral growing fuller as you stir */}
                 <path
                   d={`M58 88 C68 78 108 78 118 88 C108 98 72 98 66 88 C74 82 98 82 102 88`}
-                  stroke={stirCount >= 3 ? '#D99A5B' : '#C8B08E'}
+                  stroke={
+                    isDark
+                      ? stirCount >= 3
+                        ? '#8F7A5E'
+                        : '#A6967E'
+                      : stirCount >= 3
+                        ? '#D99A5B'
+                        : '#C8B08E'
+                  }
                   strokeWidth="4"
                   strokeLinecap="round"
                   fill="none"
@@ -553,21 +569,56 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
                 <path
                   d="M26 88 C26 136 52 152 88 152 C124 152 150 136 150 88 Z"
                   fill={isDark ? '#5B6B82' : '#E5BE8A'}
-                  stroke="#4A2F27"
+                  stroke={isDark ? '#141A29' : '#4A2F27'}
                   strokeWidth="4.2"
                   strokeLinejoin="round"
                 />
-                {/* Cute face on the bowl */}
-                <circle cx="72" cy="122" r="3.4" fill="#4A2F27" />
-                <circle cx="104" cy="122" r="3.4" fill="#4A2F27" />
+                {/* Cute face on the bowl (sleepy-cozy in Moonlit Bakery mode) */}
+                {isDark ? (
+                  <>
+                    <path
+                      d="M67 122 Q72 126 77 122"
+                      stroke="#141A29"
+                      strokeWidth="2.8"
+                      strokeLinecap="round"
+                      fill="none"
+                    />
+                    <path
+                      d="M99 122 Q104 126 109 122"
+                      stroke="#141A29"
+                      strokeWidth="2.8"
+                      strokeLinecap="round"
+                      fill="none"
+                    />
+                  </>
+                ) : (
+                  <>
+                    <circle cx="72" cy="122" r="3.4" fill="#4A2F27" />
+                    <circle cx="104" cy="122" r="3.4" fill="#4A2F27" />
+                  </>
+                )}
                 <path
                   d="M83 125 Q88 131 93 125"
-                  stroke="#4A2F27"
+                  stroke={isDark ? '#141A29' : '#4A2F27'}
                   strokeWidth="2.8"
                   strokeLinecap="round"
                 />
-                <ellipse cx="62" cy="128" rx="6" ry="3.2" fill="#F2B8A8" opacity="0.82" />
-                <ellipse cx="114" cy="128" rx="6" ry="3.2" fill="#F2B8A8" opacity="0.82" />
+                <ellipse
+                  cx="62"
+                  cy="128"
+                  rx="6"
+                  ry="3.2"
+                  fill={isDark ? '#B88B96' : '#F2B8A8'}
+                  opacity={isDark ? '0.68' : '0.82'}
+                />
+                <ellipse
+                  cx="114"
+                  cy="128"
+                  rx="6"
+                  ry="3.2"
+                  fill={isDark ? '#B88B96' : '#F2B8A8'}
+                  opacity={isDark ? '0.68' : '0.82'}
+                />
               </svg>
             </button>
 
@@ -618,22 +669,22 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
                   cx="88"
                   cy="88"
                   r="66"
-                  fill="#E8BA7E"
+                  fill={isDark ? '#D5BE9A' : '#E8BA7E'}
                   stroke={isDark ? '#141A29' : '#4A2F27'}
                   strokeWidth="4.5"
                 />
-                <circle cx="62" cy="70" r="6" fill="#4A2F27" />
-                <circle cx="114" cy="70" r="6" fill="#4A2F27" />
-                <circle cx="60" cy="68" r="2" fill="#FFFBF2" />
-                <circle cx="112" cy="68" r="2" fill="#FFFBF2" />
+                <circle cx="62" cy="70" r="6" fill={isDark ? '#141A29' : '#4A2F27'} />
+                <circle cx="114" cy="70" r="6" fill={isDark ? '#141A29' : '#4A2F27'} />
+                <circle cx="60" cy="68" r="2" fill={isDark ? '#E8ECF5' : '#FFFBF2'} />
+                <circle cx="112" cy="68" r="2" fill={isDark ? '#E8ECF5' : '#FFFBF2'} />
                 <path
                   d="M80 80 Q88 89 96 80"
-                  stroke="#4A2F27"
+                  stroke={isDark ? '#141A29' : '#4A2F27'}
                   strokeWidth="3.6"
                   strokeLinecap="round"
                 />
-                <ellipse cx="52" cy="82" rx="7" ry="4" fill="#F2B8A8" opacity="0.72" />
-                <ellipse cx="124" cy="82" rx="7" ry="4" fill="#F2B8A8" opacity="0.72" />
+                <ellipse cx="52" cy="82" rx="7" ry="4" fill={isDark ? '#B88B96' : '#F2B8A8'} opacity="0.72" />
+                <ellipse cx="124" cy="82" rx="7" ry="4" fill={isDark ? '#B88B96' : '#F2B8A8'} opacity="0.72" />
                 {/* Realistic gravity-falling sprinkles locked inside cookie coordinates */}
                 {renderCookieSprinkles(sprinkles, isDark, true)}
               </svg>

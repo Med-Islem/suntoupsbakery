@@ -6,6 +6,7 @@ import {
   Copy,
   Download,
   Heart,
+  Home,
   LayoutGrid,
   Lock,
   Receipt,
@@ -1154,10 +1155,14 @@ export function ResultScreen({
 
           <button
             type="button"
-            onClick={onHome}
-            className="cursor-pointer rounded-md px-3 py-1.5 text-base font-semibold text-[#6C4B40] underline decoration-[#6C4B40]/45 underline-offset-4 hover:text-[#4A2F27] hover:decoration-[#4A2F27] dark:text-[#94A0B8] dark:decoration-[#94A0B8]/40 dark:hover:text-[#D8DCE6] dark:hover:decoration-[#D8DCE6]"
+            onClick={() => {
+              bakeryAudio.playPop();
+              onHome();
+            }}
+            className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#4A2F27] bg-[#F8E7C4] px-4 py-2 text-base font-bold text-[#4A2F27] shadow-bakery-sm hover:bg-[#FBF0D9] dark:border-[#364461] dark:bg-[#1A2233] dark:text-[#D8DCE6] dark:hover:border-[#556788] dark:hover:bg-[#222C42]"
           >
-            {t.backToWelcome}
+            <Home className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+            <span>{t.backToWelcome}</span>
           </button>
         </div>
 

@@ -282,9 +282,9 @@ export function QuestionScreen({
                     isChaotic ? 'chaos-card-tilt ' : ''
                   }${
                     isJustChosen
-                      ? 'animate-chosen-bounce bg-[#F2B8A8] border-[#4A2F27] text-[#4A2F27] shadow-bakery dark:bg-[#9E655E] dark:border-[#D5AF78]/85 dark:text-[#FAF0E8]'
+                      ? 'animate-chosen-bounce bg-[#E8BA7E] border-[#4A2F27] text-[#4A2F27] shadow-bakery dark:bg-[#6E4D31] dark:border-[#DCBA87] dark:text-[#FAF0E4]'
                       : isPreviouslySelected
-                        ? 'animate-card-pop bg-[#F6D3C8] border-[#4A2F27] text-[#4A2F27] shadow-bakery-sm dark:bg-[#382D41] dark:border-[#D5AF78]/70 dark:text-[#EAE0D5]'
+                        ? 'animate-card-pop bg-[#F1D2A2] border-[#4A2F27] text-[#4A2F27] shadow-bakery-sm dark:bg-[#3B2E26] dark:border-[#D5AF78]/75 dark:text-[#EAE0D5]'
                         : isChaotic
                           ? 'animate-card-pop bg-[#FCE9DC] border-[#4A2F27] text-[#4A2F27] shadow-bakery-press hover:bg-[#F8E7C4] dark:bg-[#2F1F26] dark:border-[#BE8980]/45 dark:text-[#EAE0D5] dark:hover:bg-[#492D32]'
                           : 'animate-card-pop bg-[#F8E7C4] border-[#4A2F27]/85 text-[#4A2F27] shadow-vanilla-btn hover:bg-[#FBF0D9] hover:border-[#4A2F27] dark:bg-[#241D2A] dark:border-[#C89D6C]/35 dark:text-[#EAE0D5] dark:hover:bg-[#2C2332] dark:hover:border-[#D5AF78]/65'
@@ -323,9 +323,9 @@ export function QuestionScreen({
                   <span
                     className={`flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl border-[2.5px] font-display text-base sm:text-lg font-bold transition-transform duration-150 group-hover:scale-105 ${
                       isJustChosen
-                        ? 'bg-[#FFFBF2] border-[#4A2F27] text-[#4A2F27] dark:bg-[#FAF0E8] dark:border-[#24160F] dark:text-[#24160F]'
+                        ? 'bg-[#FFFBF2] border-[#4A2F27] text-[#4A2F27] dark:bg-[#DCBA87] dark:border-[#24160F] dark:text-[#1F140E]'
                         : isHighlighted
-                          ? 'bg-[#FFFBF2] border-[#4A2F27] text-[#4A2F27] dark:bg-[#B87A48] dark:border-[#24160F] dark:text-[#1A110E]'
+                          ? 'bg-[#FFFBF2] border-[#4A2F27] text-[#4A2F27] dark:bg-[#B88852] dark:border-[#24160F] dark:text-[#1A110E]'
                           : 'bg-[#FFF6E9] border-[#4A2F27] text-[#4A2F27] dark:bg-[#322739] dark:border-[#C89D6C]/45 dark:text-[#DCBA87]'
                     }`}
                     aria-hidden="true"

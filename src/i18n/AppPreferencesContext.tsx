@@ -269,6 +269,21 @@ export const EN_UI = {
   miniPlayAgain: 'Bake another',
   miniDoneBtn: 'Sweet!',
   bonusToppingLockedHint: 'Play Bake a Treat',
+  inAppTitle: 'Open in your browser',
+  inAppBodyAndroid:
+    'Opening your default browser so your card downloads smoothly! If nothing happened, tap the button below.',
+  inAppBodyIos:
+    'Messenger’s built-in browser blocks card downloads. Open this exact card in Safari to save it with everything intact!',
+  inAppBodyGeneric:
+    'This in-app browser can block card downloads. Open your exact card in your main browser to save it!',
+  inAppTipIos: 'Tip: tap ••• in the corner → Open in external browser / Safari.',
+  inAppTipGeneric: 'Tip: tap ••• in the corner → Open in browser.',
+  inAppOpenBtn: 'Open in browser',
+  inAppCopyBtn: 'Copy my card link',
+  inAppCopied: 'Card link copied!',
+  inAppTryAnyway: 'Try downloading here anyway',
+  readyToDownloadTitle: 'Your card is ready to save!',
+  readyToDownloadBtn: 'Download card',
 };
 
 export const AR_UI: typeof EN_UI = {
@@ -464,6 +479,21 @@ export const AR_UI: typeof EN_UI = {
   miniPlayAgain: 'اخبز واحدة أخرى',
   miniDoneBtn: 'يا سلام!',
   bonusToppingLockedHint: 'العب اخبز كوكيز',
+  inAppTitle: 'افتحها في المتصفح',
+  inAppBodyAndroid:
+    'جاري فتح متصفحك الافتراضي لتحميل البطاقة بسهولة! إذا لم يُفتح تلقائياً، اضغط الزر بالأسفل.',
+  inAppBodyIos:
+    'متصفح ماسنجر يمنع تحميل الصور. افتح هذه البطاقة نفسها في Safari لحفظها كما هي!',
+  inAppBodyGeneric:
+    'هذا المتصفح الداخلي قد يمنع التحميل. افتح بطاقتك في متصفحك الأساسي لحفظها!',
+  inAppTipIos: 'تلميح: اضغط ••• في الزاوية ← فتح في المتصفح الخارجي / Safari.',
+  inAppTipGeneric: 'تلميح: اضغط ••• في الزاوية ← فتح في المتصفح.',
+  inAppOpenBtn: 'فتح في المتصفح',
+  inAppCopyBtn: 'نسخ رابط بطاقتي',
+  inAppCopied: 'تم نسخ رابط البطاقة!',
+  inAppTryAnyway: 'جرّب التحميل هنا على أي حال',
+  readyToDownloadTitle: 'بطاقتك جاهزة للحفظ!',
+  readyToDownloadBtn: 'تحميل البطاقة',
 };
 
 function getArFriendVerdict(myId: DessertId, friendId: DessertId): FriendVerdict {
@@ -575,6 +605,8 @@ const AppPreferencesContext = createContext<AppPreferencesValue | null>(null);
 
 function loadInitialTheme(): ThemeMode {
   try {
+    const param = new URLSearchParams(window.location.search).get('theme');
+    if (param === 'dark' || param === 'light') return param;
     return window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
   } catch {
     return 'light';
@@ -583,6 +615,8 @@ function loadInitialTheme(): ThemeMode {
 
 function loadInitialLang(): Language {
   try {
+    const param = new URLSearchParams(window.location.search).get('lang');
+    if (param === 'ar' || param === 'en') return param;
     return window.localStorage.getItem(LANG_STORAGE_KEY) === 'ar' ? 'ar' : 'en';
   } catch {
     return 'en';

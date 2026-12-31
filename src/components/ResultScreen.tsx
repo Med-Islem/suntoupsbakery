@@ -49,6 +49,7 @@ import {
 import { getSprinkleColor } from '../utils/sprinkles';
 import { DisplayCaseModal } from './DisplayCaseModal';
 import { FriendCompareCard } from './FriendCompareCard';
+import { OpenInBrowserModal } from './OpenInBrowserModal';
 import {
   DrinkArt,
   ToppingArt,
@@ -56,6 +57,14 @@ import {
   type ToppingId,
 } from './PairingArt';
 import { ReceiptCardView } from './ReceiptCardView';
+import {
+  buildExternalBrowserResultUrl,
+  clearAutoDownloadParamFromUrl,
+  isInAppBrowser,
+  tryRedirectToDefaultBrowser,
+  type DownloadTarget,
+  type RestoredResultParams,
+} from '../utils/inAppBrowser';
 
 interface ResultScreenProps {
   dessertId: DessertId;
@@ -63,6 +72,8 @@ interface ResultScreenProps {
   challengerDessertId?: DessertId | null;
   selectedHat: HatId;
   onHatChange: (hat: HatId) => void;
+  restoredResult?: RestoredResultParams | null;
+  onBeforeExternalRedirect?: () => void;
   onRestart: () => void;
   onHome: () => void;
 }
@@ -80,6 +91,8 @@ export function ResultScreen({
   challengerDessertId = null,
   selectedHat,
   onHatChange,
+  restoredResult = null,
+  onBeforeExternalRedirect,
   onRestart,
   onHome,
 }: ResultScreenProps) {
@@ -95,31 +108,46 @@ export function ResultScreen({
     getToppingOptions,
   } = useAppPreferences();
 
-  const [playerName, setPlayerName] = useState('');
+  const [playerName, setPlayerName] = useState(() => restoredResult?.playerName ?? '');
   const [copied, setCopied] = useState(false);
   const [savedCard, setSavedCard] = useState(false);
   const [savingCard, setSavingCard] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [sharedStatus, setSharedStatus] = useState<'none' | 'shared' | 'copied'>('none');
   const [hopKey, setHopKey] = useState(0);
-  const [bites, setBites] = useState(0);
+  const [bites, setBites] = useState(() => restoredResult?.bites ?? 0);
   const [crumbBurstKey, setCrumbBurstKey] = useState(0);
   const [tossedSprinkles, setTossedSprinkles] = useState<TossedSprinkle[]>([]);
-  const [selectedDrink, setSelectedDrink] = useState<DrinkId>('none');
-  const [selectedToppings, setSelectedToppings] = useState<ToppingId[]>([]);
+  const [selectedDrink, setSelectedDrink] = useState<DrinkId>(
+    () => restoredResult?.drink ?? 'none'
+  );
+  const [selectedToppings, setSelectedToppings] = useState<ToppingId[]>(
+    () => restoredResult?.toppings ?? []
+  );
   const [modalTab, setModalTab] = useState<'display' | 'stickers' | null>(null);
   const [showMiniGame, setShowMiniGame] = useState(false);
   const [miniProgress, setMiniProgress] = useState<MiniGameProgress>(() => loadMiniGameProgress());
-  const [cardStyle, setCardStyle] = useState<'postcard' | 'receipt'>('postcard');
+  const [cardStyle, setCardStyle] = useState<'postcard' | 'receipt'>(() =>
+    restoredResult?.autoDownload === 'receipt' ? 'receipt' : 'postcard'
+  );
   const [unlockedIds, setUnlockedIds] = useState<DessertId[]>([]);
   const [pepIndex, setPepIndex] = useState<number | null>(null);
   const [pepKey, setPepKey] = useState(0);
   const [justUnlockedNightcap, setJustUnlockedNightcap] = useState(false);
+  const [readyDownloadTarget, setReadyDownloadTarget] = useState<DownloadTarget | null>(
+    () => (restoredResult?.autoDownload && !isInAppBrowser() ? restoredResult.autoDownload : null)
+  );
+  const [browserModal, setBrowserModal] = useState<{
+    targetUrl: string;
+    redirectAttempted: boolean;
+    onDownloadHere: () => void;
+  } | null>(null);
 
   const dessertSvgRef = useRef<SVGSVGElement | null>(null);
   const friendSvgRef = useRef<SVGSVGElement | null>(null);
   const rivalSvgRef = useRef<SVGSVGElement | null>(null);
   const sprinkleCounterRef = useRef(0);
+  const autoDownloadHandledRef = useRef(false);
 
   const dessert = getDessert(dessertId);
   const pepTalks = getPepTalks(dessertId);
@@ -227,11 +255,40 @@ export function ResultScreen({
     bakeryAudio.playSprinkle();
   };
 
-  const handleSaveCard = async () => {
-    if (savingCard) return;
+  const openExternalDownloadFlow = (
+    target: DownloadTarget,
+    onDownloadHere: () => void,
+    friendOverride?: DessertId
+  ): boolean => {
+    if (!isInAppBrowser()) return false;
+    const targetUrl = buildExternalBrowserResultUrl({
+      dessertId: dessert.id,
+      mode,
+      target,
+      lang,
+      dark: isDark,
+      playerName: cleanName,
+      drink: selectedDrink,
+      toppings: selectedToppings,
+      bites,
+      hat: selectedHat,
+      friendId: friendOverride,
+    });
+    onBeforeExternalRedirect?.();
+    const redirectAttempted = tryRedirectToDefaultBrowser(targetUrl);
+    setBrowserModal({
+      targetUrl,
+      redirectAttempted,
+      onDownloadHere,
+    });
+    return true;
+  };
+
+  const performSaveCard = async (styleOverride?: 'postcard' | 'receipt') => {
+    const activeStyle = styleOverride ?? cardStyle;
     setSavingCard(true);
     const ok =
-      cardStyle === 'receipt'
+      activeStyle === 'receipt'
         ? await downloadReceiptCardPng({
             dessert,
             mode,
@@ -266,6 +323,35 @@ export function ResultScreen({
       setSavedCard(true);
       window.setTimeout(() => setSavedCard(false), 2400);
     }
+  };
+
+  const performSaveCardRef = useRef(performSaveCard);
+  performSaveCardRef.current = performSaveCard;
+
+  useEffect(() => {
+    const target = restoredResult?.autoDownload;
+    if (!target || autoDownloadHandledRef.current) return;
+    autoDownloadHandledRef.current = true;
+    clearAutoDownloadParamFromUrl();
+    if (isInAppBrowser()) return;
+    if (target === 'postcard' || target === 'receipt') {
+      const timer = window.setTimeout(() => {
+        void performSaveCardRef.current(target);
+      }, 650);
+      return () => window.clearTimeout(timer);
+    }
+  }, [restoredResult]);
+
+  const handleSaveCard = async () => {
+    if (savingCard) return;
+    if (
+      openExternalDownloadFlow(cardStyle, () => {
+        void performSaveCard();
+      })
+    ) {
+      return;
+    }
+    await performSaveCard();
   };
 
   const buildShareText = () => {
@@ -509,6 +595,27 @@ export function ResultScreen({
             </button>
           </div>
         </div>
+
+        {/* One-tap download banner after arriving in default browser from Messenger */}
+        {readyDownloadTarget && (readyDownloadTarget === 'postcard' || readyDownloadTarget === 'receipt') && (
+          <div className="mb-4 flex flex-wrap items-center justify-center gap-3 rounded-2xl border-[2.5px] border-[#4A2F27] bg-[#F8E7C4] px-4 py-3 text-center shadow-bakery-sm dark:border-[#556788] dark:bg-[#1A2233]">
+            <span className="font-display text-sm sm:text-base font-bold text-[#4A2F27] dark:text-[#D8DCE6]">
+              {t.readyToDownloadTitle}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                const target = readyDownloadTarget;
+                setReadyDownloadTarget(null);
+                void performSaveCard(target);
+              }}
+              className="jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#4A2F27] bg-[#D99A5B] px-4 py-1.5 font-display text-sm font-bold text-[#4A2F27] shadow-bakery-sm hover:bg-[#E0A467] dark:border-[#0B0F1A] dark:bg-[#3A4D6F] dark:text-[#E8ECF5] dark:hover:bg-[#465C82]"
+            >
+              <Download className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+              <span>{t.readyToDownloadBtn}</span>
+            </button>
+          </div>
+        )}
 
         {/* Alternate Bakery Receipt view */}
         {cardStyle === 'receipt' ? (
@@ -1123,8 +1230,12 @@ export function ResultScreen({
         <FriendCompareCard
           myDessertId={dessert.id}
           unlockedIds={unlockedIds}
-          initialFriendId={challengerDessertId ?? undefined}
+          initialFriendId={restoredResult?.friendId ?? challengerDessertId ?? undefined}
           hat={selectedHat}
+          initialAutoDownload={restoredResult?.autoDownload === 'match' && !isInAppBrowser()}
+          onBeforeInAppDownload={(friendId, forceDirect) =>
+            openExternalDownloadFlow('match', forceDirect, friendId)
+          }
         />
 
         {/* Display case, Sticker book & home links */}
@@ -1251,6 +1362,15 @@ export function ResultScreen({
             </div>
           </div>
         </div>
+      )}
+      {browserModal && (
+        <OpenInBrowserModal
+          targetUrl={browserModal.targetUrl}
+          redirectAttempted={browserModal.redirectAttempted}
+          onBeforeRedirect={() => onBeforeExternalRedirect?.()}
+          onDownloadHere={browserModal.onDownloadHere}
+          onClose={() => setBrowserModal(null)}
+        />
       )}
     </div>
   );

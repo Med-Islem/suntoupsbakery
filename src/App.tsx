@@ -12,6 +12,7 @@ import { SprinklesBackground } from './components/SprinklesBackground';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { useAppPreferences } from './i18n/AppPreferencesContext';
 import { bakeryAudio } from './utils/bakeryAudio';
+import { parseRestoredResultFromUrl } from './utils/inAppBrowser';
 import { loadSelectedHat, type HatId } from './utils/stickerBook';
 import {
   CHAOTIC_QUESTIONS,
@@ -37,17 +38,23 @@ function buildShuffledOptionIds(questions: QuizQuestion[]): Record<number, strin
 
 export default function App() {
   const { isDark, toggleTheme, toggleLang, t, getQuestions } = useAppPreferences();
-  const [screen, setScreen] = useState<Screen>('welcome');
-  const [mode, setMode] = useState<QuizMode>('cozy');
+  const [restoredResult] = useState(() => parseRestoredResultFromUrl());
+  const [screen, setScreen] = useState<Screen>(() => (restoredResult ? 'result' : 'welcome'));
+  const [mode, setMode] = useState<QuizMode>(() => restoredResult?.mode ?? 'cozy');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, DessertId>>({});
   const answersRef = useRef<Record<number, DessertId>>({});
   const [optionOrder, setOptionOrder] = useState<Record<number, string[]>>(
     () => buildShuffledOptionIds(QUIZ_QUESTIONS)
   );
-  const [resultId, setResultId] = useState<DessertId | null>(null);
+  const [resultId, setResultId] = useState<DessertId | null>(
+    () => restoredResult?.dessertId ?? null
+  );
   const [soundOn, setSoundOn] = useState(false);
-  const [selectedHat, setSelectedHat] = useState<HatId>(() => loadSelectedHat());
+  const [selectedHat, setSelectedHat] = useState<HatId>(
+    () => restoredResult?.hat ?? loadSelectedHat()
+  );
+  const skipUnloadWarningRef = useRef(false);
   const [challengerDessert] = useState<Dessert | null>(() => {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -142,6 +149,7 @@ export default function App() {
     if (!hasProgressToProtect) return;
 
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (skipUnloadWarningRef.current) return;
       event.preventDefault();
       event.returnValue = '';
     };
@@ -274,6 +282,13 @@ export default function App() {
           challengerDessertId={challengerDessert?.id ?? null}
           selectedHat={selectedHat}
           onHatChange={setSelectedHat}
+          restoredResult={restoredResult}
+          onBeforeExternalRedirect={() => {
+            skipUnloadWarningRef.current = true;
+            window.setTimeout(() => {
+              skipUnloadWarningRef.current = false;
+            }, 3000);
+          }}
           onRestart={startFreshQuiz}
           onHome={handleHome}
         />

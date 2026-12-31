@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Download, Link2, Share2, Users } from 'lucide-react';
 import {
   REGULAR_DESSERT_IDS,
@@ -20,6 +20,8 @@ interface FriendCompareCardProps {
   unlockedIds?: DessertId[];
   initialFriendId?: DessertId;
   hat?: HatId;
+  initialAutoDownload?: boolean;
+  onBeforeInAppDownload?: (friendId: DessertId, forceDirect: () => void) => boolean;
 }
 
 export function FriendCompareCard({
@@ -27,6 +29,8 @@ export function FriendCompareCard({
   unlockedIds = [],
   initialFriendId,
   hat = 'classic',
+  initialAutoDownload = false,
+  onBeforeInAppDownload,
 }: FriendCompareCardProps) {
   const { t, lang, isDark, getDessert, getFriendVerdict } = useAppPreferences();
   const me = getDessert(myDessertId);
@@ -38,6 +42,7 @@ export function FriendCompareCard({
 
   const mySvgRef = useRef<SVGSVGElement | null>(null);
   const friendSvgRef = useRef<SVGSVGElement | null>(null);
+  const autoDownloadedRef = useRef(false);
 
   const showSecret =
     unlockedIds.includes(SECRET_DESSERT_ID) ||
@@ -52,8 +57,7 @@ export function FriendCompareCard({
   const verdict = getFriendVerdict(myDessertId, friendId);
   const challengeUrl = buildChallengeUrl(me);
 
-  const handleSaveMatch = async () => {
-    if (saving) return;
+  const performSaveMatch = useCallback(async () => {
     setSaving(true);
     const ok = await downloadMatchCardPng({
       myDessert: me,
@@ -71,6 +75,31 @@ export function FriendCompareCard({
       setSaved(true);
       window.setTimeout(() => setSaved(false), 2200);
     }
+  }, [me, friend, lang, isDark, verdict, hat]);
+
+  const performSaveMatchRef = useRef(performSaveMatch);
+  performSaveMatchRef.current = performSaveMatch;
+
+  useEffect(() => {
+    if (!initialAutoDownload || autoDownloadedRef.current) return;
+    autoDownloadedRef.current = true;
+    const timer = window.setTimeout(() => {
+      void performSaveMatchRef.current();
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [initialAutoDownload]);
+
+  const handleSaveMatch = async () => {
+    if (saving) return;
+    if (
+      onBeforeInAppDownload &&
+      onBeforeInAppDownload(friendId, () => {
+        void performSaveMatch();
+      })
+    ) {
+      return;
+    }
+    await performSaveMatch();
   };
 
   const handleShareMatch = async () => {

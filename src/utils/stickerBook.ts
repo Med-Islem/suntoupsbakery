@@ -133,3 +133,65 @@ export function saveSelectedHat(hat: HatId): void {
     // Ignore storage quota or private browsing errors cleanly
   }
 }
+
+const MINI_GAME_KEY = 'suntoup-mini-game-v1';
+
+export type BonusToppingId = 'goldenStar' | 'honeyHeart';
+
+export interface MiniGameProgress {
+  goldenCookies: number;
+  totalBaked: number;
+  unlockedToppings: BonusToppingId[];
+}
+
+export function loadMiniGameProgress(): MiniGameProgress {
+  try {
+    const raw = window.localStorage.getItem(MINI_GAME_KEY);
+    if (!raw) return { goldenCookies: 0, totalBaked: 0, unlockedToppings: [] };
+    const parsed = JSON.parse(raw) as Partial<MiniGameProgress>;
+    const toppings = Array.isArray(parsed.unlockedToppings)
+      ? parsed.unlockedToppings.filter(
+          (id): id is BonusToppingId => id === 'goldenStar' || id === 'honeyHeart'
+        )
+      : [];
+    return {
+      goldenCookies: Math.max(0, Number(parsed.goldenCookies) || 0),
+      totalBaked: Math.max(0, Number(parsed.totalBaked) || 0),
+      unlockedToppings: Array.from(new Set(toppings)),
+    };
+  } catch {
+    return { goldenCookies: 0, totalBaked: 0, unlockedToppings: [] };
+  }
+}
+
+export function recordMiniGameBake(isGolden: boolean): {
+  progress: MiniGameProgress;
+  newlyUnlocked: BonusToppingId[];
+} {
+  const current = loadMiniGameProgress();
+  const nextToppings = new Set<BonusToppingId>(current.unlockedToppings);
+  const newlyUnlocked: BonusToppingId[] = [];
+
+  if (!nextToppings.has('goldenStar')) {
+    nextToppings.add('goldenStar');
+    newlyUnlocked.push('goldenStar');
+  }
+  if (isGolden && !nextToppings.has('honeyHeart')) {
+    nextToppings.add('honeyHeart');
+    newlyUnlocked.push('honeyHeart');
+  }
+
+  const next: MiniGameProgress = {
+    goldenCookies: current.goldenCookies + (isGolden ? 1 : 0),
+    totalBaked: current.totalBaked + 1,
+    unlockedToppings: Array.from(nextToppings),
+  };
+
+  try {
+    window.localStorage.setItem(MINI_GAME_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage quota or private browsing errors cleanly
+  }
+
+  return { progress: next, newlyUnlocked };
+}

@@ -75,6 +75,7 @@ function getExportLabels(lang: ExportLang) {
       matchHeader: 'مخبز سانتوب · توافق الطاقة',
       matchSub: 'توافق الطاقة',
       midnightBadge: '★ طبعة مخبز منتصف الليل ★',
+      mostLikelyLabel: 'الأكثر احتمالاً أن',
     };
   }
   return {
@@ -127,6 +128,7 @@ function getExportLabels(lang: ExportLang) {
     matchHeader: 'SUNTOUP’S BAKERY · VIBE MATCH',
     matchSub: 'vibe match',
     midnightBadge: '★ Midnight Bakery Edition ★',
+    mostLikelyLabel: 'MOST LIKELY TO',
   };
 }
 
@@ -778,6 +780,7 @@ export interface ExportCardOptions {
   playerName?: string;
   friendName?: string;
   rivalName?: string;
+  mostLikelyTo?: string;
   drink?: DrinkId;
   toppings?: ToppingId[];
   hat?: HatId;
@@ -800,6 +803,7 @@ export async function buildResultCardPngBlob({
   playerName = '',
   friendName,
   rivalName,
+  mostLikelyTo = '',
   drink = 'none',
   toppings = [],
   hat = 'classic',
@@ -818,12 +822,14 @@ export async function buildResultCardPngBlob({
     await loadExportFonts(isRtl);
 
     const cleanName = playerName.trim().slice(0, 24);
+    const cleanMostLikely = mostLikelyTo.trim();
+    const yOff = cleanMostLikely ? 88 : 0;
     const width = 1080;
-    const height = includeQr ? 1634 : 1586;
+    const height = (includeQr ? 1634 : 1586) + yOff;
     const offsetX = 40;
     const offsetY = 42;
     const exportWidth = 1000;
-    const exportHeight = includeQr ? 1548 : 1500;
+    const exportHeight = (includeQr ? 1548 : 1500) + yOff;
 
     const canvas = document.createElement('canvas');
     canvas.width = exportWidth;
@@ -999,12 +1005,14 @@ export async function buildResultCardPngBlob({
       await drawSvgMarkup(ctx, DRINK_SVG_MARKUP[drink], width / 2 + 128, doilyY + 26, 98, 98);
     }
 
-    // Selected Extra Toppings around the doily
+    // Selected Extra Toppings around the doily (supports 4 standard + 2 bonus mini-game toppings)
     const toppingSlots = [
       { x: width / 2 - 208, y: doilyY - 94 },
       { x: width / 2 - 216, y: doilyY + 24 },
       { x: width / 2 + 132, y: doilyY - 92 },
       { x: width / 2 - 140, y: doilyY + 86 },
+      { x: width / 2 + 58, y: doilyY - 128 },
+      { x: width / 2 + 148, y: doilyY - 16 },
     ];
     for (let i = 0; i < toppings.length && i < toppingSlots.length; i++) {
       await drawSvgMarkup(
@@ -1048,17 +1056,44 @@ export async function buildResultCardPngBlob({
     ctx.fillStyle = accentGold;
     ctx.fillText(dessert.title, width / 2, 623, titleW - 30);
 
+    // Optional cute "Most likely to..." ribbon right under title pill
+    if (cleanMostLikely) {
+      const rbX = 166;
+      const rbW = width - 332;
+      const rbY = 656;
+      const rbH = 74;
+      ctx.save();
+      drawRoundedRect(ctx, rbX, rbY, rbW, rbH, 20);
+      ctx.fillStyle = dark ? '#322638' : '#F8E7C4';
+      ctx.fill();
+      ctx.setLineDash([7, 6]);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = dark ? 'rgba(213, 175, 120, 0.55)' : 'rgba(74, 47, 39, 0.35)';
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = accentGold;
+      ctx.font = `700 15px ${displayFont}`;
+      ctx.fillText(`★ ${labels.mostLikelyLabel} ★`, width / 2, rbY + 26, rbW - 36);
+
+      ctx.fillStyle = inkPrimary;
+      ctx.font = `600 22px ${displayFont}`;
+      ctx.fillText(cleanMostLikely, width / 2, rbY + 56, rbW - 40);
+    }
+
     // Short cozy summary
     ctx.fillStyle = inkPrimary;
     ctx.font = `600 24px ${bodyFont}`;
     const descLines = wrapText(ctx, dessert.summary, 760);
-    descLines.slice(0, 1).forEach((ln) => ctx.fillText(ln, width / 2, 674, 790));
+    descLines.slice(0, 1).forEach((ln) => ctx.fillText(ln, width / 2, 674 + yOff, 790));
 
     // Three mini Baking Report cards
     const cardGap = 18;
     const trioX = 122;
     const trioW = (width - 244 - cardGap * 2) / 3;
-    const trioY = 700;
+    const trioY = 700 + yOff;
     const trioH = 114;
 
     const reportItems = [
@@ -1111,7 +1146,7 @@ export async function buildResultCardPngBlob({
     });
 
     // 4-Stat Personality Mini Meter (2x2)
-    const statY = 832;
+    const statY = 832 + yOff;
     const statH = 112;
     drawRoundedRect(ctx, 122, statY, width - 244, statH, 24);
     ctx.fillStyle = panelBg;
@@ -1160,7 +1195,7 @@ export async function buildResultCardPngBlob({
     // Side-by-side Superpower & Weakness cards
     const halfGap = 18;
     const halfW = (width - 244 - halfGap) / 2;
-    const swY = 962;
+    const swY = 962 + yOff;
     const swH = 136;
     const leftBoxX = isRtl ? 122 + halfW + halfGap : 122;
     const rightBoxX = isRtl ? 122 : 122 + halfW + halfGap;
@@ -1219,7 +1254,7 @@ export async function buildResultCardPngBlob({
       .forEach((ln, i) => ctx.fillText(ln, wkTextX, swY + 67 + i * 25, halfW - 48));
 
     // Official Bakery Order strip (2x2)
-    const ordY = 1116;
+    const ordY = 1116 + yOff;
     const ordH = 112;
     drawRoundedRect(ctx, 122, ordY, width - 244, ordH, 24);
     ctx.fillStyle = panelBg;
@@ -1252,7 +1287,7 @@ export async function buildResultCardPngBlob({
     });
 
     // Best Friend & Bakery Rival mini-cards with actual mini dessert art
-    const frY = 1246;
+    const frY = 1246 + yOff;
     const frH = 104;
 
     const drawBuddyCard = async (
@@ -1308,8 +1343,8 @@ export async function buildResultCardPngBlob({
     ctx.setLineDash([8, 8]);
     ctx.lineWidth = 2.5;
     ctx.strokeStyle = dark ? 'rgba(213, 175, 120, 0.34)' : 'rgba(74, 47, 39, 0.22)';
-    ctx.moveTo(156, 1374);
-    ctx.lineTo(width - 156, 1374);
+    ctx.moveTo(156, 1374 + yOff);
+    ctx.lineTo(width - 156, 1374 + yOff);
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.restore();
@@ -1336,7 +1371,7 @@ export async function buildResultCardPngBlob({
 
     if (includeQr) {
       const iconSize = 52;
-      const stampIconY = 1406;
+      const stampIconY = 1406 + yOff;
       const dividerX = isRtl ? 348 : 732;
       const sealX = isRtl ? width - 236 : 184;
       const textX = isRtl ? sealX - 14 : sealX + iconSize + 14;
@@ -1364,15 +1399,15 @@ export async function buildResultCardPngBlob({
       ctx.setLineDash([6, 7]);
       ctx.lineWidth = 2.5;
       ctx.strokeStyle = dark ? 'rgba(213, 175, 120, 0.42)' : theme.accentStroke;
-      ctx.moveTo(dividerX, 1398);
-      ctx.lineTo(dividerX, 1506);
+      ctx.moveTo(dividerX, 1398 + yOff);
+      ctx.lineTo(dividerX, 1506 + yOff);
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.restore();
 
       const qrBoxSize = 98;
       const qrBoxX = isRtl ? 200 : 782;
-      const qrBoxY = 1392;
+      const qrBoxY = 1392 + yOff;
       const qrSize = 84;
       const qrX = qrBoxX + (qrBoxSize - qrSize) / 2;
       const qrY = qrBoxY + (qrBoxSize - qrSize) / 2;
@@ -1419,7 +1454,7 @@ export async function buildResultCardPngBlob({
       const iconSize = 48;
       const iconGap = 12;
       const groupW = iconSize + iconGap + stampTextW;
-      const stampIconY = SHARE_SITE_URL ? 1394 : 1408;
+      const stampIconY = (SHARE_SITE_URL ? 1394 : 1408) + yOff;
 
       if (isRtl) {
         const groupRight = (width + groupW) / 2;

@@ -1,5 +1,11 @@
 export type DrinkId = 'none' | 'matcha' | 'cocoa' | 'strawberryMilk' | 'espresso';
-export type ToppingId = 'whippedCream' | 'berry' | 'catCookie' | 'caramel';
+export type ToppingId =
+  | 'whippedCream'
+  | 'berry'
+  | 'catCookie'
+  | 'caramel'
+  | 'goldenStar'
+  | 'honeyHeart';
 
 export interface DrinkOption {
   id: DrinkId;
@@ -11,6 +17,7 @@ export interface ToppingOption {
   id: ToppingId;
   label: string;
   shortLabel: string;
+  bonus?: boolean;
 }
 
 export const DRINK_OPTIONS: DrinkOption[] = [
@@ -26,6 +33,8 @@ export const TOPPING_OPTIONS: ToppingOption[] = [
   { id: 'berry', label: 'Fresh Berry', shortLabel: 'Berry' },
   { id: 'catCookie', label: 'Mini Cat Cookie', shortLabel: 'Cat cookie' },
   { id: 'caramel', label: 'Caramel Drizzle', shortLabel: 'Caramel' },
+  { id: 'goldenStar', label: 'Golden Star Cookie', shortLabel: 'Gold star', bonus: true },
+  { id: 'honeyHeart', label: 'Honey Glaze Heart', shortLabel: 'Honey heart', bonus: true },
 ];
 
 export const DRINK_SVG_MARKUP: Record<Exclude<DrinkId, 'none'>, string> = {
@@ -99,6 +108,20 @@ export const TOPPING_SVG_MARKUP: Record<ToppingId, string> = {
   caramel: `<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60" fill="none">
     <path d="M12 22 C20 12 26 34 32 22 C38 10 46 32 48 20 C52 34 44 48 30 48 C16 48 8 34 12 22 Z" fill="#D99A5B" stroke="#4A2F27" stroke-width="3" stroke-linejoin="round"/>
     <path d="M19 30 Q26 24 31 32" stroke="#F8E7C4" stroke-width="2.6" stroke-linecap="round"/>
+  </svg>`,
+  goldenStar: `<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60" fill="none">
+    <path d="M30 8 L36.5 21.5 L51 23.4 L40.5 33.4 L43 48 L30 41 L17 48 L19.5 33.4 L9 23.4 L23.5 21.5 Z" fill="#F2C87B" stroke="#4A2F27" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="25" cy="29" r="2.1" fill="#4A2F27"/>
+    <circle cx="35" cy="29" r="2.1" fill="#4A2F27"/>
+    <path d="M27 34 Q30 37 33 34" stroke="#4A2F27" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="23" cy="21" r="2.4" fill="#FFFBF2" opacity="0.72"/>
+  </svg>`,
+  honeyHeart: `<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60" fill="none">
+    <path d="M30 48 C30 48 10 35 10 21 C10 13.5 16 9 22 9 C25.8 9 28.6 11.4 30 14 C31.4 11.4 34.2 9 38 9 C44 9 50 13.5 50 21 C50 35 30 48 30 48 Z" fill="#E8BA7E" stroke="#4A2F27" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M18 18 C19.5 14 23 13 25 14" stroke="#FFFBF2" stroke-width="2.6" stroke-linecap="round" opacity="0.75"/>
+    <circle cx="24" cy="25" r="2" fill="#4A2F27"/>
+    <circle cx="36" cy="25" r="2" fill="#4A2F27"/>
+    <path d="M27 30 Q30 33 33 30" stroke="#4A2F27" stroke-width="2" stroke-linecap="round"/>
   </svg>`,
 };
 

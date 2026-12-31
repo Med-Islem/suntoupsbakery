@@ -10,6 +10,7 @@ import {
 import {
   CHAOTIC_IDLE_WHISPERS,
   FORTUNE_COOKIES,
+  MOST_LIKELY_TO,
   PEP_TALKS,
   RECEIPT_EXTRAS,
   SUNTOUP_CHAOTIC_LINES,
@@ -50,6 +51,7 @@ import {
   AR_HAT_LABELS,
   AR_IDLE_WHISPERS,
   AR_MASCOT_REACTIONS,
+  AR_MOST_LIKELY_TO,
   AR_OPTION_LETTERS,
   AR_PEP_TALKS,
   AR_PURR_LINES,
@@ -237,6 +239,36 @@ export const EN_UI = {
   fortuneLucky: 'Lucky crumbs:',
   fortuneExtra: 'Extra cookie',
   fortuneDone: 'Sweet, thanks!',
+  mostLikelyLabel: 'MOST LIKELY TO',
+  bakeTreatBtn: 'Bake a treat',
+  miniBadge: '10-SECOND BONUS GAME',
+  miniTitle: 'Bake a Treat',
+  miniIntro:
+    'Stir the batter, drop sprinkles, and pull your cookie out of the oven right inside the golden sweet spot!',
+  miniRewardPreview: 'Win bonus toppings',
+  miniStartBtn: 'Start baking!',
+  miniStepLabel: (step: number): string =>
+    step === 1 ? 'Step 1 · Stir batter' : step === 2 ? 'Step 2 · Drop sprinkles' : 'Step 3 · Pull at sweet spot',
+  miniStirPrompt: 'Tap the bowl to stir!',
+  miniStirBtn: 'Stir!',
+  miniSprinklePrompt: 'Tap the dough for sprinkles!',
+  miniSprinkleBtn: 'Drop sprinkles',
+  miniOvenPrompt: 'Pull when the marker hits gold!',
+  miniSweetSpot: 'Sweet spot!',
+  miniEarly: 'Gooey',
+  miniLate: 'Toasty',
+  miniPullBtn: 'Pull it out!',
+  miniResultGoldenTitle: 'Golden Perfect!',
+  miniResultGoldenSub: 'Crisp edges, warm heart — Suntoup gave you a master baker stamp!',
+  miniResultEarlyTitle: 'Soft & Gooey!',
+  miniResultEarlySub: 'Pulled a hair early, still melt-in-your-mouth adorable. Try again for gold!',
+  miniResultLateTitle: 'Extra Toasty!',
+  miniResultLateSub: 'A little extra crunch around the edges — still deliciously cozy!',
+  miniUnlockedTopping: 'Unlocked:',
+  miniGoldenCount: (n: number) => `Golden cookies baked: ${n}`,
+  miniPlayAgain: 'Bake another',
+  miniDoneBtn: 'Sweet!',
+  bonusToppingLockedHint: 'Play Bake a Treat',
 };
 
 export const AR_UI: typeof EN_UI = {
@@ -402,6 +434,36 @@ export const AR_UI: typeof EN_UI = {
   fortuneLucky: 'أرقام الفتات المحظوظة:',
   fortuneExtra: 'بسكويتة أخرى',
   fortuneDone: 'يا حلوها، شكراً!',
+  mostLikelyLabel: 'الأكثر احتمالاً أن',
+  bakeTreatBtn: 'اخبز كوكيز',
+  miniBadge: 'لعبة إضافية · 10 ثوانٍ',
+  miniTitle: 'اخبز حلوى!',
+  miniIntro:
+    'قلّب العجين، انثر الرشات الملونة، واسحب الكوكيز من الفرن تماماً عند المنطقة الذهبية!',
+  miniRewardPreview: 'اربح إضافات مميزة',
+  miniStartBtn: 'ابدأ الخبز!',
+  miniStepLabel: (step: number) =>
+    step === 1 ? 'الخطوة 1 · قلّب العجين' : step === 2 ? 'الخطوة 2 · انثر الرشات' : 'الخطوة 3 · المنطقة الذهبية',
+  miniStirPrompt: 'اضغط على الوعاء للتقليب!',
+  miniStirBtn: 'قلّب!',
+  miniSprinklePrompt: 'اضغط على العجين للرشات!',
+  miniSprinkleBtn: 'انثر رشات',
+  miniOvenPrompt: 'اسحبها عند اللون الذهبي!',
+  miniSweetSpot: 'اللحظة الذهبية!',
+  miniEarly: 'طرية',
+  miniLate: 'محمّصة',
+  miniPullBtn: 'اسحبها الآن!',
+  miniResultGoldenTitle: 'ذهبية مثالية!',
+  miniResultGoldenSub: 'أطراف مقرمشة وقلب دافئ — سانتوب منحك ختم الخباز الذهبي!',
+  miniResultEarlyTitle: 'طرية ولذيذة!',
+  miniResultEarlySub: 'سحبتها أبكر قليلاً لكنها تذوب بالفم. جرّب مرة ثانية للذهبية!',
+  miniResultLateTitle: 'محمّصة زيادة!',
+  miniResultLateSub: 'قرمشة إضافية لطيفة — وما زالت دافئة وشهيّة!',
+  miniUnlockedTopping: 'انفتحت إضافة:',
+  miniGoldenCount: (n: number) => `الكوكيز الذهبية المخبوزة: ${n}`,
+  miniPlayAgain: 'اخبز واحدة أخرى',
+  miniDoneBtn: 'يا سلام!',
+  bonusToppingLockedHint: 'العب اخبز كوكيز',
 };
 
 function getArFriendVerdict(myId: DessertId, friendId: DessertId): FriendVerdict {
@@ -500,6 +562,7 @@ interface AppPreferencesValue {
   getPurrLines: (chaotic: boolean, sleepy?: boolean) => string[];
   getBakingMessages: (chaotic: boolean) => string[];
   getPepTalks: (id: DessertId) => [string, string, string];
+  getMostLikelyTo: (id: DessertId) => string;
   getReceiptExtras: (id: DessertId) => { lineItem: string; totalLine: string; orderNote: string };
   getFortuneCookies: () => string[];
   getFriendVerdict: (myId: DessertId, friendId: DessertId) => FriendVerdict;
@@ -618,6 +681,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
         return chaotic ? CHAOTIC_BAKING_MESSAGES : BAKING_MESSAGES;
       },
       getPepTalks: (id: DessertId) => (isRtl ? AR_PEP_TALKS[id] : PEP_TALKS[id]),
+      getMostLikelyTo: (id: DessertId) => (isRtl ? AR_MOST_LIKELY_TO[id] : MOST_LIKELY_TO[id]),
       getReceiptExtras: (id: DessertId) => (isRtl ? AR_RECEIPT_EXTRAS[id] : RECEIPT_EXTRAS[id]),
       getFortuneCookies: () => (isRtl ? AR_FORTUNE_COOKIES : FORTUNE_COOKIES),
       getFriendVerdict: (myId: DessertId, friendId: DessertId) =>

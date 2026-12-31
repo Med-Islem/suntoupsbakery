@@ -370,6 +370,37 @@ class BakeryAudioEngine {
     // Tiny happy "mew!" (or soft sleepy yawn-mew at night)
     this.playNote(isNight ? 520 : 680, isNight ? 0.22 : 0.14, isNight ? 0.03 : 0.045, 'sine', 0.18, isNight ? 1200 : 2000);
   }
+
+  /** Soft wooden spoon batter swirl sound for the mini-game */
+  public playStir(step = 0): void {
+    if (!this.enabled) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain) return;
+    const now = ctx.currentTime;
+    const baseFreq = 220 + (step % 6) * 28;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.38, now + 0.09);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.11, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.14);
+  }
+
+  /** Warm victorious bakery arpeggio when pulling a Golden Cookie */
+  public playGoldenWin(): void {
+    if (!this.enabled) return;
+    this.ensureContext();
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((hz, idx) => {
+      this.playNote(hz, 0.55, 0.085, 'sine', idx * 0.075, 3400);
+    });
+  }
 }
 
 export const bakeryAudio = new BakeryAudioEngine();

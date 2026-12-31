@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   Check,
+  Cookie,
   Copy,
   Download,
   Heart,
   LayoutGrid,
+  Lock,
   Receipt,
   RotateCcw,
   Share2,
@@ -25,11 +27,15 @@ import {
 } from '../utils/exportResultCard';
 import {
   countRegularUnlocked,
+  loadMiniGameProgress,
   saveSelectedHat,
   unlockNightcap,
   unlockSticker,
+  type BonusToppingId,
   type HatId,
+  type MiniGameProgress,
 } from '../utils/stickerBook';
+import { BakeTreatModal } from './BakeTreatModal';
 import { CardPatternLayer, CornerMotif } from './CardThemeDecor';
 import { ChefKittyArt, ChefKittyStamp } from './ChefKittyStamp';
 import { ConfettiBurst } from './ConfettiBurst';
@@ -78,6 +84,7 @@ export function ResultScreen({
     isDark,
     getDessert,
     getPepTalks,
+    getMostLikelyTo,
     getReceiptExtras,
     getDrinkOptions,
     getToppingOptions,
@@ -96,6 +103,8 @@ export function ResultScreen({
   const [selectedDrink, setSelectedDrink] = useState<DrinkId>('none');
   const [selectedToppings, setSelectedToppings] = useState<ToppingId[]>([]);
   const [modalTab, setModalTab] = useState<'display' | 'stickers' | null>(null);
+  const [showMiniGame, setShowMiniGame] = useState(false);
+  const [miniProgress, setMiniProgress] = useState<MiniGameProgress>(() => loadMiniGameProgress());
   const [cardStyle, setCardStyle] = useState<'postcard' | 'receipt'>('postcard');
   const [unlockedIds, setUnlockedIds] = useState<DessertId[]>([]);
   const [pepIndex, setPepIndex] = useState<number | null>(null);
@@ -109,6 +118,7 @@ export function ResultScreen({
 
   const dessert = getDessert(dessertId);
   const pepTalks = getPepTalks(dessertId);
+  const mostLikelyTo = getMostLikelyTo(dessertId);
   const receiptExtra = getReceiptExtras(dessertId);
   const drinkOptions = getDrinkOptions();
   const toppingOptions = getToppingOptions();
@@ -126,9 +136,12 @@ export function ResultScreen({
 
   useEffect(() => {
     if (pepIndex === null) return;
-    const timer = window.setTimeout(() => setPepIndex(null), 4200);
-    return () => window.clearTimeout(timer);
-  }, [pepIndex, pepKey]);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPepIndex(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [pepIndex]);
 
   const cleanName = playerName.trim();
   const bestFriend = getDessert(dessert.bestFriendId);
@@ -224,6 +237,7 @@ export function ResultScreen({
             playerName: cleanName,
             friendName: bestFriend.name,
             rivalName: rival.name,
+            mostLikelyTo,
             drink: selectedDrink,
             toppings: selectedToppings,
             hat: selectedHat,
@@ -245,6 +259,7 @@ export function ResultScreen({
 
     return [
       `${lead}${mode === 'chaotic' ? ` · ${t.chaoticMode}` : ''}`,
+      `${t.mostLikelyLabel}: ${mostLikelyTo}`,
       dessert.summary,
       `${t.statSweetness} ${dessert.stats.sweetness}% · ${t.statSpice} ${dessert.stats.spice}% · ${t.statFluff} ${dessert.stats.fluff}% · ${t.statChaos} ${dessert.stats.chaos}%`,
       `${t.orderDrink}: ${dessert.order.drink} | ${t.orderSong}: ${dessert.order.songVibe} | ${t.orderRedFlag}: ${dessert.order.redFlag}`,
@@ -286,6 +301,7 @@ export function ResultScreen({
                 playerName: cleanName,
                 friendName: bestFriend.name,
                 rivalName: rival.name,
+                mostLikelyTo,
                 drink: selectedDrink,
                 toppings: selectedToppings,
                 hat: selectedHat,
@@ -478,19 +494,6 @@ export function ResultScreen({
           </div>
         </div>
 
-        {/* Floating Mood boost speech bubble */}
-        {pepIndex !== null && (
-          <div
-            key={pepKey}
-            role="status"
-            aria-live="polite"
-            className="animate-speech-pop mx-auto mb-4 flex w-fit max-w-md items-center gap-2 rounded-2xl border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] px-5 py-2.5 text-center font-display text-base sm:text-lg font-semibold text-[#4A2F27] shadow-bakery-sm dark:border-[#D5AF78]/60 dark:bg-[#2B2131] dark:text-[#EAE0D5]"
-          >
-            <Sparkles className="h-5 w-5 shrink-0 text-[#D99A5B] dark:text-[#DCBA87]" aria-hidden="true" />
-            <span>{pepTalks[pepIndex]}</span>
-          </div>
-        )}
-
         {/* Alternate Bakery Receipt view */}
         {cardStyle === 'receipt' ? (
           <div className="space-y-4">
@@ -660,6 +663,8 @@ export function ResultScreen({
                   '-left-6 sm:-left-9 bottom-8 rotate-6',
                   '-right-2 sm:-right-6 top-4 rotate-12',
                   'left-4 -bottom-2 -rotate-6',
+                  'right-6 -top-2 -rotate-6',
+                  '-right-5 sm:-right-8 bottom-18 rotate-12',
                 ];
                 return (
                   <div
@@ -745,6 +750,17 @@ export function ResultScreen({
                 <Sparkles className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
                 <span>{t.moodBoost}</span>
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowMiniGame(true);
+                  bakeryAudio.playPop();
+                }}
+                className="jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#4A2F27] bg-[#E8BA7E]/90 px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#E8BA7E] shadow-bakery-sm dark:border-[#D5AF78]/65 dark:bg-[#3B2E26] dark:text-[#FAF0E4] dark:hover:bg-[#4A3A2F]"
+              >
+                <Cookie className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+                <span>{t.bakeTreatBtn}</span>
+              </button>
             </div>
 
             {/* Drink & Topping Pairing Bar (renders live & onto exported Postcard PNG!) */}
@@ -778,20 +794,37 @@ export function ResultScreen({
               </div>
               <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5">
                 {toppingOptions.map((opt) => {
+                  const isLockedBonus =
+                    Boolean(opt.bonus) &&
+                    !miniProgress.unlockedToppings.includes(opt.id as BonusToppingId);
                   const active = selectedToppings.includes(opt.id);
                   return (
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() => toggleTopping(opt.id)}
+                      title={isLockedBonus ? t.bonusToppingLockedHint : opt.label}
+                      onClick={() => {
+                        if (isLockedBonus) {
+                          setShowMiniGame(true);
+                          bakeryAudio.playPop();
+                        } else {
+                          toggleTopping(opt.id);
+                        }
+                      }}
                       aria-pressed={active}
                       className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors ${
                         active
                           ? 'border-[#4A2F27] bg-[#DCE7CB] text-[#4A2F27] dark:border-[#8BA372] dark:bg-[#253126] dark:text-[#D4E4C3]'
-                          : 'border-[#4A2F27]/20 bg-[#FFFBF2] text-[#6C4B40] hover:border-[#4A2F27]/60 dark:border-[#C89D6C]/22 dark:bg-[#221A29] dark:text-[#B8A49B] dark:hover:border-[#C89D6C]/55'
+                          : isLockedBonus
+                            ? 'border-dashed border-[#9B5E2A]/45 bg-[#F8E7C4]/50 text-[#6C4B40] hover:border-[#4A2F27] dark:border-[#D5AF78]/40 dark:bg-[#221A29] dark:text-[#B8A49B] dark:hover:border-[#D5AF78]/75'
+                            : 'border-[#4A2F27]/20 bg-[#FFFBF2] text-[#6C4B40] hover:border-[#4A2F27]/60 dark:border-[#C89D6C]/22 dark:bg-[#221A29] dark:text-[#B8A49B] dark:hover:border-[#C89D6C]/55'
                       }`}
                     >
-                      <ToppingArt id={opt.id} size={18} />
+                      {isLockedBonus ? (
+                        <Lock className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
+                      ) : (
+                        <ToppingArt id={opt.id} size={18} />
+                      )}
                       <span>{opt.shortLabel}</span>
                     </button>
                   );
@@ -809,6 +842,16 @@ export function ResultScreen({
                 style={{ color: isDark ? '#DCBA87' : theme.titleColor }}
               >
                 {dessert.title}
+              </p>
+            </div>
+
+            {/* Cute relatable "Most likely to..." ribbon right on the card! */}
+            <div className="mx-auto mt-3.5 max-w-md rounded-2xl border-2 border-dashed border-[#4A2F27]/35 bg-[#F8E7C4]/90 px-4 py-2.5 shadow-bakery-sm dark:border-[#D5AF78]/45 dark:bg-[#322638]">
+              <p className="font-display text-[11px] font-bold uppercase tracking-widest text-[#9B5E2A] dark:text-[#DCBA87]">
+                ★ {t.mostLikelyLabel} ★
+              </p>
+              <p className="mt-0.5 font-display text-base sm:text-[17px] font-semibold leading-snug text-[#4A2F27] dark:text-[#EAE0D5]">
+                {mostLikelyTo}
               </p>
             </div>
 
@@ -1114,6 +1157,79 @@ export function ResultScreen({
           onHatChange={onHatChange}
           onClose={() => setModalTab(null)}
         />
+      )}
+
+      {showMiniGame && (
+        <BakeTreatModal
+          onClose={() => setShowMiniGame(false)}
+          onUnlockChange={(progress, fresh) => {
+            setMiniProgress(progress);
+            if (fresh.length > 0) {
+              setSelectedToppings((prev) => Array.from(new Set([...prev, ...fresh])));
+            }
+          }}
+        />
+      )}
+
+      {/* Centered Mood Boost pop-up so you never miss your pep talk */}
+      {pepIndex !== null && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#4A2F27]/45 dark:bg-[#0B080E]/75 p-4 backdrop-blur-[2px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="mood-boost-title"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setPepIndex(null);
+          }}
+        >
+          <div
+            key={pepKey}
+            className="animate-card-pop relative w-full max-w-sm rounded-[2rem] border-[3.5px] border-[#4A2F27] bg-[#FFF6E9] p-6 text-center shadow-bakery dark:border-[#D5AF78]/65 dark:bg-[#1D1721]"
+          >
+            <button
+              type="button"
+              onClick={() => setPepIndex(null)}
+              aria-label={t.close}
+              className="jelly-btn absolute end-3.5 top-3.5 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] text-[#4A2F27] hover:bg-[#E8BA7E] dark:border-[#C89D6C]/45 dark:bg-[#2B2131] dark:text-[#EAE0D5] dark:hover:bg-[#382D41]"
+            >
+              <X className="h-4 w-4 stroke-[2.8]" aria-hidden="true" />
+            </button>
+
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-[2.5px] border-dashed border-[#D99A5B] bg-[#FFFBF2] shadow-bakery-sm dark:border-[#D5AF78]/65 dark:bg-[#E4D3BE]">
+              <DessertArt id={dessert.id} size={68} blink sleepy={isDark && !isChaotic} />
+            </div>
+
+            <p
+              id="mood-boost-title"
+              className="mt-3 inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-wider text-[#9B5E2A] dark:text-[#DCBA87]"
+            >
+              <Sparkles className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
+              <span>{t.moodBoost}</span>
+            </p>
+
+            <p className="mt-2 font-display text-xl sm:text-[22px] font-semibold leading-snug text-[#4A2F27] dark:text-[#EAE0D5]">
+              “{pepTalks[pepIndex]}”
+            </p>
+
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={handleMoodBoost}
+                className="jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border-[2.5px] border-[#4A2F27] bg-[#F8E7C4] px-4 py-2 font-display text-base font-bold text-[#4A2F27] hover:bg-[#E8BA7E] shadow-bakery-sm dark:border-[#C89D6C]/45 dark:bg-[#2B2131] dark:text-[#EAE0D5] dark:hover:bg-[#382D41]"
+              >
+                <Sparkles className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+                <span>{t.moodBoost}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setPepIndex(null)}
+                className="jelly-btn cursor-pointer rounded-full border-[2.5px] border-[#4A2F27] bg-[#C7D6B0] px-5 py-2 font-display text-base font-bold text-[#4A2F27] hover:bg-[#D5E1C2] shadow-bakery-sm dark:border-[#1E261C] dark:bg-[#6E845C] dark:text-[#141A13]"
+              >
+                {t.fortuneDone}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

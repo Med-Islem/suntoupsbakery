@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Sparkles } from 'lucide-react';
+import { BookOpen, Cookie, Sparkles } from 'lucide-react';
 import { type Dessert, type DessertId, type QuizMode } from '../data/quizData';
 import { useAppPreferences } from '../i18n/AppPreferencesContext';
 import { bakeryAudio } from '../utils/bakeryAudio';
 import { countRegularUnlocked, loadUnlockedStickers, type HatId } from '../utils/stickerBook';
+import { BakeTreatModal } from './BakeTreatModal';
 import { ChefKittyStamp } from './ChefKittyStamp';
 import { DessertArt } from './DessertArt';
 import { DisplayCaseModal } from './DisplayCaseModal';
@@ -33,6 +34,7 @@ export function WelcomeScreen({
   const [mascotIndex, setMascotIndex] = useState(0);
   const [showStickers, setShowStickers] = useState(false);
   const [showFortune, setShowFortune] = useState(false);
+  const [showMiniGame, setShowMiniGame] = useState(false);
   const [hasDodged, setHasDodged] = useState(false);
   const [isDodging, setIsDodging] = useState(false);
   const unlockedIds = loadUnlockedStickers();
@@ -258,6 +260,18 @@ export function WelcomeScreen({
             <span>{t.crackCookie}</span>
           </button>
 
+          <button
+            type="button"
+            onClick={() => {
+              setShowMiniGame(true);
+              bakeryAudio.playPop();
+            }}
+            className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#4A2F27] bg-[#E8BA7E]/85 px-4 py-1.5 font-display text-base font-bold text-[#4A2F27] hover:bg-[#E8BA7E] dark:border-[#D5AF78]/55 dark:bg-[#3B2E26] dark:text-[#FAF0E4] dark:hover:bg-[#4A3A2F] shadow-bakery-sm"
+          >
+            <Cookie className="h-4 w-4 stroke-[2.5] text-[#6C4B40] dark:text-[#DCBA87]" aria-hidden="true" />
+            <span>{t.bakeTreatBtn}</span>
+          </button>
+
           {unlockedIds.length > 0 && (
             <button
               type="button"
@@ -297,6 +311,8 @@ export function WelcomeScreen({
       )}
 
       {showFortune && <FortuneCookieModal onClose={() => setShowFortune(false)} />}
+
+      {showMiniGame && <BakeTreatModal onClose={() => setShowMiniGame(false)} />}
     </div>
   );
 }

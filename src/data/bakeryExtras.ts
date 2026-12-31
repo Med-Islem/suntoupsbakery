@@ -351,3 +351,26 @@ export function getFriendVerdict(myId: DessertId, friendId: DessertId): FriendVe
     line: fallbackLines[(myId + friendId) % 3],
   };
 }
+
+/**
+ * Playful, screenshot-ready "Most likely to..." ribbon superlative for each dessert.
+ */
+export const MOST_LIKELY_TO: Record<DessertId, string> = {
+  1: 'text “I’m 5 mins away” while still in bed',
+  2: 'say “early night tonight” then scroll until 3 AM',
+  3: 'apologize to a chair after bumping into it',
+  4: 'rewrite a 3-word text four times before sending',
+  5: 'pack extra snacks “just in case” for everyone',
+  6: 'act chill while secretly rewatching comfort cartoons',
+  7: 'walk into a room, forget why, and dance anyway',
+  8: 'give life-changing advice over one cup of tea',
+  9: 'fall asleep during movie night & swear they watched it',
+  10: 'make a backup plan for the backup plan',
+  11: 'leave the party early with a cool mysterious nod',
+  12: 'be way too cheerful before everyone else’s coffee',
+  13: 'stay totally calm while winning Mario Kart aggressively',
+  14: 'save old movie tickets as priceless treasure',
+  15: 'plan a full Sunday reset and spend half daydreaming',
+  16: 'turn a 5-min errand into a 2-hour treat detour',
+  17: 'start a genius secret project at 2 AM sharp',
+};

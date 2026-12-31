@@ -152,18 +152,18 @@ export function QuestionScreen({
           <button
             type="button"
             onClick={handleBackClick}
-            className="jelly-btn shadow-vanilla-btn inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full bg-[#F8E7C4] border-[2.5px] border-[#4A2F27] px-3.5 py-1.5 text-sm sm:text-base font-bold text-[#4A2F27] hover:bg-[#FBF0D9] dark:bg-[#241D2A] dark:border-[#C89D6C]/45 dark:text-[#EAE0D5] dark:hover:bg-[#322739] whitespace-nowrap shrink-0"
+            className="jelly-btn shadow-vanilla-btn inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full bg-[#F8E7C4] border-[2.5px] border-[#4A2F27] px-3.5 py-1.5 text-sm sm:text-base font-bold text-[#4A2F27] hover:bg-[#FBF0D9] dark:bg-[#1A2233] dark:border-[#364461] dark:text-[#D8DCE6] dark:hover:bg-[#222C42] whitespace-nowrap shrink-0"
           >
             <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5 rtl:rotate-180" aria-hidden="true" />
             <span>{t.back}</span>
           </button>
 
           {isChaotic ? (
-            <span className="chaos-tape rotate-1 rounded-full px-3 py-0.5 font-display text-xs sm:text-sm font-bold text-[#4A2F27] dark:text-[#EAE0D5] truncate">
+            <span className="chaos-tape rotate-1 rounded-full px-3 py-0.5 font-display text-xs sm:text-sm font-bold text-[#4A2F27] dark:text-[#D8DCE6] truncate">
               {t.chaoticOrder}
             </span>
           ) : (
-            <span className="font-display text-sm sm:text-base font-semibold text-[#6C4B40] dark:text-[#B8A49B] truncate">
+            <span className="font-display text-sm sm:text-base font-semibold text-[#6C4B40] dark:text-[#94A0B8] truncate">
               {t.heroTitle}
             </span>
           )}
@@ -178,7 +178,7 @@ export function QuestionScreen({
           <div className="flex items-center justify-center gap-2.5" aria-live="polite">
             <div
               key={`mascot-${peekingDessertId}-${reactionKey}`}
-              className={`flex h-11 w-11 sm:h-13 sm:w-13 items-center justify-center rounded-full dark:bg-[#E4D3BE] ${
+              className={`flex h-11 w-11 sm:h-13 sm:w-13 items-center justify-center rounded-full dark:bg-[#232B3D] dark:ring-1 dark:ring-[#556788]/55 ${
                 reactionKey > 0
                   ? isChaotic
                     ? 'animate-chaos-spin shrink-0'
@@ -190,22 +190,22 @@ export function QuestionScreen({
                 id={peekingDessertId}
                 size={48}
                 blink
-                className={`h-9 w-9 sm:h-11 sm:w-11 ${isChaotic ? '-rotate-12' : ''}`}
+                className={`h-9 w-9 sm:h-11 sm:w-11 dark:drop-shadow-[0_0_2px_rgba(216,220,230,0.38)] ${isChaotic ? '-rotate-12' : ''}`}
               />
             </div>
 
             <div
               key={`bubble-${reactionKey}-${lang}`}
-              className={`animate-speech-pop relative rounded-2xl border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] px-3 py-1 sm:px-4 sm:py-1.5 shadow-bakery-sm dark:border-[#C89D6C]/45 dark:bg-[#241D2A] ${
+              className={`animate-speech-pop relative rounded-2xl border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] px-3 py-1 sm:px-4 sm:py-1.5 shadow-bakery-sm dark:border-[#364461] dark:bg-[#131926] ${
                 isChaotic ? 'rotate-1' : ''
               }`}
             >
               {/* Little speech pointer (flips automatically in RTL!) */}
               <span
-                className="absolute -start-[8px] top-1/2 -translate-y-1/2 h-3 w-3 rotate-45 border-s-[2.5px] border-b-[2.5px] border-[#4A2F27] bg-[#FFFBF2] dark:border-[#C89D6C]/45 dark:bg-[#241D2A] rtl:border-s-0 rtl:border-e-[2.5px] rtl:-rotate-45"
+                className="absolute -start-[8px] top-1/2 -translate-y-1/2 h-3 w-3 rotate-45 border-s-[2.5px] border-b-[2.5px] border-[#4A2F27] bg-[#FFFBF2] dark:border-[#364461] dark:bg-[#131926] rtl:border-s-0 rtl:border-e-[2.5px] rtl:-rotate-45"
                 aria-hidden="true"
               />
-              <p className="relative font-display text-sm sm:text-base font-semibold text-[#4A2F27] dark:text-[#EAE0D5]">
+              <p className="relative font-display text-sm sm:text-base font-semibold text-[#4A2F27] dark:text-[#D8DCE6]">
                 {reactionText}
               </p>
             </div>
@@ -214,7 +214,7 @@ export function QuestionScreen({
           <div key={`prompt-${question.id}`} className="animate-fade-rise relative text-center my-1.5 sm:my-2.5">
             {/* Counter + optional inline Suntoup cameo so answers never jump down */}
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <p className="text-sm sm:text-base font-bold text-[#6C4B40] dark:text-[#B8A49B]">
+              <p className="text-sm sm:text-base font-bold text-[#6C4B40] dark:text-[#94A0B8]">
                 {t.questionCounter(questionIndex + 1, totalQuestions)}
               </p>
 
@@ -235,10 +235,10 @@ export function QuestionScreen({
                     </div>
                   </button>
                   <span
-                    className={`animate-speech-pop rounded-full border-2 border-[#4A2F27] px-2.5 py-0.5 font-display text-xs sm:text-sm font-bold text-[#4A2F27] shadow-bakery-sm dark:border-[#C89D6C]/45 ${
+                    className={`animate-speech-pop rounded-full border-2 border-[#4A2F27] px-2.5 py-0.5 font-display text-xs sm:text-sm font-bold text-[#4A2F27] shadow-bakery-sm dark:border-[#556788] ${
                       isChaotic
-                        ? 'bg-[#F2B8A8] -rotate-2 dark:bg-[#492D32] dark:text-[#F0CCC4]'
-                        : 'bg-[#F8E7C4] dark:bg-[#2B2131] dark:text-[#DCBA87]'
+                        ? 'bg-[#F2B8A8] -rotate-2 dark:bg-[#3D273B] dark:text-[#E6D6E3] dark:border-[#7A5476]'
+                        : 'bg-[#F8E7C4] dark:bg-[#1A2233] dark:text-[#C5D0E4]'
                     }`}
                   >
                     {suntoupLine}
@@ -248,7 +248,7 @@ export function QuestionScreen({
             </div>
 
             <h1
-              className={`mt-1 font-display text-[clamp(1.35rem,4.2vw,2.05rem)] font-bold leading-[1.2] text-[#4A2F27] dark:text-[#EAE0D5] ${
+              className={`mt-1 font-display text-[clamp(1.35rem,4.2vw,2.05rem)] font-bold leading-[1.2] text-[#4A2F27] dark:text-[#D8DCE6] ${
                 isChaotic ? (questionIndex % 2 === 0 ? '-rotate-[0.8deg]' : 'rotate-[0.8deg]') : ''
               }`}
             >
@@ -282,12 +282,12 @@ export function QuestionScreen({
                     isChaotic ? 'chaos-card-tilt ' : ''
                   }${
                     isJustChosen
-                      ? 'animate-chosen-bounce bg-[#E8BA7E] border-[#4A2F27] text-[#4A2F27] shadow-bakery dark:bg-[#6E4D31] dark:border-[#DCBA87] dark:text-[#FAF0E4]'
+                      ? 'animate-chosen-bounce bg-[#E8BA7E] border-[#4A2F27] text-[#4A2F27] shadow-bakery dark:bg-[#2B3854] dark:border-[#8FA2C4] dark:text-[#E8ECF5]'
                       : isPreviouslySelected
-                        ? 'animate-card-pop bg-[#F1D2A2] border-[#4A2F27] text-[#4A2F27] shadow-bakery-sm dark:bg-[#3B2E26] dark:border-[#D5AF78]/75 dark:text-[#EAE0D5]'
+                        ? 'animate-card-pop bg-[#F1D2A2] border-[#4A2F27] text-[#4A2F27] shadow-bakery-sm dark:bg-[#1E283D] dark:border-[#536687] dark:text-[#D8DCE6]'
                         : isChaotic
-                          ? 'animate-card-pop bg-[#FCE9DC] border-[#4A2F27] text-[#4A2F27] shadow-bakery-press hover:bg-[#F8E7C4] dark:bg-[#2F1F26] dark:border-[#BE8980]/45 dark:text-[#EAE0D5] dark:hover:bg-[#492D32]'
-                          : 'animate-card-pop bg-[#F8E7C4] border-[#4A2F27]/85 text-[#4A2F27] shadow-vanilla-btn hover:bg-[#FBF0D9] hover:border-[#4A2F27] dark:bg-[#241D2A] dark:border-[#C89D6C]/35 dark:text-[#EAE0D5] dark:hover:bg-[#2C2332] dark:hover:border-[#D5AF78]/65'
+                          ? 'animate-card-pop bg-[#FCE9DC] border-[#4A2F27] text-[#4A2F27] shadow-bakery-press hover:bg-[#F8E7C4] dark:bg-[#241D2E] dark:border-[#6B506B] dark:text-[#D8DCE6] dark:hover:bg-[#32263C]'
+                          : 'animate-card-pop bg-[#F8E7C4] border-[#4A2F27]/85 text-[#4A2F27] shadow-vanilla-btn hover:bg-[#FBF0D9] hover:border-[#4A2F27] dark:bg-[#1A2233] dark:border-[#364461] dark:text-[#D8DCE6] dark:hover:bg-[#222C42] dark:hover:border-[#556788]'
                   }`}
                 >
                   {/* Bursting tiny hearts on chosen answer */}
@@ -323,10 +323,10 @@ export function QuestionScreen({
                   <span
                     className={`flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl border-[2.5px] font-display text-base sm:text-lg font-bold transition-transform duration-150 group-hover:scale-105 ${
                       isJustChosen
-                        ? 'bg-[#FFFBF2] border-[#4A2F27] text-[#4A2F27] dark:bg-[#DCBA87] dark:border-[#24160F] dark:text-[#1F140E]'
+                        ? 'bg-[#FFFBF2] border-[#4A2F27] text-[#4A2F27] dark:bg-[#8FA2C4] dark:border-[#0B0F1A] dark:text-[#0B0F1A]'
                         : isHighlighted
-                          ? 'bg-[#FFFBF2] border-[#4A2F27] text-[#4A2F27] dark:bg-[#B88852] dark:border-[#24160F] dark:text-[#1A110E]'
-                          : 'bg-[#FFF6E9] border-[#4A2F27] text-[#4A2F27] dark:bg-[#322739] dark:border-[#C89D6C]/45 dark:text-[#DCBA87]'
+                          ? 'bg-[#FFFBF2] border-[#4A2F27] text-[#4A2F27] dark:bg-[#6A7F9E] dark:border-[#0B0F1A] dark:text-[#0B0F1A]'
+                          : 'bg-[#FFF6E9] border-[#4A2F27] text-[#4A2F27] dark:bg-[#131926] dark:border-[#495B7A] dark:text-[#C5D0E4]'
                     }`}
                     aria-hidden="true"
                   >
@@ -342,7 +342,7 @@ export function QuestionScreen({
             })}
           </div>
 
-          <p className="mt-3 text-center text-sm sm:text-base font-medium text-[#6C4B40]/85 dark:text-[#B8A49B]/90">
+          <p className="mt-3 text-center text-sm sm:text-base font-medium text-[#6C4B40]/85 dark:text-[#94A0B8]/90">
             {t.trayHint}{' '}
             <span className="hidden sm:inline">{t.trayKeyHint}</span>
           </p>

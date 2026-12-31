@@ -32,8 +32,8 @@
   }
 
   html.dark {
-    background-color: #130F17;
-    color: #EAE0D5;
+    background-color: #0B0F1A;
+    color: #D8DCE6;
   }
 
   html[lang="ar"] {
@@ -55,13 +55,13 @@
   }
 
   html.dark body {
-    background-color: #130F17;
-    color: #EAE0D5;
+    background-color: #0B0F1A;
+    color: #D8DCE6;
     background-image:
-      radial-gradient(circle at 14% 16%, rgba(114, 88, 146, 0.14) 0%, transparent 42%),
-      radial-gradient(circle at 86% 12%, rgba(196, 148, 86, 0.09) 0%, transparent 38%),
-      radial-gradient(circle at 80% 88%, rgba(146, 86, 98, 0.08) 0%, transparent 42%),
-      radial-gradient(circle at 18% 84%, rgba(76, 58, 102, 0.14) 0%, transparent 40%);
+      radial-gradient(circle at 14% 16%, rgba(88, 110, 152, 0.14) 0%, transparent 44%),
+      radial-gradient(circle at 86% 12%, rgba(184, 168, 141, 0.08) 0%, transparent 38%),
+      radial-gradient(circle at 80% 88%, rgba(72, 92, 130, 0.12) 0%, transparent 44%),
+      radial-gradient(circle at 18% 84%, rgba(62, 68, 108, 0.13) 0%, transparent 42%);
   }
 
   body.chaotic-mode {
@@ -76,13 +76,13 @@
   }
 
   html.dark body.chaotic-mode {
-    background-color: #191017;
+    background-color: #100E1B;
     background-image:
-      radial-gradient(circle at 14% 18%, rgba(176, 92, 86, 0.14) 0%, transparent 38%),
-      radial-gradient(circle at 86% 14%, rgba(182, 124, 68, 0.11) 0%, transparent 36%),
-      radial-gradient(circle at 82% 86%, rgba(138, 72, 102, 0.12) 0%, transparent 40%),
-      radial-gradient(circle at 16% 82%, rgba(92, 60, 96, 0.13) 0%, transparent 38%),
-      radial-gradient(rgba(220, 186, 135, 0.06) 1.5px, transparent 1.5px);
+      radial-gradient(circle at 14% 18%, rgba(116, 76, 118, 0.16) 0%, transparent 40%),
+      radial-gradient(circle at 86% 14%, rgba(92, 106, 148, 0.14) 0%, transparent 38%),
+      radial-gradient(circle at 82% 86%, rgba(110, 72, 104, 0.13) 0%, transparent 42%),
+      radial-gradient(circle at 16% 82%, rgba(66, 62, 104, 0.15) 0%, transparent 40%),
+      radial-gradient(rgba(143, 162, 196, 0.07) 1.5px, transparent 1.5px);
     background-size: auto, auto, auto, auto, 28px 28px;
   }
 
@@ -113,7 +113,7 @@
   html.dark button:focus-visible,
   html.dark a:focus-visible,
   html.dark [tabindex]:focus-visible {
-    outline: 3px solid #D5AF78;
+    outline: 3px solid #8FA2C4;
     outline-offset: 3px;
   }
 }
@@ -124,7 +124,7 @@
 }
 
 html.dark .shadow-bakery {
-  box-shadow: 0 14px 36px -8px rgba(6, 4, 10, 0.72), 0 4px 14px -4px rgba(6, 4, 10, 0.48);
+  box-shadow: 0 14px 36px -8px rgba(3, 6, 14, 0.78), 0 4px 14px -4px rgba(3, 6, 14, 0.54);
 }
 
 .shadow-bakery-sm {
@@ -132,7 +132,7 @@ html.dark .shadow-bakery {
 }
 
 html.dark .shadow-bakery-sm {
-  box-shadow: 0 6px 18px -4px rgba(6, 4, 10, 0.62), 0 2px 6px -2px rgba(6, 4, 10, 0.42);
+  box-shadow: 0 6px 18px -4px rgba(3, 6, 14, 0.68), 0 2px 6px -2px rgba(3, 6, 14, 0.46);
 }
 
 .shadow-bakery-press {
@@ -149,15 +149,15 @@ html.dark .shadow-bakery-sm {
 }
 
 html.dark .shadow-bakery-press {
-  box-shadow: 0 5px 0 #6D3F20, 0 10px 24px -6px rgba(6, 4, 10, 0.68);
+  box-shadow: 0 5px 0 #1D273B, 0 10px 24px -6px rgba(3, 6, 14, 0.74);
 }
 
 html.dark .shadow-bakery-press:hover {
-  box-shadow: 0 6px 0 #6D3F20, 0 12px 28px -6px rgba(6, 4, 10, 0.72);
+  box-shadow: 0 6px 0 #1D273B, 0 12px 28px -6px rgba(3, 6, 14, 0.78);
 }
 
 html.dark .shadow-bakery-press:active {
-  box-shadow: 0 2px 0 #6D3F20, 0 4px 10px -3px rgba(6, 4, 10, 0.6);
+  box-shadow: 0 2px 0 #1D273B, 0 4px 10px -3px rgba(3, 6, 14, 0.66);
   transform: translateY(3px) scale(0.985);
 }
 
@@ -175,15 +175,15 @@ html.dark .shadow-bakery-press:active {
 }
 
 html.dark .shadow-vanilla-btn {
-  box-shadow: 0 4px 0 #34283C, 0 8px 18px -6px rgba(6, 4, 10, 0.62);
+  box-shadow: 0 4px 0 #1F283B, 0 8px 18px -6px rgba(3, 6, 14, 0.68);
 }
 
 html.dark .shadow-vanilla-btn:hover {
-  box-shadow: 0 5px 0 #34283C, 0 10px 22px -6px rgba(6, 4, 10, 0.68);
+  box-shadow: 0 5px 0 #1F283B, 0 10px 22px -6px rgba(3, 6, 14, 0.74);
 }
 
 html.dark .shadow-vanilla-btn:active {
-  box-shadow: 0 1px 0 #34283C, 0 4px 8px -3px rgba(6, 4, 10, 0.56);
+  box-shadow: 0 1px 0 #1F283B, 0 4px 8px -3px rgba(3, 6, 14, 0.62);
   transform: translateY(3px) scale(0.985);
 }
 
@@ -203,13 +203,13 @@ html.dark .shadow-vanilla-btn:active {
 html.dark .chaos-tape {
   background-image: repeating-linear-gradient(
     -45deg,
-    #6B4A38,
-    #6B4A38 10px,
-    #7D484B 10px,
-    #7D484B 20px
+    #2E374D,
+    #2E374D 10px,
+    #3D2D42 10px,
+    #3D2D42 20px
   );
-  border: 2.5px solid #D5AF78;
-  box-shadow: 0 4px 0 #422620, 0 8px 18px -6px rgba(6, 4, 10, 0.65);
+  border: 2.5px solid #6A7F9E;
+  box-shadow: 0 4px 0 #0A0E17, 0 8px 18px -6px rgba(3, 6, 14, 0.7);
 }
 
 /* Hand-tossed chaotic card tilt that straightens playfully on hover */

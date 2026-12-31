@@ -24,17 +24,17 @@ export function CardPatternLayer({
           <pattern id={patId} width="84" height="84" patternUnits="userSpaceOnUse">
             <path
               d="M18 11 L19.6 15.4 L24 17 L19.6 18.6 L18 23 L16.4 18.6 L12 17 L16.4 15.4 Z"
-              fill="#DCBA87"
-              opacity="0.22"
+              fill="#8FA2C4"
+              opacity="0.2"
             />
-            <circle cx="56" cy="24" r="1.8" fill="#EAE0D5" opacity="0.16" />
+            <circle cx="56" cy="24" r="1.8" fill="#D8DCE6" opacity="0.14" />
             <path
               d="M62 54 L63.2 57.2 L66.5 58.4 L63.2 59.6 L62 62.8 L60.8 59.6 L57.5 58.4 L60.8 57.2 Z"
-              fill="#C4AECE"
-              opacity="0.18"
+              fill="#B8A88D"
+              opacity="0.16"
             />
-            <circle cx="24" cy="64" r="1.5" fill="#DCBA87" opacity="0.2" />
-            <circle cx="42" cy="44" r="1.1" fill="#BE8980" opacity="0.2" />
+            <circle cx="24" cy="64" r="1.5" fill="#8FA2C4" opacity="0.18" />
+            <circle cx="42" cy="44" r="1.1" fill="#7C7496" opacity="0.22" />
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill={`url(#${patId})`} />

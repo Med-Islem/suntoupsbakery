@@ -160,7 +160,7 @@ export default function App() {
     : [];
 
   return (
-    <div className="relative min-h-dvh w-full text-[#4A2F27] dark:text-[#EAE0D5]">
+    <div className="relative min-h-dvh w-full text-[#4A2F27] dark:text-[#D8DCE6]">
       {(isChaotic || isDark) && screen !== 'welcome' && (
         <SprinklesBackground chaotic={isChaotic} dark={isDark} />
       )}
@@ -175,7 +175,7 @@ export default function App() {
           }}
           aria-label={t.langToggleAria}
           title={t.langToggleAria}
-          className="jelly-btn inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] px-3 py-1.5 font-display text-sm sm:text-base font-bold text-[#4A2F27] hover:bg-[#F8E7C4] dark:border-[#C89D6C]/40 dark:bg-[#211926] dark:text-[#EAE0D5] dark:hover:bg-[#2E2335] shadow-bakery-sm whitespace-nowrap shrink-0"
+          className="jelly-btn inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] px-3 py-1.5 font-display text-sm sm:text-base font-bold text-[#4A2F27] hover:bg-[#F8E7C4] dark:border-[#364461] dark:bg-[#131926] dark:text-[#D8DCE6] dark:hover:bg-[#1A2233] shadow-bakery-sm whitespace-nowrap shrink-0"
         >
           <Languages className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
           <span>{t.langToggleLabel}</span>
@@ -192,7 +192,7 @@ export default function App() {
           title={isDark ? t.themeAriaToLight : t.themeAriaToDark}
           className={`jelly-btn inline-flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border-[2.5px] px-2.5 sm:px-3 py-1.5 font-display text-sm sm:text-base font-bold shadow-bakery-sm transition-colors duration-150 whitespace-nowrap shrink-0 ${
             isDark
-              ? 'border-[#C89D6C]/60 bg-[#2C2236] text-[#DCBA87] hover:bg-[#382B45]'
+              ? 'border-[#556788] bg-[#1A2233] text-[#C5D0E4] hover:bg-[#222C42]'
               : 'border-[#4A2F27] bg-[#FFFBF2] text-[#4A2F27] hover:bg-[#F8E7C4]'
           }`}
         >
@@ -215,9 +215,9 @@ export default function App() {
           className={`jelly-btn inline-flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border-[2.5px] px-2.5 sm:px-3 py-1.5 font-display text-sm sm:text-base font-bold shadow-bakery-sm transition-colors duration-150 whitespace-nowrap shrink-0 ${
             soundOn
               ? isChaotic
-                ? 'border-[#4A2F27] bg-[#F2B8A8] text-[#4A2F27] hover:bg-[#F5C5B7] dark:border-[#B97D74]/80 dark:bg-[#492D32] dark:text-[#F0CCC4]'
-                : 'border-[#4A2F27] bg-[#C7D6B0] text-[#4A2F27] hover:bg-[#D5E1C2] dark:border-[#8CA574]/65 dark:bg-[#293829] dark:text-[#D5E4C6]'
-              : 'border-[#4A2F27] bg-[#FFFBF2] text-[#6C4B40] hover:bg-[#F8E7C4] hover:text-[#4A2F27] dark:border-[#C89D6C]/35 dark:bg-[#211926] dark:text-[#B8A49B] dark:hover:bg-[#2E2335] dark:hover:text-[#EAE0D5]'
+                ? 'border-[#4A2F27] bg-[#F2B8A8] text-[#4A2F27] hover:bg-[#F5C5B7] dark:border-[#7A5476] dark:bg-[#3D273B] dark:text-[#E6D6E3]'
+                : 'border-[#4A2F27] bg-[#C7D6B0] text-[#4A2F27] hover:bg-[#D5E1C2] dark:border-[#496F66] dark:bg-[#233531] dark:text-[#CFE1DB]'
+              : 'border-[#4A2F27] bg-[#FFFBF2] text-[#6C4B40] hover:bg-[#F8E7C4] hover:text-[#4A2F27] dark:border-[#364461] dark:bg-[#131926] dark:text-[#94A0B8] dark:hover:bg-[#1A2233] dark:hover:text-[#D8DCE6]'
           }`}
         >
           {soundOn ? (

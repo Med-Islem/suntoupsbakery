@@ -32,18 +32,18 @@ interface SprinklesBackgroundProps {
 }
 
 const NIGHT_STARS = [
-  { left: '8%', top: '12%', size: 13, color: '#DCBA87', dur: '3.6s', delay: '0s' },
-  { left: '19%', top: '28%', size: 8, color: '#A996BF', dur: '4.4s', delay: '0.8s' },
-  { left: '29%', top: '10%', size: 10, color: '#C8A48A', dur: '3.9s', delay: '1.4s' },
-  { left: '72%', top: '14%', size: 12, color: '#DCBA87', dur: '3.3s', delay: '0.4s' },
-  { left: '84%', top: '26%', size: 9, color: '#A996BF', dur: '4.1s', delay: '1.1s' },
-  { left: '91%', top: '9%', size: 14, color: '#D4B07A', dur: '4.8s', delay: '0.2s' },
-  { left: '11%', top: '72%', size: 11, color: '#9D8BB4', dur: '4.0s', delay: '1.6s' },
-  { left: '22%', top: '86%', size: 8, color: '#DCBA87', dur: '3.5s', delay: '0.6s' },
-  { left: '79%', top: '76%', size: 12, color: '#DCBA87', dur: '4.3s', delay: '1.2s' },
-  { left: '89%', top: '88%', size: 9, color: '#BE8980', dur: '3.8s', delay: '0.9s' },
-  { left: '6%', top: '46%', size: 7, color: '#D4B07A', dur: '3.7s', delay: '1.8s' },
-  { left: '93%', top: '54%', size: 8, color: '#A996BF', dur: '4.2s', delay: '0.3s' },
+  { left: '8%', top: '12%', size: 13, color: '#C5D0E4', dur: '3.6s', delay: '0s' },
+  { left: '19%', top: '28%', size: 8, color: '#887EA3', dur: '4.4s', delay: '0.8s' },
+  { left: '29%', top: '10%', size: 10, color: '#94A0B8', dur: '3.9s', delay: '1.4s' },
+  { left: '72%', top: '14%', size: 12, color: '#B8A88D', dur: '3.3s', delay: '0.4s' },
+  { left: '84%', top: '26%', size: 9, color: '#887EA3', dur: '4.1s', delay: '1.1s' },
+  { left: '91%', top: '9%', size: 14, color: '#C5D0E4', dur: '4.8s', delay: '0.2s' },
+  { left: '11%', top: '72%', size: 11, color: '#94A0B8', dur: '4.0s', delay: '1.6s' },
+  { left: '22%', top: '86%', size: 8, color: '#B8A88D', dur: '3.5s', delay: '0.6s' },
+  { left: '79%', top: '76%', size: 12, color: '#C5D0E4', dur: '4.3s', delay: '1.2s' },
+  { left: '89%', top: '88%', size: 9, color: '#887EA3', dur: '3.8s', delay: '0.9s' },
+  { left: '6%', top: '46%', size: 7, color: '#94A0B8', dur: '3.7s', delay: '1.8s' },
+  { left: '93%', top: '54%', size: 8, color: '#B8A88D', dur: '4.2s', delay: '0.3s' },
 ];
 
 /**
@@ -67,8 +67,8 @@ export function SprinklesBackground({ chaotic = false, dark = false }: Sprinkles
           >
             <path
               d="M52 14 A28 28 0 1 0 66 56 A22 22 0 1 1 52 14 Z"
-              fill="#DFBE86"
-              stroke="#B58E5A"
+              fill="#C7D0E0"
+              stroke="#8A97B0"
               strokeWidth="2.4"
               strokeLinejoin="round"
             />
@@ -102,7 +102,7 @@ export function SprinklesBackground({ chaotic = false, dark = false }: Sprinkles
         <span
           key={`base-${idx}`}
           className={`animate-sprinkle-fall absolute top-0 block ${
-            dark ? 'border border-[#EAE0D5]/10 opacity-35' : 'border border-[#4A2F27]/15'
+            dark ? 'border border-[#D8DCE6]/10 opacity-30' : 'border border-[#4A2F27]/15'
           }`}
           style={{
             left: s.left,
@@ -111,10 +111,10 @@ export function SprinklesBackground({ chaotic = false, dark = false }: Sprinkles
             backgroundColor:
               dark
                 ? idx % 3 === 0
-                  ? '#C49E68'
+                  ? '#6C7F9E'
                   : idx % 3 === 1
-                    ? '#8A76A2'
-                    : '#A66F68'
+                    ? '#7C7496'
+                    : '#8C8375'
                 : s.color,
             borderRadius: '9999px',
             ['--fall-delay' as string]: chaotic ? `${(idx * 0.55) % 5}s` : s.delay,

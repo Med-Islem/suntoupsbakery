@@ -74,7 +74,7 @@ export function WelcomeScreen({
           <div
             className="animate-soft-glow absolute h-48 w-48 sm:h-56 sm:w-56 rounded-full"
             style={{
-              backgroundColor: isDark ? 'rgba(220, 186, 135, 0.22)' : mascotDessert.glowColor,
+              backgroundColor: isDark ? 'rgba(143, 162, 196, 0.16)' : mascotDessert.glowColor,
               filter: 'blur(26px)',
             }}
             aria-hidden="true"
@@ -83,19 +83,19 @@ export function WelcomeScreen({
           {isSleepy && (
             <div className="pointer-events-none absolute -top-1 end-1 sm:end-0 z-20 flex flex-col items-center" aria-hidden="true">
               <span
-                className="animate-sleepy-zzz font-display text-2xl sm:text-3xl font-bold text-[#DCBA87] drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
+                className="animate-sleepy-zzz font-display text-2xl sm:text-3xl font-bold text-[#B8A88D] drop-shadow-[0_2px_6px_rgba(3,6,14,0.65)]"
                 style={{ ['--zdelay' as string]: '0s' }}
               >
                 Z
               </span>
               <span
-                className="animate-sleepy-zzz -mt-4 ms-6 font-display text-lg sm:text-xl font-bold text-[#C4AECE] drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
+                className="animate-sleepy-zzz -mt-4 ms-6 font-display text-lg sm:text-xl font-bold text-[#94A0B8] drop-shadow-[0_2px_6px_rgba(3,6,14,0.65)]"
                 style={{ ['--zdelay' as string]: '0.9s' }}
               >
                 z
               </span>
               <span
-                className="animate-sleepy-zzz -mt-3 ms-2 font-display text-sm font-bold text-[#BE8980] drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
+                className="animate-sleepy-zzz -mt-3 ms-2 font-display text-sm font-bold text-[#887EA3] drop-shadow-[0_2px_6px_rgba(3,6,14,0.65)]"
                 style={{ ['--zdelay' as string]: '1.8s' }}
               >
                 z
@@ -118,7 +118,7 @@ export function WelcomeScreen({
                 blink
                 sleepy={isSleepy}
                 label={mascotDessert.altText}
-                className={`h-44 w-44 sm:h-52 sm:w-52 drop-shadow-[0_10px_14px_rgba(74,47,39,0.16)] dark:drop-shadow-[0_14px_20px_rgba(10,6,14,0.55)] transition-transform duration-300 ${
+                className={`h-44 w-44 sm:h-52 sm:w-52 drop-shadow-[0_10px_14px_rgba(74,47,39,0.16)] dark:drop-shadow-[0_0_2px_rgba(216,220,230,0.38)] transition-transform duration-300 ${
                   isChaotic
                     ? 'rotate-6 group-hover:rotate-180 group-active:scale-95'
                     : 'group-hover:scale-105 group-active:scale-95'
@@ -131,7 +131,7 @@ export function WelcomeScreen({
         {/* Cute crooked caution tape banner in Chaotic mode */}
         {isChaotic && (
           <div className="chaos-tape animate-speech-pop mb-3 -rotate-2 rounded-full px-4 py-1">
-            <span className="font-display text-sm sm:text-base font-bold tracking-wide text-[#4A2F27]">
+            <span className="font-display text-sm sm:text-base font-bold tracking-wide text-[#4A2F27] dark:text-[#D8DCE6]">
               {t.chaoticBanner}
             </span>
           </div>
@@ -139,11 +139,11 @@ export function WelcomeScreen({
 
         {/* Challenge link banner when opened via ?from=<slug> */}
         {localizedChallenger && (
-          <div className="animate-speech-pop mb-4 flex max-w-md items-center gap-3 rounded-3xl border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] px-4 py-2.5 text-start shadow-bakery-sm dark:border-[#C89D6C]/45 dark:bg-[#241D2A]">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full dark:bg-[#E4D3BE]">
-              <DessertArt id={localizedChallenger.id} size={46} sleepy={isSleepy} className="h-10 w-10 shrink-0" />
+          <div className="animate-speech-pop mb-4 flex max-w-md items-center gap-3 rounded-3xl border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] px-4 py-2.5 text-start shadow-bakery-sm dark:border-[#556788] dark:bg-[#131926]">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full dark:bg-[#232B3D] dark:ring-1 dark:ring-[#556788]/60">
+              <DessertArt id={localizedChallenger.id} size={46} sleepy={isSleepy} className="h-10 w-10 shrink-0 dark:drop-shadow-[0_0_2px_rgba(216,220,230,0.38)]" />
             </div>
-            <p className="font-display text-sm sm:text-base font-bold leading-snug text-[#4A2F27] dark:text-[#EAE0D5]">
+            <p className="font-display text-sm sm:text-base font-bold leading-snug text-[#4A2F27] dark:text-[#D8DCE6]">
               {t.challengerLine(localizedChallenger.name)}
             </p>
           </div>
@@ -151,7 +151,7 @@ export function WelcomeScreen({
 
         {/* Title */}
         <h1
-          className={`font-display text-[clamp(2.35rem,7vw,3.8rem)] font-bold leading-[1.1] tracking-tight text-[#4A2F27] dark:text-[#EAE0D5] transition-transform duration-300 ${
+          className={`font-display text-[clamp(2.35rem,7vw,3.8rem)] font-bold leading-[1.1] tracking-tight text-[#4A2F27] dark:text-[#D8DCE6] transition-transform duration-300 ${
             isChaotic ? '-rotate-1' : ''
           }`}
         >
@@ -159,12 +159,12 @@ export function WelcomeScreen({
         </h1>
 
         {/* Friendly short intro */}
-        <p className="mt-4 max-w-md text-[17px] sm:text-lg font-semibold leading-relaxed text-[#6C4B40] dark:text-[#B8A49B]">
+        <p className="mt-4 max-w-md text-[17px] sm:text-lg font-semibold leading-relaxed text-[#6C4B40] dark:text-[#94A0B8]">
           {isChaotic ? t.heroIntroChaotic : isSleepy ? t.heroIntroSleepy : t.heroIntroCozy}
         </p>
 
         {/* Quiet unboxed metadata */}
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-base font-semibold text-[#6C4B40]/90 dark:text-[#B8A49B]/90">
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-base font-semibold text-[#6C4B40]/90 dark:text-[#94A0B8]/90">
           <span>{t.metaQuestions}</span>
           <span aria-hidden="true">·</span>
           <span>{t.metaDesserts}</span>
@@ -174,7 +174,7 @@ export function WelcomeScreen({
 
         {/* Mode toggle: Cozy vs Chaotic */}
         <div
-          className="mt-7 inline-flex items-center gap-1 rounded-full border-[2.5px] border-[#4A2F27] bg-[#F8E7C4] p-1 shadow-bakery-sm dark:border-[#C89D6C]/45 dark:bg-[#211926]"
+          className="mt-7 inline-flex items-center gap-1 rounded-full border-[2.5px] border-[#4A2F27] bg-[#F8E7C4] p-1 shadow-bakery-sm dark:border-[#364461] dark:bg-[#131926]"
           role="group"
           aria-label="Quiz mode"
         >
@@ -187,8 +187,8 @@ export function WelcomeScreen({
             aria-pressed={!isChaotic}
             className={`cursor-pointer rounded-full px-5 py-2 font-display text-base font-semibold transition-all duration-150 whitespace-nowrap ${
               !isChaotic
-                ? 'bg-[#FFFBF2] text-[#4A2F27] shadow-bakery-sm dark:bg-[#B87A48] dark:text-[#1A110E]'
-                : 'text-[#6C4B40] hover:text-[#4A2F27] dark:text-[#B8A49B] dark:hover:text-[#EAE0D5]'
+                ? 'bg-[#FFFBF2] text-[#4A2F27] shadow-bakery-sm dark:bg-[#3A4D6F] dark:text-[#E8ECF5]'
+                : 'text-[#6C4B40] hover:text-[#4A2F27] dark:text-[#94A0B8] dark:hover:text-[#D8DCE6]'
             }`}
           >
             {t.cozyMode}
@@ -202,8 +202,8 @@ export function WelcomeScreen({
             aria-pressed={isChaotic}
             className={`cursor-pointer rounded-full px-5 py-2 font-display text-base font-semibold transition-all duration-150 whitespace-nowrap ${
               isChaotic
-                ? 'bg-[#F2B8A8] text-[#4A2F27] shadow-bakery-sm dark:bg-[#9E655E] dark:text-[#FAF0E8]'
-                : 'text-[#6C4B40] hover:text-[#4A2F27] dark:text-[#B8A49B] dark:hover:text-[#EAE0D5]'
+                ? 'bg-[#F2B8A8] text-[#4A2F27] shadow-bakery-sm dark:bg-[#4A3248] dark:text-[#E6D6E3]'
+                : 'text-[#6C4B40] hover:text-[#4A2F27] dark:text-[#94A0B8] dark:hover:text-[#D8DCE6]'
             }`}
           >
             {t.chaoticMode}
@@ -226,10 +226,10 @@ export function WelcomeScreen({
                   ? { transform: 'rotate(-1.5deg)' }
                   : undefined
             }
-            className={`jelly-btn shadow-bakery-press cursor-pointer rounded-full border-[3px] border-[#4A2F27] px-9 py-4 font-display text-xl sm:text-2xl font-semibold text-[#4A2F27] dark:border-[#24160F] whitespace-nowrap transition-transform duration-200 ${
+            className={`jelly-btn shadow-bakery-press cursor-pointer rounded-full border-[3px] border-[#4A2F27] px-9 py-4 font-display text-xl sm:text-2xl font-semibold text-[#4A2F27] dark:border-[#0B0F1A] whitespace-nowrap transition-transform duration-200 ${
               isChaotic
-                ? 'bg-[#E99A7D] hover:bg-[#EEAA90] dark:bg-[#9E655E] dark:hover:bg-[#AC736B] dark:text-[#FAF0E8]'
-                : 'bg-[#D99A5B] hover:bg-[#E0A467] dark:bg-[#B87A48] dark:hover:bg-[#C68856] dark:text-[#1A110E]'
+                ? 'bg-[#E99A7D] hover:bg-[#EEAA90] dark:bg-[#4A3248] dark:hover:bg-[#573B55] dark:text-[#E6D6E3]'
+                : 'bg-[#D99A5B] hover:bg-[#E0A467] dark:bg-[#3A4D6F] dark:hover:bg-[#465C82] dark:text-[#E8ECF5]'
             }`}
           >
             {isChaotic ? t.ctaChaotic : t.ctaCozy}
@@ -239,7 +239,7 @@ export function WelcomeScreen({
             <span
               role="status"
               aria-live="polite"
-              className="animate-speech-pop mt-2.5 rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-3 py-0.5 font-display text-sm font-bold text-[#4A2F27] shadow-bakery-sm dark:border-[#C89D6C]/50 dark:bg-[#2B2131] dark:text-[#EAE0D5]"
+              className="animate-speech-pop mt-2.5 rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-3 py-0.5 font-display text-sm font-bold text-[#4A2F27] shadow-bakery-sm dark:border-[#556788] dark:bg-[#1A2233] dark:text-[#D8DCE6]"
             >
               {t.dodgeHint}
             </span>
@@ -254,9 +254,9 @@ export function WelcomeScreen({
               setShowFortune(true);
               bakeryAudio.playPop();
             }}
-            className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#4A2F27] bg-[#F8E7C4] px-4 py-1.5 font-display text-base font-bold text-[#4A2F27] hover:bg-[#FBF0D9] dark:border-[#C89D6C]/45 dark:bg-[#241D2A] dark:text-[#EAE0D5] dark:hover:bg-[#322739] shadow-bakery-sm"
+            className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#4A2F27] bg-[#F8E7C4] px-4 py-1.5 font-display text-base font-bold text-[#4A2F27] hover:bg-[#FBF0D9] dark:border-[#364461] dark:bg-[#1A2233] dark:text-[#D8DCE6] dark:hover:bg-[#222C42] shadow-bakery-sm"
           >
-            <Sparkles className="h-4 w-4 stroke-[2.5] text-[#9B5E2A] dark:text-[#DCBA87]" aria-hidden="true" />
+            <Sparkles className="h-4 w-4 stroke-[2.5] text-[#9B5E2A] dark:text-[#B8A88D]" aria-hidden="true" />
             <span>{t.crackCookie}</span>
           </button>
 
@@ -266,9 +266,9 @@ export function WelcomeScreen({
               setShowMiniGame(true);
               bakeryAudio.playPop();
             }}
-            className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#4A2F27] bg-[#E8BA7E]/85 px-4 py-1.5 font-display text-base font-bold text-[#4A2F27] hover:bg-[#E8BA7E] dark:border-[#D5AF78]/55 dark:bg-[#3B2E26] dark:text-[#FAF0E4] dark:hover:bg-[#4A3A2F] shadow-bakery-sm"
+            className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#4A2F27] bg-[#E8BA7E]/85 px-4 py-1.5 font-display text-base font-bold text-[#4A2F27] hover:bg-[#E8BA7E] dark:border-[#495B7A] dark:bg-[#222B40] dark:text-[#C5D0E4] dark:hover:bg-[#2A354E] shadow-bakery-sm"
           >
-            <Cookie className="h-4 w-4 stroke-[2.5] text-[#6C4B40] dark:text-[#DCBA87]" aria-hidden="true" />
+            <Cookie className="h-4 w-4 stroke-[2.5] text-[#6C4B40] dark:text-[#B8A88D]" aria-hidden="true" />
             <span>{t.bakeTreatBtn}</span>
           </button>
 
@@ -279,7 +279,7 @@ export function WelcomeScreen({
                 setShowStickers(true);
                 bakeryAudio.playPop();
               }}
-              className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#4A2F27]/45 bg-[#FFFBF2] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:border-[#4A2F27] hover:bg-[#C7D6B0] dark:border-[#C89D6C]/35 dark:bg-[#211926] dark:text-[#EAE0D5] dark:hover:border-[#6E845C] dark:hover:bg-[#293829] tabular-nums"
+              className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#4A2F27]/45 bg-[#FFFBF2] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:border-[#4A2F27] hover:bg-[#C7D6B0] dark:border-[#364461] dark:bg-[#131926] dark:text-[#D8DCE6] dark:hover:border-[#496F66] dark:hover:bg-[#233531] tabular-nums"
             >
               <BookOpen className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
               <span>{t.stickerBook(regularCount)}</span>
@@ -288,7 +288,7 @@ export function WelcomeScreen({
         </div>
 
         {/* Gentle interaction hint */}
-        <p className="mt-5 text-base font-medium text-[#6C4B40]/85 dark:text-[#B8A49B]/90">
+        <p className="mt-5 text-base font-medium text-[#6C4B40]/85 dark:text-[#94A0B8]/90">
           {isChaotic
             ? t.mascotHintChaotic(mascotDessert.name)
             : isSleepy

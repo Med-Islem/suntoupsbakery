@@ -245,7 +245,7 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#4A2F27]/50 dark:bg-[#0B080E]/80 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#4A2F27]/50 dark:bg-[#050811]/80 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="bake-treat-title"
@@ -253,31 +253,31 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="animate-card-pop relative w-full max-w-md overflow-hidden rounded-[2rem] border-[3.5px] border-[#4A2F27] bg-[#FFF6E9] p-5 sm:p-6 text-center shadow-bakery dark:border-[#C89D6C]/50 dark:bg-[#1D1721]">
+      <div className="animate-card-pop relative w-full max-w-md overflow-hidden rounded-[2rem] border-[3.5px] border-[#4A2F27] bg-[#FFF6E9] p-5 sm:p-6 text-center shadow-bakery dark:border-[#364461] dark:bg-[#131926]">
         <button
           type="button"
           onClick={onClose}
           aria-label={t.close}
-          className="jelly-btn absolute end-4 top-4 z-20 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] text-[#4A2F27] hover:bg-[#E8BA7E] dark:border-[#C89D6C]/45 dark:bg-[#2B2131] dark:text-[#EAE0D5] dark:hover:bg-[#382D41]"
+          className="jelly-btn absolute end-4 top-4 z-20 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] text-[#4A2F27] hover:bg-[#E8BA7E] dark:border-[#364461] dark:bg-[#1A2233] dark:text-[#D8DCE6] dark:hover:bg-[#222C42]"
         >
           <X className="h-5 w-5 stroke-[2.8]" aria-hidden="true" />
         </button>
 
         {/* Top badge + title */}
-        <p className="font-display text-xs sm:text-sm font-bold tracking-wider uppercase text-[#9B5E2A] dark:text-[#DCBA87]">
+        <p className="font-display text-xs sm:text-sm font-bold tracking-wider uppercase text-[#9B5E2A] dark:text-[#B8A88D]">
           {t.miniBadge}
         </p>
         <h2
           id="bake-treat-title"
-          className="mt-0.5 font-display text-2xl sm:text-3xl font-bold text-[#4A2F27] dark:text-[#EAE0D5]"
+          className="mt-0.5 font-display text-2xl sm:text-3xl font-bold text-[#4A2F27] dark:text-[#D8DCE6]"
         >
           {t.miniTitle}
         </h2>
 
-        {/* 10-second gentle amber countdown strip during active play */}
+        {/* 10-second gentle countdown strip during active play */}
         {isPlaying && (
           <div className="mt-3">
-            <div className="mb-1 flex items-center justify-between px-1 text-xs font-bold text-[#6C4B40] dark:text-[#B8A49B]">
+            <div className="mb-1 flex items-center justify-between px-1 text-xs font-bold text-[#6C4B40] dark:text-[#94A0B8]">
               <span className="font-display">
                 {phase === 'stir'
                   ? t.miniStepLabel(1)
@@ -285,13 +285,13 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
                     ? t.miniStepLabel(2)
                     : t.miniStepLabel(3)}
               </span>
-              <span className="font-display text-sm text-[#4A2F27] dark:text-[#DCBA87] tabular-nums">
+              <span className="font-display text-sm text-[#4A2F27] dark:text-[#B8A88D] tabular-nums">
                 {secondsLeft}s
               </span>
             </div>
-            <div className="h-2.5 w-full overflow-hidden rounded-full border-2 border-[#4A2F27]/30 bg-[#F8E7C4] dark:border-[#C89D6C]/30 dark:bg-[#2B2131]">
+            <div className="h-2.5 w-full overflow-hidden rounded-full border-2 border-[#4A2F27]/30 bg-[#F8E7C4] dark:border-[#2E3A54] dark:bg-[#0B0F1A]">
               <div
-                className="h-full rounded-full bg-[#D99A5B] dark:bg-[#C99450] transition-[width] duration-75"
+                className="h-full rounded-full bg-[#D99A5B] dark:bg-[#4A6088] transition-[width] duration-75"
                 style={{ width: `${timerPct}%` }}
               />
             </div>
@@ -301,13 +301,13 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
         {/* Phase 0: Intro */}
         {phase === 'intro' && (
           <div className="mt-4 flex flex-col items-center">
-            <div className="flex h-36 w-36 items-center justify-center rounded-full border-[3px] border-dashed border-[#D99A5B] bg-[#FFFBF2] shadow-bakery-sm dark:border-[#C89D6C]/55 dark:bg-[#2B2131]">
+            <div className="flex h-36 w-36 items-center justify-center rounded-full border-[3px] border-dashed border-[#D99A5B] bg-[#FFFBF2] shadow-bakery-sm dark:border-[#556788] dark:bg-[#1A2233]">
               <ChefKittyArt size={108} blink sleepy={isDark} />
             </div>
-            <p className="mt-4 max-w-xs text-base font-semibold leading-relaxed text-[#6C4B40] dark:text-[#C8B2A4]">
+            <p className="mt-4 max-w-xs text-base font-semibold leading-relaxed text-[#6C4B40] dark:text-[#94A0B8]">
               {t.miniIntro}
             </p>
-            <div className="mt-3 flex items-center justify-center gap-2 text-xs font-bold text-[#9B5E2A] dark:text-[#DCBA87]">
+            <div className="mt-3 flex items-center justify-center gap-2 text-xs font-bold text-[#9B5E2A] dark:text-[#B8A88D]">
               <ToppingArt id="goldenStar" size={28} />
               <span>{t.miniRewardPreview}</span>
               <ToppingArt id="honeyHeart" size={28} />
@@ -315,7 +315,7 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
             <button
               type="button"
               onClick={handleStart}
-              className="jelly-btn shadow-bakery-press mt-5 inline-flex cursor-pointer items-center gap-2 rounded-full border-[3px] border-[#4A2F27] bg-[#D99A5B] px-8 py-3 font-display text-xl font-bold text-[#4A2F27] hover:bg-[#E0A467] dark:border-[#24160F] dark:bg-[#B87A48] dark:hover:bg-[#C68856] dark:text-[#1A110E]"
+              className="jelly-btn shadow-bakery-press mt-5 inline-flex cursor-pointer items-center gap-2 rounded-full border-[3px] border-[#4A2F27] bg-[#D99A5B] px-8 py-3 font-display text-xl font-bold text-[#4A2F27] hover:bg-[#E0A467] dark:border-[#0B0F1A] dark:bg-[#3A4D6F] dark:hover:bg-[#465C82] dark:text-[#E8ECF5]"
             >
               <Sparkles className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
               <span>{t.miniStartBtn}</span>
@@ -326,7 +326,7 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
         {/* Phase 1: Stir the Batter */}
         {phase === 'stir' && (
           <div className="mt-4 flex flex-col items-center">
-            <p className="font-display text-lg font-bold text-[#4A2F27] dark:text-[#EAE0D5]">
+            <p className="font-display text-lg font-bold text-[#4A2F27] dark:text-[#D8DCE6]">
               {t.miniStirPrompt}
             </p>
             <button
@@ -384,7 +384,7 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
                 {/* Mixing bowl body */}
                 <path
                   d="M26 88 C26 136 52 152 88 152 C124 152 150 136 150 88 Z"
-                  fill={isDark ? '#8C624A' : '#E5BE8A'}
+                  fill={isDark ? '#5B6B82' : '#E5BE8A'}
                   stroke="#4A2F27"
                   strokeWidth="4.2"
                   strokeLinejoin="round"
@@ -409,8 +409,8 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
                   key={i}
                   className={`h-3.5 w-3.5 rounded-full border-2 border-[#4A2F27] transition-all ${
                     i < stirCount
-                      ? 'bg-[#D99A5B] scale-110 dark:bg-[#DCBA87] dark:border-[#24160F]'
-                      : 'bg-[#FFFBF2] dark:bg-[#2B2131] dark:border-[#C89D6C]/40'
+                      ? 'bg-[#D99A5B] scale-110 dark:bg-[#8FA2C4] dark:border-[#0B0F1A]'
+                      : 'bg-[#FFFBF2] dark:bg-[#1A2233] dark:border-[#364461]'
                   }`}
                 />
               ))}
@@ -419,7 +419,7 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
             <button
               type="button"
               onClick={handleStir}
-              className="jelly-btn shadow-bakery-press mt-4 cursor-pointer rounded-full border-[3px] border-[#4A2F27] bg-[#E8BA7E] px-8 py-2.5 font-display text-lg font-bold text-[#4A2F27] hover:bg-[#EFC690] dark:border-[#24160F] dark:bg-[#B87A48] dark:text-[#1A110E]"
+              className="jelly-btn shadow-bakery-press mt-4 cursor-pointer rounded-full border-[3px] border-[#4A2F27] bg-[#E8BA7E] px-8 py-2.5 font-display text-lg font-bold text-[#4A2F27] hover:bg-[#EFC690] dark:border-[#0B0F1A] dark:bg-[#3A4D6F] dark:hover:bg-[#465C82] dark:text-[#E8ECF5]"
             >
               {t.miniStirBtn} ({Math.min(stirCount, STIR_GOAL)}/{STIR_GOAL})
             </button>
@@ -429,7 +429,7 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
         {/* Phase 2: Drop Sprinkles */}
         {phase === 'sprinkle' && (
           <div className="mt-4 flex flex-col items-center">
-            <p className="font-display text-lg font-bold text-[#4A2F27] dark:text-[#EAE0D5]">
+            <p className="font-display text-lg font-bold text-[#4A2F27] dark:text-[#D8DCE6]">
               {t.miniSprinklePrompt}
             </p>
             <button
@@ -490,8 +490,8 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
                   key={i}
                   className={`h-3.5 w-3.5 rounded-full border-2 border-[#4A2F27] transition-all ${
                     i < sprinkleTaps
-                      ? 'bg-[#C7D6B0] scale-110 dark:bg-[#8BA372] dark:border-[#1E261C]'
-                      : 'bg-[#FFFBF2] dark:bg-[#2B2131] dark:border-[#C89D6C]/40'
+                      ? 'bg-[#C7D6B0] scale-110 dark:bg-[#496F66] dark:border-[#0B0F1A]'
+                      : 'bg-[#FFFBF2] dark:bg-[#1A2233] dark:border-[#364461]'
                   }`}
                 />
               ))}
@@ -500,7 +500,7 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
             <button
               type="button"
               onClick={() => addSprinkleAt(28 + Math.random() * 44, 28 + Math.random() * 44)}
-              className="jelly-btn shadow-bakery-press mt-4 cursor-pointer rounded-full border-[3px] border-[#4A2F27] bg-[#C7D6B0] px-8 py-2.5 font-display text-lg font-bold text-[#4A2F27] hover:bg-[#D5E1C2] dark:border-[#1E261C] dark:bg-[#6E845C] dark:text-[#141A13]"
+              className="jelly-btn shadow-bakery-press mt-4 cursor-pointer rounded-full border-[3px] border-[#4A2F27] bg-[#C7D6B0] px-8 py-2.5 font-display text-lg font-bold text-[#4A2F27] hover:bg-[#D5E1C2] dark:border-[#0B0F1A] dark:bg-[#2F433D] dark:hover:bg-[#39514A] dark:text-[#D1E3DC]"
             >
               {t.miniSprinkleBtn} ({Math.min(sprinkleTaps, SPRINKLE_GOAL)}/{SPRINKLE_GOAL})
             </button>
@@ -510,12 +510,12 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
         {/* Phase 3: Watch the Oven & Pull at the Sweet Spot */}
         {phase === 'oven' && (
           <div className="mt-4 flex flex-col items-center">
-            <p className="font-display text-lg font-bold text-[#4A2F27] dark:text-[#EAE0D5]">
+            <p className="font-display text-lg font-bold text-[#4A2F27] dark:text-[#D8DCE6]">
               {t.miniOvenPrompt}
             </p>
 
             {/* Glowing cozy oven window */}
-            <div className="relative mt-3 flex h-36 w-56 items-center justify-center rounded-3xl border-[4px] border-[#4A2F27] bg-[#4C342B] p-3 shadow-bakery-sm dark:border-[#D5AF78]/75 dark:bg-[#2C1F21]">
+            <div className="relative mt-3 flex h-36 w-56 items-center justify-center rounded-3xl border-[4px] border-[#4A2F27] bg-[#4C342B] p-3 shadow-bakery-sm dark:border-[#556788] dark:bg-[#1E2638]">
               <div
                 className="flex h-full w-full items-center justify-center rounded-2xl border-2 border-[#4A2F27]/60 transition-colors"
                 style={{
@@ -566,23 +566,23 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
 
             {/* Sweet Spot horizontal timing gauge (forced LTR for predictable needle math) */}
             <div dir="ltr" className="mt-4 w-full max-w-xs">
-              <div className="relative h-8 w-full overflow-hidden rounded-full border-[3px] border-[#4A2F27] bg-[#F8E7C4] shadow-bakery-sm dark:border-[#C89D6C]/55 dark:bg-[#2B2131]">
+              <div className="relative h-8 w-full overflow-hidden rounded-full border-[3px] border-[#4A2F27] bg-[#F8E7C4] shadow-bakery-sm dark:border-[#556788] dark:bg-[#0E1320]">
                 {/* Golden sweet-spot band */}
                 <div
-                  className="absolute top-0 bottom-0 border-x-2 border-[#4A2F27]/50 bg-[#E8BA7E] dark:bg-[#D5AF78]"
+                  className="absolute top-0 bottom-0 border-x-2 border-[#4A2F27]/50 bg-[#E8BA7E] dark:border-[#0B0F1A]/60 dark:bg-[#B8A88D]"
                   style={{ left: `${SWEET_MIN}%`, width: `${SWEET_MAX - SWEET_MIN}%` }}
                   aria-hidden="true"
                 />
                 {/* Moving oven marker */}
                 <div
-                  className="absolute top-0 bottom-0 w-3 -translate-x-1/2 rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] shadow-sm dark:border-[#1E1410]"
+                  className="absolute top-0 bottom-0 w-3 -translate-x-1/2 rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] shadow-sm dark:border-[#0B0F1A] dark:bg-[#D8DCE6]"
                   style={{ left: `${needlePos}%` }}
                   aria-hidden="true"
                 />
               </div>
-              <div className="mt-1 flex items-center justify-between px-1 text-[11px] font-bold text-[#6C4B40] dark:text-[#B8A49B]">
+              <div className="mt-1 flex items-center justify-between px-1 text-[11px] font-bold text-[#6C4B40] dark:text-[#94A0B8]">
                 <span>{t.miniEarly}</span>
-                <span className="font-display text-[#9B5E2A] dark:text-[#DCBA87]">
+                <span className="font-display text-[#9B5E2A] dark:text-[#B8A88D]">
                   {t.miniSweetSpot}
                 </span>
                 <span>{t.miniLate}</span>
@@ -592,7 +592,7 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
             <button
               type="button"
               onClick={handlePullOven}
-              className="jelly-btn shadow-bakery-press mt-4 inline-flex cursor-pointer items-center gap-2 rounded-full border-[3px] border-[#4A2F27] bg-[#D99A5B] px-9 py-3 font-display text-xl font-bold text-[#4A2F27] hover:bg-[#E0A467] dark:border-[#24160F] dark:bg-[#B87A48] dark:hover:bg-[#C68856] dark:text-[#1A110E]"
+              className="jelly-btn shadow-bakery-press mt-4 inline-flex cursor-pointer items-center gap-2 rounded-full border-[3px] border-[#4A2F27] bg-[#D99A5B] px-9 py-3 font-display text-xl font-bold text-[#4A2F27] hover:bg-[#E0A467] dark:border-[#0B0F1A] dark:bg-[#3A4D6F] dark:hover:bg-[#465C82] dark:text-[#E8ECF5]"
             >
               <Flame className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
               <span>{t.miniPullBtn}</span>
@@ -603,7 +603,7 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
         {/* Phase 4: Finished Cookie & Bonus Stamp Reward! */}
         {phase === 'done' && (
           <div className="mt-4 flex flex-col items-center">
-            <div className="relative flex h-36 w-36 items-center justify-center rounded-full border-[3px] border-dashed border-[#D99A5B] bg-[#FFFBF2] shadow-bakery-sm dark:border-[#D5AF78]/70 dark:bg-[#E4D3BE]">
+            <div className="relative flex h-36 w-36 items-center justify-center rounded-full border-[3px] border-dashed border-[#D99A5B] bg-[#FFFBF2] shadow-bakery-sm dark:border-[#556788] dark:bg-[#232B3D]">
               <div className="animate-chosen-bounce relative h-28 w-28">
                 <svg width="112" height="112" viewBox="0 0 176 176" fill="none" aria-hidden="true">
                   <circle
@@ -653,14 +653,14 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
               )}
             </div>
 
-            <h3 className="mt-3 font-display text-2xl font-bold text-[#4A2F27] dark:text-[#DCBA87]">
+            <h3 className="mt-3 font-display text-2xl font-bold text-[#4A2F27] dark:text-[#B8A88D]">
               {outcome === 'golden'
                 ? t.miniResultGoldenTitle
                 : outcome === 'early'
                   ? t.miniResultEarlyTitle
                   : t.miniResultLateTitle}
             </h3>
-            <p className="mt-1 max-w-xs text-sm sm:text-base font-semibold text-[#6C4B40] dark:text-[#C8B2A4]">
+            <p className="mt-1 max-w-xs text-sm sm:text-base font-semibold text-[#6C4B40] dark:text-[#94A0B8]">
               {outcome === 'golden'
                 ? t.miniResultGoldenSub
                 : outcome === 'early'
@@ -670,8 +670,8 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
 
             {/* Unlocked bonus toppings callout */}
             {newlyUnlocked.length > 0 && (
-              <div className="animate-speech-pop mt-3 flex flex-wrap items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#D99A5B] bg-[#F8E7C4] px-4 py-2.5 dark:border-[#D5AF78]/60 dark:bg-[#2B2131]">
-                <span className="font-display text-sm font-bold text-[#4A2F27] dark:text-[#DCBA87]">
+              <div className="animate-speech-pop mt-3 flex flex-wrap items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#D99A5B] bg-[#F8E7C4] px-4 py-2.5 dark:border-[#556788] dark:bg-[#1A2233]">
+                <span className="font-display text-sm font-bold text-[#4A2F27] dark:text-[#B8A88D]">
                   {t.miniUnlockedTopping}
                 </span>
                 {newlyUnlocked.map((id) => {
@@ -679,7 +679,7 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
                   return (
                     <span
                       key={id}
-                      className="inline-flex items-center gap-1 rounded-full border border-[#4A2F27]/35 bg-[#FFFBF2] px-2.5 py-0.5 text-xs font-bold text-[#4A2F27] dark:border-[#C89D6C]/40 dark:bg-[#1D1721] dark:text-[#EAE0D5]"
+                      className="inline-flex items-center gap-1 rounded-full border border-[#4A2F27]/35 bg-[#FFFBF2] px-2.5 py-0.5 text-xs font-bold text-[#4A2F27] dark:border-[#364461] dark:bg-[#0E1320] dark:text-[#D8DCE6]"
                     >
                       <ToppingArt id={id} size={20} />
                       <span>{opt?.shortLabel ?? id}</span>
@@ -690,7 +690,7 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
             )}
 
             {goldenTotal > 0 && (
-              <p className="mt-2.5 text-xs font-bold text-[#9B5E2A] dark:text-[#DCBA87] tabular-nums">
+              <p className="mt-2.5 text-xs font-bold text-[#9B5E2A] dark:text-[#B8A88D] tabular-nums">
                 {t.miniGoldenCount(goldenTotal)}
               </p>
             )}
@@ -699,7 +699,7 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
               <button
                 type="button"
                 onClick={handleStart}
-                className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-[2.5px] border-[#4A2F27] bg-[#F8E7C4] px-5 py-2 font-display text-base font-bold text-[#4A2F27] hover:bg-[#FBF0D9] dark:border-[#C89D6C]/45 dark:bg-[#2B2131] dark:text-[#EAE0D5] dark:hover:bg-[#382D41] shadow-bakery-sm"
+                className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-[2.5px] border-[#4A2F27] bg-[#F8E7C4] px-5 py-2 font-display text-base font-bold text-[#4A2F27] hover:bg-[#FBF0D9] dark:border-[#364461] dark:bg-[#1A2233] dark:text-[#D8DCE6] dark:hover:bg-[#222C42] shadow-bakery-sm"
               >
                 <RotateCcw className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
                 <span>{t.miniPlayAgain}</span>
@@ -707,7 +707,7 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
               <button
                 type="button"
                 onClick={onClose}
-                className="jelly-btn cursor-pointer rounded-full border-[2.5px] border-[#4A2F27] bg-[#C7D6B0] px-6 py-2 font-display text-base font-bold text-[#4A2F27] hover:bg-[#D5E1C2] dark:border-[#1E261C] dark:bg-[#6E845C] dark:text-[#141A13] shadow-bakery-sm"
+                className="jelly-btn cursor-pointer rounded-full border-[2.5px] border-[#4A2F27] bg-[#C7D6B0] px-6 py-2 font-display text-base font-bold text-[#4A2F27] hover:bg-[#D5E1C2] dark:border-[#0B0F1A] dark:bg-[#2F433D] dark:hover:bg-[#39514A] dark:text-[#D1E3DC] shadow-bakery-sm"
               >
                 {t.miniDoneBtn}
               </button>

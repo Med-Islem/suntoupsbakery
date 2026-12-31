@@ -166,12 +166,12 @@ function getSuntoupSealSvg(chaotic: boolean, hat: HatId = 'classic', sleepy = fa
 
   const hatSvg = isNightcap
     ? `<g>
-        <path d="M26 30 C27 14 44 8 56 14 C65 18 70 25 71 33 C66 30 62 28 58 30 Z" fill="#463866" stroke="#241932" stroke-width="2.6" stroke-linejoin="round"/>
-        <circle cx="40" cy="19" r="1.7" fill="#E8C98F"/>
-        <circle cx="51" cy="17" r="1.4" fill="#E8C98F"/>
-        <circle cx="58" cy="23" r="1.3" fill="#DDD0EE"/>
-        <rect x="25" y="26" width="36" height="7" rx="3.5" fill="#EAE0D5" stroke="#241932" stroke-width="2.5"/>
-        <circle cx="71" cy="34" r="4.6" fill="#EAE0D5" stroke="#241932" stroke-width="2.4"/>
+        <path d="M26 30 C27 14 44 8 56 14 C65 18 70 25 71 33 C66 30 62 28 58 30 Z" fill="#33415C" stroke="#141A29" stroke-width="2.6" stroke-linejoin="round"/>
+        <circle cx="40" cy="19" r="1.7" fill="#D5C4A1"/>
+        <circle cx="51" cy="17" r="1.4" fill="#D5C4A1"/>
+        <circle cx="58" cy="23" r="1.3" fill="#C5D0E4"/>
+        <rect x="25" y="26" width="36" height="7" rx="3.5" fill="#D8DCE6" stroke="#141A29" stroke-width="2.5"/>
+        <circle cx="71" cy="34" r="4.6" fill="#D8DCE6" stroke="#141A29" stroke-width="2.4"/>
         <circle cx="69.5" cy="32.5" r="1.4" fill="#FFFBF2" opacity="0.8"/>
       </g>`
     : isCrown
@@ -194,7 +194,7 @@ function getSuntoupSealSvg(chaotic: boolean, hat: HatId = 'classic', sleepy = fa
     : isSleepy
       ? `<path d="M29.5 48.5 Q34 52 38.5 48.5" stroke="#4A2F27" stroke-width="2.7" stroke-linecap="round" fill="none"/>
          <path d="M49.5 48.5 Q54 52 58.5 48.5" stroke="#4A2F27" stroke-width="2.7" stroke-linecap="round" fill="none"/>
-         <path d="M68 22 A8 8 0 1 0 72 34 A6 6 0 1 1 68 22 Z" fill="#E8C98F" stroke="#4A2F27" stroke-width="1.7" stroke-linejoin="round"/>`
+         <path d="M68 22 A8 8 0 1 0 72 34 A6 6 0 1 1 68 22 Z" fill="#DFCA99" stroke="#4A2F27" stroke-width="1.7" stroke-linejoin="round"/>`
       : `<circle cx="34" cy="48" r="3.4" fill="#4A2F27"/><circle cx="32.9" cy="46.9" r="1.2" fill="#FFFBF2"/>
          <circle cx="54" cy="48" r="3.4" fill="#4A2F27"/><circle cx="52.9" cy="46.9" r="1.2" fill="#FFFBF2"/>`;
 
@@ -295,14 +295,14 @@ function drawNightStarsAndMoon(
     for (let px = x + 48 + shift; px < x + w - 40; px += starStep) {
       const hash = ((px * 13 + py * 7) % 100) / 100;
       if (hash > 0.62) {
-        drawFourPointStar(ctx, px, py, 6 + hash * 5, '#DCBA87', 0.22 + hash * 0.16);
+        drawFourPointStar(ctx, px, py, 6 + hash * 5, '#B8A88D', 0.22 + hash * 0.16);
       } else if (hash > 0.34) {
-        ctx.fillStyle = hash > 0.48 ? 'rgba(234, 224, 213, 0.22)' : 'rgba(182, 162, 206, 0.24)';
+        ctx.fillStyle = hash > 0.48 ? 'rgba(216, 220, 230, 0.2)' : 'rgba(148, 160, 184, 0.22)';
         ctx.beginPath();
         ctx.arc(px + 22, py - 12, 2.2 + hash * 1.4, 0, Math.PI * 2);
         ctx.fill();
       } else {
-        drawFourPointStar(ctx, px - 10, py + 18, 4.5, '#C89D6C', 0.2);
+        drawFourPointStar(ctx, px - 10, py + 18, 4.5, '#8FA2C4', 0.2);
       }
     }
   }
@@ -311,20 +311,20 @@ function drawNightStarsAndMoon(
   const mx = x + 78;
   const my = y + 84;
   ctx.save();
-  ctx.globalAlpha = 0.72;
-  ctx.fillStyle = '#DFBE86';
+  ctx.globalAlpha = 0.78;
+  ctx.fillStyle = '#C7D0E0';
   ctx.beginPath();
   ctx.arc(mx, my, 18, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#221A29';
+  ctx.fillStyle = '#131926';
   ctx.beginPath();
   ctx.arc(mx + 8, my - 5, 16, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
-  drawFourPointStar(ctx, mx + 26, my - 10, 6, '#EAE0D5', 0.55);
-  drawFourPointStar(ctx, x + w - 76, y + 76, 8, '#DCBA87', 0.6);
-  drawFourPointStar(ctx, x + w - 96, y + 96, 4.5, '#C4AECE', 0.45);
+  drawFourPointStar(ctx, mx + 26, my - 10, 6, '#D8DCE6', 0.52);
+  drawFourPointStar(ctx, x + w - 76, y + 76, 8, '#B8A88D', 0.56);
+  drawFourPointStar(ctx, x + w - 96, y + 96, 4.5, '#94A0B8', 0.42);
   ctx.restore();
 }
 
@@ -342,8 +342,8 @@ function drawChaosCertifiedStamp(
   ctx.translate(cx, cy);
   ctx.rotate(isRtl ? -0.18 : 0.18);
 
-  const ink = dark ? '#E2907E' : '#B85A43';
-  const fillBg = dark ? 'rgba(43, 27, 36, 0.92)' : 'rgba(255, 251, 242, 0.9)';
+  const ink = dark ? '#D7BED3' : '#B85A43';
+  const fillBg = dark ? 'rgba(35, 25, 38, 0.92)' : 'rgba(255, 251, 242, 0.9)';
 
   ctx.beginPath();
   ctx.arc(0, 0, radius, 0, Math.PI * 2);
@@ -449,7 +449,7 @@ function drawCornerMotif(
   dark = false
 ) {
   if (dark) {
-    drawFourPointStar(ctx, cx, cy, size, '#DCBA87', 0.85);
+    drawFourPointStar(ctx, cx, cy, size, '#B8A88D', 0.8);
     return;
   }
   ctx.save();
@@ -673,8 +673,8 @@ function drawScallopedDoily(
   ctx.save();
   if (darkGlow) {
     const grad = ctx.createRadialGradient(cx, cy, baseRadius * 0.4, cx, cy, baseRadius + 46);
-    grad.addColorStop(0, 'rgba(220, 186, 135, 0.24)');
-    grad.addColorStop(1, 'rgba(220, 186, 135, 0)');
+    grad.addColorStop(0, 'rgba(143, 162, 196, 0.18)');
+    grad.addColorStop(1, 'rgba(143, 162, 196, 0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.arc(cx, cy, baseRadius + 46, 0, Math.PI * 2);
@@ -845,32 +845,32 @@ export async function buildResultCardPngBlob({
     const resolvedRivalName = rivalName ?? DESSERTS[dessert.rivalId].name;
     const theme = DESSERT_CARD_THEMES[dessert.id];
 
-    // Cohesive surface & ink tokens (light pastel vs deep velvet Midnight Bakery)
+    // Cohesive surface & ink tokens (light pastel vs Moonlit Bakery night edition)
     const outerBg = dark
       ? isChaotic
-        ? '#1A1118'
-        : '#15101A'
+        ? '#100E1B'
+        : '#0B0F1A'
       : isChaotic
         ? '#FCE9DC'
         : '#FFF6E9';
-    const cardBg = dark ? (isChaotic ? '#281C26' : '#221A29') : theme.cardBg;
-    const cardBorder = dark ? '#D5AF78' : '#4A2F27';
-    const dashColor = dark ? 'rgba(213, 175, 120, 0.42)' : theme.frameDash;
-    const panelBg = dark ? '#2D2335' : '#FFFBF2';
-    const panelBorder = dark ? 'rgba(213, 175, 120, 0.25)' : 'rgba(74, 47, 39, 0.22)';
-    const inkPrimary = dark ? '#EAE0D5' : '#4A2F27';
-    const inkMuted = dark ? '#B8A49B' : '#6C4B40';
-    const accentGold = dark ? '#DCBA87' : theme.titleColor;
-    const ribbonBg = dark ? '#382B40' : theme.ribbonBg;
-    const ribbonTail = dark ? '#2A2031' : theme.ribbonTail;
-    const doilyFill = dark ? '#E4D3BE' : '#FFFBF2';
-    const doilyDash = dark ? '#C89D6C' : theme.accentStroke;
-    const trackBg = dark ? '#1B1421' : theme.cardBg;
-    const superpowerBg = dark ? '#253126' : theme.superpowerBg;
-    const weaknessBg = dark ? '#3A232A' : theme.weaknessBg;
-    const qrFrameFill = dark ? '#E8D8C2' : theme.ribbonBg;
-    const qrInk = dark ? '#2A1C16' : theme.titleColor;
-    const qrLight = dark ? '#E8D8C2' : '#FFFBF2';
+    const cardBg = dark ? (isChaotic ? '#181424' : '#131926') : theme.cardBg;
+    const cardBorder = dark ? '#556788' : '#4A2F27';
+    const dashColor = dark ? 'rgba(143, 162, 196, 0.36)' : theme.frameDash;
+    const panelBg = dark ? '#1A2233' : '#FFFBF2';
+    const panelBorder = dark ? 'rgba(85, 103, 136, 0.45)' : 'rgba(74, 47, 39, 0.22)';
+    const inkPrimary = dark ? '#D8DCE6' : '#4A2F27';
+    const inkMuted = dark ? '#94A0B8' : '#6C4B40';
+    const accentGold = dark ? '#B8A88D' : theme.titleColor;
+    const ribbonBg = dark ? '#1A2233' : theme.ribbonBg;
+    const ribbonTail = dark ? '#0E1320' : theme.ribbonTail;
+    const doilyFill = dark ? '#232B3D' : '#FFFBF2';
+    const doilyDash = dark ? '#556788' : theme.accentStroke;
+    const trackBg = dark ? '#0E1320' : theme.cardBg;
+    const superpowerBg = dark ? '#172524' : theme.superpowerBg;
+    const weaknessBg = dark ? '#251C2A' : theme.weaknessBg;
+    const qrFrameFill = dark ? '#B8C3D6' : theme.ribbonBg;
+    const qrInk = dark ? '#131926' : theme.titleColor;
+    const qrLight = dark ? '#B8C3D6' : '#FFFBF2';
 
     // Fill entire canvas solidly (Instagram flattens transparent PNG pixels to black)
     ctx.fillStyle = outerBg;
@@ -921,7 +921,7 @@ export async function buildResultCardPngBlob({
 
     // Subtle quiz subtitle
     ctx.textAlign = 'center';
-    ctx.fillStyle = dark ? '#C8B2A4' : '#6C4B40';
+    ctx.fillStyle = dark ? '#94A0B8' : '#6C4B40';
     ctx.font = `700 24px ${bodyFont}`;
     const kickerText = dark && !isChaotic && !dessert.isSecret
       ? `${labels.kickerCozy}  ·  ${labels.midnightBadge}`
@@ -981,7 +981,7 @@ export async function buildResultCardPngBlob({
     ctx.strokeStyle = cardBorder;
     ctx.stroke();
 
-    ctx.fillStyle = dark ? '#EAE0D5' : '#4A2F27';
+    ctx.fillStyle = dark ? '#D8DCE6' : '#4A2F27';
     ctx.textAlign = 'center';
     ctx.font = `700 30px ${displayFont}`;
     ctx.fillText(ribbonText, width / 2, ribbonY + 38, ribbonW - 44);
@@ -1026,12 +1026,12 @@ export async function buildResultCardPngBlob({
     }
 
     // Decorative sparkle dots around doily
-    ctx.fillStyle = dark ? '#DCBA87' : theme.sparkleA;
+    ctx.fillStyle = dark ? '#B8A88D' : theme.sparkleA;
     ctx.beginPath();
     ctx.arc(width / 2 - 182, doilyY - 62, 6.5, 0, Math.PI * 2);
     ctx.arc(width / 2 + 186, doilyY + 42, 5.5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = dark ? '#C4AECE' : theme.sparkleB;
+    ctx.fillStyle = dark ? '#8FA2C4' : theme.sparkleB;
     ctx.beginPath();
     ctx.arc(width / 2 + 180, doilyY - 58, 7.5, 0, Math.PI * 2);
     ctx.arc(width / 2 - 178, doilyY + 52, 6, 0, Math.PI * 2);
@@ -1064,11 +1064,11 @@ export async function buildResultCardPngBlob({
       const rbH = 74;
       ctx.save();
       drawRoundedRect(ctx, rbX, rbY, rbW, rbH, 20);
-      ctx.fillStyle = dark ? '#322638' : '#F8E7C4';
+      ctx.fillStyle = dark ? '#1E283D' : '#F8E7C4';
       ctx.fill();
       ctx.setLineDash([7, 6]);
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = dark ? 'rgba(213, 175, 120, 0.55)' : 'rgba(74, 47, 39, 0.35)';
+      ctx.strokeStyle = dark ? 'rgba(143, 162, 196, 0.45)' : 'rgba(74, 47, 39, 0.35)';
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.restore();
@@ -1134,7 +1134,7 @@ export async function buildResultCardPngBlob({
         const fillW = Math.max(16, (barW * dessert.fluffiness) / 100);
         const fillStartX = isRtl ? barX + barW - fillW : barX;
         drawRoundedRect(ctx, fillStartX, barY, fillW, 13, 6.5);
-        ctx.fillStyle = dark ? '#D5AF78' : theme.barFill;
+        ctx.fillStyle = dark ? '#8FA2C4' : theme.barFill;
         ctx.fill();
       } else {
         ctx.fillStyle = inkPrimary;
@@ -1156,10 +1156,10 @@ export async function buildResultCardPngBlob({
     ctx.stroke();
 
     const statDefs: Array<{ label: string; value: number; fill: string }> = [
-      { label: labels.statSweetness, value: dessert.stats.sweetness, fill: dark ? '#C47D72' : '#E68A7B' },
-      { label: labels.statSpice, value: dessert.stats.spice, fill: dark ? '#C6905B' : '#D99A5B' },
-      { label: labels.statFluff, value: dessert.stats.fluff, fill: dark ? '#8BA372' : '#9EB37E' },
-      { label: labels.statChaos, value: dessert.stats.chaos, fill: dark ? '#A482A8' : '#B87A9E' },
+      { label: labels.statSweetness, value: dessert.stats.sweetness, fill: dark ? '#A66D7D' : '#E68A7B' },
+      { label: labels.statSpice, value: dessert.stats.spice, fill: dark ? '#B8986E' : '#D99A5B' },
+      { label: labels.statFluff, value: dessert.stats.fluff, fill: dark ? '#6E948A' : '#9EB37E' },
+      { label: labels.statChaos, value: dessert.stats.chaos, fill: dark ? '#8A7CA8' : '#B87A9E' },
     ];
     statDefs.forEach((s, idx) => {
       const logicalCol = idx % 2;
@@ -1204,21 +1204,21 @@ export async function buildResultCardPngBlob({
     ctx.fillStyle = superpowerBg;
     ctx.fill();
     ctx.lineWidth = 3;
-    ctx.strokeStyle = dark ? 'rgba(139, 163, 114, 0.38)' : 'rgba(74, 47, 39, 0.22)';
+    ctx.strokeStyle = dark ? 'rgba(63, 98, 91, 0.55)' : 'rgba(74, 47, 39, 0.22)';
     ctx.stroke();
     drawHeart(
       ctx,
       isRtl ? leftBoxX + 30 : leftBoxX + halfW - 30,
       swY + 28,
       7.5,
-      dark ? '#9EB37E' : '#FFFBF2',
-      dark ? '#253126' : 'rgba(74, 47, 39, 0.45)',
+      dark ? '#6E948A' : '#FFFBF2',
+      dark ? '#172524' : 'rgba(74, 47, 39, 0.45)',
       2
     );
 
     ctx.textAlign = isRtl ? 'right' : 'left';
     const spTextX = isRtl ? leftBoxX + halfW - 26 : leftBoxX + 26;
-    ctx.fillStyle = dark ? '#D4E4C3' : '#4A2F27';
+    ctx.fillStyle = dark ? '#B8D6CE' : '#4A2F27';
     ctx.font = `700 22px ${displayFont}`;
     ctx.fillText(labels.superpower, spTextX, swY + 36);
     ctx.fillStyle = inkPrimary;
@@ -1231,20 +1231,20 @@ export async function buildResultCardPngBlob({
     ctx.fillStyle = weaknessBg;
     ctx.fill();
     ctx.lineWidth = 3;
-    ctx.strokeStyle = dark ? 'rgba(196, 125, 114, 0.38)' : 'rgba(74, 47, 39, 0.22)';
+    ctx.strokeStyle = dark ? 'rgba(99, 72, 100, 0.55)' : 'rgba(74, 47, 39, 0.22)';
     ctx.stroke();
     drawHeart(
       ctx,
       isRtl ? rightBoxX + 30 : rightBoxX + halfW - 30,
       swY + 28,
       7.5,
-      dark ? '#D29288' : '#FFFBF2',
-      dark ? '#3A232A' : 'rgba(74, 47, 39, 0.45)',
+      dark ? '#A479A0' : '#FFFBF2',
+      dark ? '#251C2A' : 'rgba(74, 47, 39, 0.45)',
       2
     );
 
     const wkTextX = isRtl ? rightBoxX + halfW - 26 : rightBoxX + 26;
-    ctx.fillStyle = dark ? '#ECC4BC' : '#4A2F27';
+    ctx.fillStyle = dark ? '#D7BED3' : '#4A2F27';
     ctx.font = `700 22px ${displayFont}`;
     ctx.fillText(labels.weakness, wkTextX, swY + 36);
     ctx.fillStyle = inkPrimary;
@@ -1306,7 +1306,7 @@ export async function buildResultCardPngBlob({
       const imgX = isRtl ? bx + halfW - 96 : bx + 14;
       if (svgEl) {
         if (dark) {
-          ctx.fillStyle = '#E4D3BE';
+          ctx.fillStyle = '#232B3D';
           ctx.beginPath();
           ctx.arc(imgX + 41, frY + 52, 41, 0, Math.PI * 2);
           ctx.fill();
@@ -1342,7 +1342,7 @@ export async function buildResultCardPngBlob({
     ctx.beginPath();
     ctx.setLineDash([8, 8]);
     ctx.lineWidth = 2.5;
-    ctx.strokeStyle = dark ? 'rgba(213, 175, 120, 0.34)' : 'rgba(74, 47, 39, 0.22)';
+    ctx.strokeStyle = dark ? 'rgba(143, 162, 196, 0.34)' : 'rgba(74, 47, 39, 0.22)';
     ctx.moveTo(156, 1374 + yOff);
     ctx.lineTo(width - 156, 1374 + yOff);
     ctx.stroke();
@@ -1398,7 +1398,7 @@ export async function buildResultCardPngBlob({
       ctx.beginPath();
       ctx.setLineDash([6, 7]);
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = dark ? 'rgba(213, 175, 120, 0.42)' : theme.accentStroke;
+      ctx.strokeStyle = dark ? 'rgba(143, 162, 196, 0.38)' : theme.accentStroke;
       ctx.moveTo(dividerX, 1398 + yOff);
       ctx.lineTo(dividerX, 1506 + yOff);
       ctx.stroke();
@@ -1424,7 +1424,7 @@ export async function buildResultCardPngBlob({
         ctx.fillStyle = qrFrameFill;
         ctx.fill();
         ctx.lineWidth = 3;
-        ctx.strokeStyle = dark ? '#D5AF78' : theme.titleColor;
+        ctx.strokeStyle = dark ? '#556788' : theme.titleColor;
         ctx.stroke();
 
         await new Promise<void>((resolve) => {
@@ -1586,17 +1586,17 @@ export async function buildReceiptCardPngBlob({
 
     const outerBg = dark
       ? isChaotic
-        ? '#1A1118'
-        : '#140F19'
+        ? '#100E1B'
+        : '#0B0F1A'
       : isChaotic
         ? '#F4DDD0'
         : '#F5E6D3';
-    const paperFill = dark ? '#221A29' : '#FFFBF2';
-    const paperStroke = dark ? '#D5AF78' : '#4A2F27';
-    const dashColor = dark ? 'rgba(213, 175, 120, 0.36)' : 'rgba(74, 47, 39, 0.34)';
-    const inkPrimary = dark ? '#EAE0D5' : '#4A2F27';
-    const inkMuted = dark ? '#B8A49B' : '#6C4B40';
-    const inkAccent = dark ? '#DCBA87' : '#9B5E2A';
+    const paperFill = dark ? '#131926' : '#FFFBF2';
+    const paperStroke = dark ? '#556788' : '#4A2F27';
+    const dashColor = dark ? 'rgba(143, 162, 196, 0.34)' : 'rgba(74, 47, 39, 0.34)';
+    const inkPrimary = dark ? '#D8DCE6' : '#4A2F27';
+    const inkMuted = dark ? '#94A0B8' : '#6C4B40';
+    const inkAccent = dark ? '#B8A88D' : '#9B5E2A';
 
     // Fill entire canvas solidly so Instagram Stories never paints zigzag cutouts black
     ctx.fillStyle = outerBg;
@@ -1629,10 +1629,10 @@ export async function buildReceiptCardPngBlob({
     ctx.stroke();
 
     if (dark) {
-      drawFourPointStar(ctx, padX + 54, 96, 8, '#DCBA87', 0.65);
-      drawFourPointStar(ctx, padX + paperW - 54, 96, 8, '#DCBA87', 0.65);
-      drawFourPointStar(ctx, padX + 58, paperBottomY - 68, 6, '#C4AECE', 0.45);
-      drawFourPointStar(ctx, padX + paperW - 58, paperBottomY - 68, 6, '#C4AECE', 0.45);
+      drawFourPointStar(ctx, padX + 54, 96, 8, '#B8A88D', 0.62);
+      drawFourPointStar(ctx, padX + paperW - 54, 96, 8, '#B8A88D', 0.62);
+      drawFourPointStar(ctx, padX + 58, paperBottomY - 68, 6, '#94A0B8', 0.45);
+      drawFourPointStar(ctx, padX + paperW - 58, paperBottomY - 68, 6, '#94A0B8', 0.45);
     }
 
     const drawDashLine = (y: number, overrideColor?: string) => {
@@ -1676,7 +1676,7 @@ export async function buildReceiptCardPngBlob({
 
     // Mini hero dessert SVG (candlelit warm oat medallion in dark mode)
     if (dark) {
-      drawScallopedDoily(ctx, canvasW / 2, cursorY + 126, 102, '#C89D6C', 16, '#E4D3BE', true);
+      drawScallopedDoily(ctx, canvasW / 2, cursorY + 126, 102, '#556788', 16, '#232B3D', true);
     }
     if (dessertSvgEl) {
       try {
@@ -1757,8 +1757,8 @@ export async function buildReceiptCardPngBlob({
         width: 272,
         margin: 1,
         color: {
-          dark: dark ? '#2A1C16' : '#4A2F27',
-          light: dark ? '#E8D8C2' : '#FFFBF2',
+          dark: dark ? '#131926' : '#4A2F27',
+          light: dark ? '#B8C3D6' : '#FFFBF2',
         },
         errorCorrectionLevel: 'M',
       });
@@ -1767,10 +1767,10 @@ export async function buildReceiptCardPngBlob({
         qrImg.onload = () => {
           const qx = (canvasW - qrSize) / 2;
           drawRoundedRect(ctx, qx - 10, qrY - 10, qrSize + 20, qrSize + 20, 18);
-          ctx.fillStyle = dark ? '#E8D8C2' : '#FFFBF2';
+          ctx.fillStyle = dark ? '#B8C3D6' : '#FFFBF2';
           ctx.fill();
           ctx.lineWidth = 3;
-          ctx.strokeStyle = dark ? '#D5AF78' : 'rgba(74, 47, 39, 0.25)';
+          ctx.strokeStyle = dark ? '#556788' : 'rgba(74, 47, 39, 0.25)';
           ctx.stroke();
           ctx.drawImage(qrImg, qx, qrY, qrSize, qrSize);
           resolve();
@@ -1787,7 +1787,7 @@ export async function buildReceiptCardPngBlob({
     ctx.font = `700 19px ${bodyFont}`;
     ctx.fillText(labels.receiptScan, canvasW / 2, scanLabelY);
 
-    drawDashLine(stampDividerY, dark ? 'rgba(213, 175, 120, 0.24)' : 'rgba(74, 47, 39, 0.2)');
+    drawDashLine(stampDividerY, dark ? 'rgba(143, 162, 196, 0.28)' : 'rgba(74, 47, 39, 0.2)');
 
     if (isChaotic) {
       drawChaosCertifiedStamp(
@@ -1906,13 +1906,13 @@ export async function buildMatchCardPngBlob({
       ctx.direction = isRtl ? 'rtl' : 'ltr';
     }
 
-    const outerBg = dark ? '#140F19' : '#FFF6E9';
-    const cardStroke = dark ? '#D5AF78' : '#4A2F27';
-    const panelBg = dark ? '#2D2335' : '#FFFBF2';
-    const inkPrimary = dark ? '#EAE0D5' : '#4A2F27';
-    const inkMuted = dark ? '#B8A49B' : '#6C4B40';
-    const accentGold = dark ? '#DCBA87' : '#9B5E2A';
-    const doilyFill = dark ? '#E4D3BE' : '#FFFBF2';
+    const outerBg = dark ? '#0B0F1A' : '#FFF6E9';
+    const cardStroke = dark ? '#556788' : '#4A2F27';
+    const panelBg = dark ? '#1A2233' : '#FFFBF2';
+    const inkPrimary = dark ? '#D8DCE6' : '#4A2F27';
+    const inkMuted = dark ? '#94A0B8' : '#6C4B40';
+    const accentGold = dark ? '#B8A88D' : '#9B5E2A';
+    const doilyFill = dark ? '#232B3D' : '#FFFBF2';
 
     // 100% opaque background (no black Instagram edges!)
     ctx.fillStyle = outerBg;
@@ -1923,7 +1923,7 @@ export async function buildMatchCardPngBlob({
     ctx.shadowBlur = 18;
     ctx.shadowOffsetY = 6;
     drawRoundedRect(ctx, 32, 32, width - 64, height - 64, 46);
-    ctx.fillStyle = dark ? '#221A29' : '#FFFBF2';
+    ctx.fillStyle = dark ? '#131926' : '#FFFBF2';
     ctx.fill();
     ctx.restore();
 
@@ -1932,9 +1932,9 @@ export async function buildMatchCardPngBlob({
     drawRoundedRect(ctx, 32, 32, width - 64, height - 64, 46);
     ctx.clip();
     if (dark) {
-      ctx.fillStyle = '#241B2D';
+      ctx.fillStyle = '#171F2E';
       ctx.fillRect(32, 32, (width - 64) / 2, height - 64);
-      ctx.fillStyle = '#2B1F2E';
+      ctx.fillStyle = '#1A192B';
       ctx.fillRect(width / 2, 32, (width - 64) / 2, height - 64);
       drawNightStarsAndMoon(ctx, 32, 32, width - 64, height - 64);
     } else {
@@ -1955,7 +1955,7 @@ export async function buildMatchCardPngBlob({
     drawRoundedRect(ctx, 56, 56, width - 112, height - 112, 34);
     ctx.setLineDash([10, 9]);
     ctx.lineWidth = 3;
-    ctx.strokeStyle = dark ? 'rgba(213, 175, 120, 0.36)' : 'rgba(74, 47, 39, 0.22)';
+    ctx.strokeStyle = dark ? 'rgba(143, 162, 196, 0.34)' : 'rgba(74, 47, 39, 0.22)';
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.restore();
@@ -1986,7 +1986,7 @@ export async function buildMatchCardPngBlob({
       myX,
       medallionY,
       108,
-      dark ? '#C89D6C' : leftTheme.accentStroke,
+      dark ? '#556788' : leftTheme.accentStroke,
       16,
       doilyFill,
       dark
@@ -1996,7 +1996,7 @@ export async function buildMatchCardPngBlob({
       frX,
       medallionY,
       108,
-      dark ? '#C89D6C' : rightTheme.accentStroke,
+      dark ? '#556788' : rightTheme.accentStroke,
       16,
       doilyFill,
       dark
@@ -2045,7 +2045,7 @@ export async function buildMatchCardPngBlob({
     ctx.fillStyle = panelBg;
     ctx.fill();
     ctx.lineWidth = 3;
-    ctx.strokeStyle = dark ? 'rgba(213, 175, 120, 0.28)' : 'rgba(74, 47, 39, 0.22)';
+    ctx.strokeStyle = dark ? 'rgba(85, 103, 136, 0.45)' : 'rgba(74, 47, 39, 0.22)';
     ctx.stroke();
 
     ctx.fillStyle = inkPrimary;
@@ -2073,8 +2073,8 @@ export async function buildMatchCardPngBlob({
           width: 180,
           margin: 1,
           color: {
-            dark: dark ? '#2A1C16' : '#4A2F27',
-            light: dark ? '#E8D8C2' : '#FFFBF2',
+            dark: dark ? '#131926' : '#4A2F27',
+            light: dark ? '#B8C3D6' : '#FFFBF2',
           },
           errorCorrectionLevel: 'M',
         });
@@ -2082,7 +2082,7 @@ export async function buildMatchCardPngBlob({
         const qx = width - 178;
         const qy = footerY - 30;
         drawRoundedRect(ctx, qx - 6, qy - 6, qSize + 12, qSize + 12, 16);
-        ctx.fillStyle = dark ? '#E8D8C2' : '#FFFBF2';
+        ctx.fillStyle = dark ? '#B8C3D6' : '#FFFBF2';
         ctx.fill();
         ctx.lineWidth = 2.8;
         ctx.strokeStyle = cardStroke;

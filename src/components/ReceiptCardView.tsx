@@ -46,8 +46,8 @@ export function ReceiptCardView({
       width: 220,
       margin: 1,
       color: {
-        dark: isDark ? '#2A1C16' : '#4A2F27',
-        light: isDark ? '#E8D8C2' : '#FFFBF2',
+        dark: isDark ? '#131926' : '#4A2F27',
+        light: isDark ? '#B8C3D6' : '#FFFBF2',
       },
       errorCorrectionLevel: 'M',
     })
@@ -60,13 +60,13 @@ export function ReceiptCardView({
     };
   }, [isDark]);
 
-  const zigzagFill = isDark ? '#221A29' : '#FFFBF2';
-  const zigzagStroke = isDark ? 'rgba(213, 175, 120, 0.55)' : 'rgba(74, 47, 39, 0.2)';
+  const zigzagFill = isDark ? '#131926' : '#FFFBF2';
+  const zigzagStroke = isDark ? 'rgba(143, 162, 196, 0.35)' : 'rgba(74, 47, 39, 0.2)';
 
   return (
     <section
       aria-label={`${localized.name} ${t.receipt}`}
-      className="relative mx-auto w-full max-w-md drop-shadow-[0_12px_20px_rgba(74,47,39,0.16)] dark:drop-shadow-[0_18px_32px_rgba(4,2,8,0.68)]"
+      className="relative mx-auto w-full max-w-md drop-shadow-[0_12px_20px_rgba(74,47,39,0.16)] dark:drop-shadow-[0_18px_34px_rgba(3,6,14,0.78)]"
     >
       {/* Zigzag top edge */}
       <svg viewBox="0 0 360 16" className="block w-full" preserveAspectRatio="none" aria-hidden="true">
@@ -82,36 +82,36 @@ export function ReceiptCardView({
         />
       </svg>
 
-      {/* Main cream (or Midnight Bakery velvet) thermal-paper receipt body */}
+      {/* Main cream (or Moonlit Bakery night) thermal-paper receipt body */}
       <div
-        className={`relative bg-[#FFFBF2] dark:bg-[#221A29] px-6 py-6 sm:px-8 text-start text-[#4A2F27] dark:text-[#EAE0D5] border-x-[2.5px] border-[#4A2F27]/20 dark:border-[#D5AF78]/45 transition-colors duration-300 ${
+        className={`relative bg-[#FFFBF2] dark:bg-[#131926] px-6 py-6 sm:px-8 text-start text-[#4A2F27] dark:text-[#D8DCE6] border-x-[2.5px] border-[#4A2F27]/20 dark:border-[#364461] transition-colors duration-300 ${
           isChaotic ? 'rotate-[0.6deg]' : ''
         }`}
       >
-        {/* Subtle antique-gold corner stars at night */}
+        {/* Subtle moonlit corner stars at night */}
         {isDark && (
           <>
-            <span className="pointer-events-none absolute start-4 top-4 text-xs text-[#DCBA87]/70" aria-hidden="true">✦</span>
-            <span className="pointer-events-none absolute end-4 top-4 text-xs text-[#DCBA87]/70" aria-hidden="true">✦</span>
-            <span className="pointer-events-none absolute start-4 bottom-4 text-[10px] text-[#C4AECE]/55" aria-hidden="true">✦</span>
-            <span className="pointer-events-none absolute end-4 bottom-4 text-[10px] text-[#C4AECE]/55" aria-hidden="true">✦</span>
+            <span className="pointer-events-none absolute start-4 top-4 text-xs text-[#B8A88D]/70" aria-hidden="true">✦</span>
+            <span className="pointer-events-none absolute end-4 top-4 text-xs text-[#B8A88D]/70" aria-hidden="true">✦</span>
+            <span className="pointer-events-none absolute start-4 bottom-4 text-[10px] text-[#94A0B8]/55" aria-hidden="true">✦</span>
+            <span className="pointer-events-none absolute end-4 bottom-4 text-[10px] text-[#94A0B8]/55" aria-hidden="true">✦</span>
           </>
         )}
 
         {/* Tilted CHAOS CERTIFIED stamp in Chaotic mode */}
         {isChaotic && (
           <div
-            className="animate-chaos-stamp pointer-events-none absolute end-4 top-18 z-10 flex h-18 w-18 flex-col items-center justify-center rounded-full border-[3px] border-[#B85A43] dark:border-[#E2907E] bg-[#FFFBF2]/90 dark:bg-[#2B1B24]/92 p-1 text-center shadow-bakery-sm"
+            className="animate-chaos-stamp pointer-events-none absolute end-4 top-18 z-10 flex h-18 w-18 flex-col items-center justify-center rounded-full border-[3px] border-[#B85A43] dark:border-[#A479A0] bg-[#FFFBF2]/90 dark:bg-[#231926]/92 p-1 text-center shadow-bakery-sm"
             aria-label="Chaos certified"
           >
-            <div className="flex h-full w-full flex-col items-center justify-center rounded-full border-[1.5px] border-dashed border-[#B85A43] dark:border-[#E2907E]">
-              <span className="font-display text-[10px] font-bold leading-none tracking-wider text-[#B85A43] dark:text-[#E2907E]">
+            <div className="flex h-full w-full flex-col items-center justify-center rounded-full border-[1.5px] border-dashed border-[#B85A43] dark:border-[#A479A0]">
+              <span className="font-display text-[10px] font-bold leading-none tracking-wider text-[#B85A43] dark:text-[#D7BED3]">
                 {t.chaosStampTop}
               </span>
-              <span className="mt-0.5 font-display text-[8px] font-bold leading-none tracking-wider text-[#B85A43] dark:text-[#E2907E]">
+              <span className="mt-0.5 font-display text-[8px] font-bold leading-none tracking-wider text-[#B85A43] dark:text-[#D7BED3]">
                 {t.chaosStampBottom}
               </span>
-              <span className="mt-0.5 text-[8px] leading-none text-[#B85A43] dark:text-[#E2907E]" aria-hidden="true">
+              <span className="mt-0.5 text-[8px] leading-none text-[#B85A43] dark:text-[#D7BED3]" aria-hidden="true">
                 ★ ★ ★
               </span>
             </div>
@@ -120,30 +120,30 @@ export function ReceiptCardView({
 
         {/* Header */}
         <div className="text-center">
-          <p className="font-display text-2xl font-bold tracking-wide text-[#4A2F27] dark:text-[#EAE0D5]">
+          <p className="font-display text-2xl font-bold tracking-wide text-[#4A2F27] dark:text-[#D8DCE6]">
             {isRtl ? 'مخبز سانتوب' : 'SUNTOUP’S BAKERY'}
           </p>
-          <p className="text-base font-semibold text-[#6C4B40] dark:text-[#B8A49B]">
+          <p className="text-base font-semibold text-[#6C4B40] dark:text-[#94A0B8]">
             {isChaotic ? t.receiptCounterChaotic : t.receiptCounterCozy}
             {orderNumber}
           </p>
           {isChaotic && (
             <div className="mt-1.5 inline-block -rotate-1 chaos-tape rounded-full px-3 py-0.5">
-              <span className="font-display text-xs font-bold tracking-wide text-[#4A2F27] dark:text-[#EAE0D5]">
+              <span className="font-display text-xs font-bold tracking-wide text-[#4A2F27] dark:text-[#D8DCE6]">
                 {t.receiptUnhinged}
               </span>
             </div>
           )}
           {playerName && (
-            <p className="mt-1.5 font-display text-lg font-bold text-[#9B5E2A] dark:text-[#DCBA87]">
+            <p className="mt-1.5 font-display text-lg font-bold text-[#9B5E2A] dark:text-[#B8A88D]">
               {t.receiptFor(playerName)}
             </p>
           )}
         </div>
 
-        <hr className="my-4 border-t-2 border-dashed border-[#4A2F27]/30 dark:border-[#D5AF78]/32" />
+        <hr className="my-4 border-t-2 border-dashed border-[#4A2F27]/30 dark:border-[#364461]" />
 
-        {/* Mini dessert illustration (warm candlelit oat doily in dark mode so outlines stay crisp!) */}
+        {/* Mini dessert illustration (soft moonlit backing disc in dark mode so outlines stay crisp!) */}
         <div className="flex flex-col items-center text-center">
           <button
             type="button"
@@ -153,7 +153,7 @@ export function ReceiptCardView({
           >
             {isDark && (
               <span
-                className="pointer-events-none absolute h-30 w-30 rounded-full border-2 border-dashed border-[#C89D6C] bg-[#E4D3BE] shadow-[0_0_24px_rgba(220,186,135,0.2)]"
+                className="pointer-events-none absolute h-30 w-30 rounded-full border-2 border-dashed border-[#556788] bg-[#232B3D] shadow-[0_0_24px_rgba(143,162,196,0.16)]"
                 aria-hidden="true"
               />
             )}
@@ -164,70 +164,70 @@ export function ReceiptCardView({
               bites={bites}
               tossedSprinkles={tossedSprinkles}
               svgRef={svgRef}
-              className="relative z-10 h-32 w-32"
+              className="relative z-10 h-32 w-32 dark:drop-shadow-[0_0_2px_rgba(216,220,230,0.38)]"
             />
           </button>
-          <h1 className="mt-2 font-display text-3xl font-bold text-[#4A2F27] dark:text-[#EAE0D5]">
+          <h1 className="mt-2 font-display text-3xl font-bold text-[#4A2F27] dark:text-[#D8DCE6]">
             {localized.name}
           </h1>
-          <p className="font-display text-lg font-semibold text-[#9B5E2A] dark:text-[#DCBA87]">
+          <p className="font-display text-lg font-semibold text-[#9B5E2A] dark:text-[#B8A88D]">
             {localized.title}
           </p>
         </div>
 
-        <hr className="my-4 border-t-2 border-dashed border-[#4A2F27]/30 dark:border-[#D5AF78]/32" />
+        <hr className="my-4 border-t-2 border-dashed border-[#4A2F27]/30 dark:border-[#364461]" />
 
         {/* Itemized personality breakdown */}
         <div className="space-y-2.5 font-body text-base font-semibold">
           <div className="flex items-baseline justify-between gap-3">
-            <span className="text-[#6C4B40] dark:text-[#B8A49B]">1× {t.fluffiness}</span>
+            <span className="text-[#6C4B40] dark:text-[#94A0B8]">1× {t.fluffiness}</span>
             <span className="font-bold tabular-nums">{localized.fluffiness}%</span>
           </div>
           <div className="flex items-baseline justify-between gap-3">
-            <span className="text-[#6C4B40] dark:text-[#B8A49B]">1× {t.chaosLevel}</span>
+            <span className="text-[#6C4B40] dark:text-[#94A0B8]">1× {t.chaosLevel}</span>
             <span className="text-end font-bold">{localized.chaosLabel}</span>
           </div>
           <div className="flex items-baseline justify-between gap-3">
-            <span className="text-[#6C4B40] dark:text-[#B8A49B]">1× {t.bestTimeToEat}</span>
+            <span className="text-[#6C4B40] dark:text-[#94A0B8]">1× {t.bestTimeToEat}</span>
             <span className="text-end font-bold">{localized.bestTimeToEat}</span>
           </div>
           <div className="flex items-baseline justify-between gap-3">
-            <span className="text-[#6C4B40] dark:text-[#B8A49B]">1× {extra.lineItem}</span>
+            <span className="text-[#6C4B40] dark:text-[#94A0B8]">1× {extra.lineItem}</span>
             <span className="font-bold">{t.receiptFree}</span>
           </div>
           {bites > 0 && (
-            <div className="flex items-baseline justify-between gap-3 text-[#9B5E2A] dark:text-[#DCBA87]">
+            <div className="flex items-baseline justify-between gap-3 text-[#9B5E2A] dark:text-[#B8A88D]">
               <span>{t.receiptNibbles(bites)}</span>
               <span className="font-bold">{t.receiptCaught}</span>
             </div>
           )}
         </div>
 
-        <hr className="my-4 border-t-2 border-dashed border-[#4A2F27]/30 dark:border-[#D5AF78]/32" />
+        <hr className="my-4 border-t-2 border-dashed border-[#4A2F27]/30 dark:border-[#364461]" />
 
         <div className="space-y-2 text-base font-semibold">
           <div>
-            <span className="font-bold text-[#4A2F27] dark:text-[#EAE0D5]">{t.receiptBestFriend} </span>
-            <span className="dark:text-[#D9CCBF]">{bestFriend.name}</span>
+            <span className="font-bold text-[#4A2F27] dark:text-[#D8DCE6]">{t.receiptBestFriend} </span>
+            <span className="dark:text-[#C5D0E4]">{bestFriend.name}</span>
           </div>
           <div>
-            <span className="font-bold text-[#4A2F27] dark:text-[#EAE0D5]">{t.receiptRival} </span>
-            <span className="dark:text-[#D9CCBF]">{rival.name}</span>
+            <span className="font-bold text-[#4A2F27] dark:text-[#D8DCE6]">{t.receiptRival} </span>
+            <span className="dark:text-[#C5D0E4]">{rival.name}</span>
           </div>
           <div>
-            <span className="font-bold text-[#4A2F27] dark:text-[#EAE0D5]">{t.receiptNote} </span>
-            <span className="italic text-[#6C4B40] dark:text-[#B8A49B]">{extra.orderNote}</span>
+            <span className="font-bold text-[#4A2F27] dark:text-[#D8DCE6]">{t.receiptNote} </span>
+            <span className="italic text-[#6C4B40] dark:text-[#94A0B8]">{extra.orderNote}</span>
           </div>
         </div>
 
-        <hr className="my-4 border-t-2 border-dashed border-[#4A2F27]/30 dark:border-[#D5AF78]/32" />
+        <hr className="my-4 border-t-2 border-dashed border-[#4A2F27]/30 dark:border-[#364461]" />
 
         {/* Funny order total */}
         <div className="text-center">
-          <p className="text-base font-bold uppercase tracking-wider text-[#6C4B40] dark:text-[#B8A49B]">
+          <p className="text-base font-bold uppercase tracking-wider text-[#6C4B40] dark:text-[#94A0B8]">
             {t.receiptTotalDue}
           </p>
-          <p className="mt-0.5 font-display text-xl font-bold text-[#4A2F27] dark:text-[#DCBA87]">
+          <p className="mt-0.5 font-display text-xl font-bold text-[#4A2F27] dark:text-[#B8A88D]">
             {extra.totalLine}
           </p>
         </div>
@@ -235,7 +235,7 @@ export function ReceiptCardView({
         {/* Real scannable QR code */}
         <div className="mt-5 flex flex-col items-center gap-2 text-center">
           {qrDataUrl && (
-            <div className="rounded-xl border-2 border-[#4A2F27]/25 bg-[#FFFBF2] p-2 dark:border-[#D5AF78]/70 dark:bg-[#E8D8C2]">
+            <div className="rounded-xl border-2 border-[#4A2F27]/25 bg-[#FFFBF2] p-2 dark:border-[#556788] dark:bg-[#B8C3D6]">
               <img
                 src={qrDataUrl}
                 alt={`QR code linking to ${SHARE_SITE_URL}`}
@@ -245,18 +245,18 @@ export function ReceiptCardView({
               />
             </div>
           )}
-          <span className="text-sm font-bold text-[#6C4B40] dark:text-[#B8A49B]">
+          <span className="text-sm font-bold text-[#6C4B40] dark:text-[#94A0B8]">
             {t.receiptScan}
           </span>
         </div>
 
-        <hr className="mt-4 mb-3.5 border-t-2 border-dashed border-[#4A2F27]/20 dark:border-[#D5AF78]/26" />
+        <hr className="mt-4 mb-3.5 border-t-2 border-dashed border-[#4A2F27]/20 dark:border-[#2E3A54]" />
 
         {/* Tiny Suntoup stamp + site URL at bottom */}
         <div className="flex flex-col items-center justify-center gap-1.5 text-center">
           <div className="flex items-center justify-center gap-2">
             <ChefKittyArt size={38} blink chaotic={isChaotic} sleepy={isDark && !isChaotic} hat={hat} />
-            <span className="font-display text-base font-bold text-[#4A2F27] dark:text-[#EAE0D5]" dir="ltr">
+            <span className="font-display text-base font-bold text-[#4A2F27] dark:text-[#D8DCE6]" dir="ltr">
               © 2026 M&amp;M · Suntoup
             </span>
           </div>
@@ -265,7 +265,7 @@ export function ReceiptCardView({
             target="_blank"
             rel="noopener noreferrer"
             dir="ltr"
-            className="text-sm font-bold text-[#6C4B40] underline decoration-[#6C4B40]/35 underline-offset-4 hover:text-[#4A2F27] hover:decoration-[#4A2F27] dark:text-[#B8A49B] dark:decoration-[#B8A49B]/35 dark:hover:text-[#DCBA87] dark:hover:decoration-[#DCBA87]"
+            className="text-sm font-bold text-[#6C4B40] underline decoration-[#6C4B40]/35 underline-offset-4 hover:text-[#4A2F27] hover:decoration-[#4A2F27] dark:text-[#94A0B8] dark:decoration-[#94A0B8]/35 dark:hover:text-[#D8DCE6] dark:hover:decoration-[#D8DCE6]"
           >
             {SHARE_SITE_URL}
           </a>

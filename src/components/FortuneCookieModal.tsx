@@ -60,7 +60,7 @@ export function FortuneCookieModal({ onClose }: FortuneCookieModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#4A2F27]/50 dark:bg-[#0B080E]/80 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#4A2F27]/50 dark:bg-[#050811]/80 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="fortune-cookie-title"
@@ -68,20 +68,20 @@ export function FortuneCookieModal({ onClose }: FortuneCookieModalProps) {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="animate-card-pop relative w-full max-w-md rounded-[2rem] border-[3.5px] border-[#4A2F27] bg-[#FFF6E9] p-6 sm:p-7 text-center shadow-bakery dark:border-[#C89D6C]/45 dark:bg-[#1D1721]">
+      <div className="animate-card-pop relative w-full max-w-md rounded-[2rem] border-[3.5px] border-[#4A2F27] bg-[#FFF6E9] p-6 sm:p-7 text-center shadow-bakery dark:border-[#364461] dark:bg-[#131926]">
         <button
           type="button"
           onClick={onClose}
           aria-label={t.close}
-          className="jelly-btn absolute end-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] text-[#4A2F27] hover:bg-[#F2B8A8] dark:border-[#C89D6C]/45 dark:bg-[#2B2131] dark:text-[#EAE0D5] dark:hover:bg-[#492D32]"
+          className="jelly-btn absolute end-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] text-[#4A2F27] hover:bg-[#F2B8A8] dark:border-[#364461] dark:bg-[#1A2233] dark:text-[#D8DCE6] dark:hover:bg-[#222C42]"
         >
           <X className="h-5 w-5 stroke-[2.8]" aria-hidden="true" />
         </button>
 
-        <p className="font-display text-sm font-bold tracking-wider text-[#9B5E2A] dark:text-[#DCBA87]">
+        <p className="font-display text-sm font-bold tracking-wider text-[#9B5E2A] dark:text-[#B8A88D]">
           {isExtra ? t.fortuneBonus : t.fortuneDaily}
         </p>
-        <h2 id="fortune-cookie-title" className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#4A2F27] dark:text-[#EAE0D5]">
+        <h2 id="fortune-cookie-title" className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#4A2F27] dark:text-[#D8DCE6]">
           {t.fortuneTitle}
         </h2>
 
@@ -177,7 +177,7 @@ export function FortuneCookieModal({ onClose }: FortuneCookieModalProps) {
             <button
               type="button"
               onClick={handleCrack}
-              className="jelly-btn shadow-bakery-press mt-2 inline-flex cursor-pointer items-center gap-2 rounded-full border-[3px] border-[#4A2F27] bg-[#D99A5B] px-7 py-3 font-display text-lg font-bold text-[#4A2F27] hover:bg-[#E0A467] dark:border-[#24160F] dark:bg-[#B87A48] dark:hover:bg-[#C68856] dark:text-[#1A110E]"
+              className="jelly-btn shadow-bakery-press mt-2 inline-flex cursor-pointer items-center gap-2 rounded-full border-[3px] border-[#4A2F27] bg-[#D99A5B] px-7 py-3 font-display text-lg font-bold text-[#4A2F27] hover:bg-[#E0A467] dark:border-[#0B0F1A] dark:bg-[#3A4D6F] dark:hover:bg-[#465C82] dark:text-[#E8ECF5]"
             >
               <Sparkles className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
               <span>{t.fortuneCrack}</span>
@@ -187,12 +187,12 @@ export function FortuneCookieModal({ onClose }: FortuneCookieModalProps) {
               key={popKey}
               role="status"
               aria-live="polite"
-              className="animate-speech-pop mt-2 w-full rounded-2xl border-[2.5px] border-dashed border-[#E68A7B] bg-[#FFFBF2] px-5 py-4 shadow-bakery-sm dark:bg-[#2B2131] dark:border-[#C89D6C]/60"
+              className="animate-speech-pop mt-2 w-full rounded-2xl border-[2.5px] border-dashed border-[#E68A7B] bg-[#FFFBF2] px-5 py-4 shadow-bakery-sm dark:bg-[#1A2233] dark:border-[#556788]"
             >
-              <p className="font-display text-lg sm:text-xl font-semibold leading-snug text-[#4A2F27] dark:text-[#EAE0D5]">
+              <p className="font-display text-lg sm:text-xl font-semibold leading-snug text-[#4A2F27] dark:text-[#D8DCE6]">
                 “{fortunes[fortuneIdx % fortunes.length]}”
               </p>
-              <p className="mt-2.5 text-sm font-bold text-[#9B5E2A] dark:text-[#DCBA87] tabular-nums">
+              <p className="mt-2.5 text-sm font-bold text-[#9B5E2A] dark:text-[#B8A88D] tabular-nums">
                 {t.fortuneLucky} {luckyNums.join(' · ')}
               </p>
             </div>
@@ -204,7 +204,7 @@ export function FortuneCookieModal({ onClose }: FortuneCookieModalProps) {
             <button
               type="button"
               onClick={handleExtra}
-              className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-[2.5px] border-[#4A2F27] bg-[#F8E7C4] px-5 py-2 font-display text-base font-bold text-[#4A2F27] hover:bg-[#FBF0D9] dark:border-[#C89D6C]/45 dark:bg-[#2B2131] dark:text-[#EAE0D5] dark:hover:bg-[#382D41] shadow-bakery-sm"
+              className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-[2.5px] border-[#4A2F27] bg-[#F8E7C4] px-5 py-2 font-display text-base font-bold text-[#4A2F27] hover:bg-[#FBF0D9] dark:border-[#364461] dark:bg-[#1A2233] dark:text-[#D8DCE6] dark:hover:bg-[#222C42] shadow-bakery-sm"
             >
               <RefreshCw className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
               <span>{t.fortuneExtra}</span>
@@ -212,7 +212,7 @@ export function FortuneCookieModal({ onClose }: FortuneCookieModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="jelly-btn cursor-pointer rounded-full border-[2.5px] border-[#4A2F27] bg-[#C7D6B0] px-5 py-2 font-display text-base font-bold text-[#4A2F27] hover:bg-[#D5E1C2] dark:border-[#24160F] dark:bg-[#6E845C] dark:text-[#141A13] shadow-bakery-sm"
+              className="jelly-btn cursor-pointer rounded-full border-[2.5px] border-[#4A2F27] bg-[#C7D6B0] px-5 py-2 font-display text-base font-bold text-[#4A2F27] hover:bg-[#D5E1C2] dark:border-[#0B0F1A] dark:bg-[#2F433D] dark:hover:bg-[#39514A] dark:text-[#D1E3DC] shadow-bakery-sm"
             >
               {t.fortuneDone}
             </button>

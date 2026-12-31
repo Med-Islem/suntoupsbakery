@@ -134,16 +134,16 @@ export function FriendCompareCard({
   return (
     <section
       aria-labelledby="compare-friend-heading"
-      className="mt-6 rounded-[2rem] border-[3px] border-[#4A2F27] bg-[#FFFBF2] p-5 sm:p-6 shadow-bakery-sm dark:border-[#C89D6C]/40 dark:bg-[#211926]"
+      className="mt-6 rounded-[2rem] border-[3px] border-[#4A2F27] bg-[#FFFBF2] p-5 sm:p-6 shadow-bakery-sm dark:border-[#364461] dark:bg-[#131926]"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-center sm:text-start">
         <div className="flex items-center justify-center sm:justify-start gap-2">
-          <Users className="h-5 w-5 text-[#9B5E2A] dark:text-[#DCBA87] stroke-[2.5]" aria-hidden="true" />
-          <h2 id="compare-friend-heading" className="font-display text-xl font-bold text-[#4A2F27] dark:text-[#EAE0D5]">
+          <Users className="h-5 w-5 text-[#9B5E2A] dark:text-[#B8A88D] stroke-[2.5]" aria-hidden="true" />
+          <h2 id="compare-friend-heading" className="font-display text-xl font-bold text-[#4A2F27] dark:text-[#D8DCE6]">
             {t.compareHeading}
           </h2>
         </div>
-        <span className="text-base font-semibold text-[#6C4B40] dark:text-[#B8A49B]">
+        <span className="text-base font-semibold text-[#6C4B40] dark:text-[#94A0B8]">
           {t.compareSub}
         </span>
       </div>
@@ -164,11 +164,11 @@ export function FriendCompareCard({
               aria-pressed={active}
               className={`jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-sm sm:text-base font-bold transition-colors ${
                 active
-                  ? 'border-[#4A2F27] bg-[#F2B8A8] text-[#4A2F27] shadow-bakery-sm dark:border-[#D5AF78] dark:bg-[#492D32] dark:text-[#F0CCC4]'
-                  : 'border-[#4A2F27]/25 bg-[#FFF6E9] text-[#6C4B40] hover:border-[#4A2F27] hover:text-[#4A2F27] dark:border-[#C89D6C]/22 dark:bg-[#2B2131] dark:text-[#B8A49B] dark:hover:border-[#C89D6C]/55 dark:hover:text-[#EAE0D5]'
+                  ? 'border-[#4A2F27] bg-[#F2B8A8] text-[#4A2F27] shadow-bakery-sm dark:border-[#8FA2C4] dark:bg-[#2B3854] dark:text-[#E8ECF5]'
+                  : 'border-[#4A2F27]/25 bg-[#FFF6E9] text-[#6C4B40] hover:border-[#4A2F27] hover:text-[#4A2F27] dark:border-[#2E3A54] dark:bg-[#1A2233] dark:text-[#94A0B8] dark:hover:border-[#556788] dark:hover:text-[#D8DCE6]'
               }`}
             >
-              <DessertArt id={id} size={24} className="h-6 w-6 shrink-0" />
+              <DessertArt id={id} size={24} className="h-6 w-6 shrink-0 dark:drop-shadow-[0_0_1.5px_rgba(216,220,230,0.34)]" />
               <span>{item.name}</span>
             </button>
           );
@@ -178,48 +178,48 @@ export function FriendCompareCard({
       {/* Side-by-side chemistry verdict */}
       <div
         key={`${myDessertId}-${friendId}`}
-        className="animate-fade-rise mt-5 rounded-3xl border-[2.5px] border-dashed border-[#4A2F27]/30 bg-[#F8E7C4] p-5 text-center dark:border-[#D5AF78]/32 dark:bg-[#1D1721]"
+        className="animate-fade-rise mt-5 rounded-3xl border-[2.5px] border-dashed border-[#4A2F27]/30 bg-[#F8E7C4] p-5 text-center dark:border-[#364461] dark:bg-[#0E1320]"
       >
         <div className="flex items-center justify-center gap-3 sm:gap-5">
           <div className="flex flex-col items-center">
-            <div className="relative flex items-center justify-center rounded-full dark:bg-[#E4D3BE] dark:p-1.5 dark:ring-2 dark:ring-[#C89D6C]/60">
+            <div className="relative flex items-center justify-center rounded-full dark:bg-[#232B3D] dark:p-1.5 dark:ring-1 dark:ring-[#556788]/60">
               <DessertArt
                 id={myDessertId}
                 size={76}
                 blink
                 svgRef={mySvgRef}
-                className="h-16 w-16 sm:h-18 sm:w-18"
+                className="h-16 w-16 sm:h-18 sm:w-18 dark:drop-shadow-[0_0_2px_rgba(216,220,230,0.38)]"
               />
             </div>
-            <span className="mt-1.5 font-display text-base font-bold text-[#4A2F27] dark:text-[#EAE0D5]">{me.name}</span>
+            <span className="mt-1.5 font-display text-base font-bold text-[#4A2F27] dark:text-[#D8DCE6]">{me.name}</span>
           </div>
 
           <div className="flex flex-col items-center">
-            <span className="font-display text-2xl sm:text-3xl font-bold text-[#9B5E2A] dark:text-[#DCBA87] tabular-nums">
+            <span className="font-display text-2xl sm:text-3xl font-bold text-[#9B5E2A] dark:text-[#B8A88D] tabular-nums">
               {verdict.score}%
             </span>
-            <span className="text-sm font-bold text-[#6C4B40] dark:text-[#B8A49B]">{t.vibeMatch}</span>
+            <span className="text-sm font-bold text-[#6C4B40] dark:text-[#94A0B8]">{t.vibeMatch}</span>
           </div>
 
           <div className="flex flex-col items-center">
-            <div className="relative flex items-center justify-center rounded-full dark:bg-[#E4D3BE] dark:p-1.5 dark:ring-2 dark:ring-[#C89D6C]/60">
+            <div className="relative flex items-center justify-center rounded-full dark:bg-[#232B3D] dark:p-1.5 dark:ring-1 dark:ring-[#556788]/60">
               <DessertArt
                 id={friendId}
                 size={76}
                 blink
                 svgRef={friendSvgRef}
-                className="h-16 w-16 sm:h-18 sm:w-18"
+                className="h-16 w-16 sm:h-18 sm:w-18 dark:drop-shadow-[0_0_2px_rgba(216,220,230,0.38)]"
               />
             </div>
-            <span className="mt-1.5 font-display text-base font-bold text-[#4A2F27] dark:text-[#EAE0D5]">{friend.name}</span>
+            <span className="mt-1.5 font-display text-base font-bold text-[#4A2F27] dark:text-[#D8DCE6]">{friend.name}</span>
           </div>
         </div>
 
-        <div className="mt-3 inline-block rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-4 py-1 dark:border-[#C89D6C]/50 dark:bg-[#2B2131]">
-          <span className="font-display text-base font-bold text-[#4A2F27] dark:text-[#EAE0D5]">{verdict.badge}</span>
+        <div className="mt-3 inline-block rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-4 py-1 dark:border-[#556788] dark:bg-[#1A2233]">
+          <span className="font-display text-base font-bold text-[#4A2F27] dark:text-[#D8DCE6]">{verdict.badge}</span>
         </div>
 
-        <p className="mx-auto mt-3 max-w-md text-base font-semibold leading-relaxed text-[#4A2F27] dark:text-[#D9CCBF]">
+        <p className="mx-auto mt-3 max-w-md text-base font-semibold leading-relaxed text-[#4A2F27] dark:text-[#C5D0E4]">
           {verdict.line}
         </p>
 
@@ -229,7 +229,7 @@ export function FriendCompareCard({
             type="button"
             onClick={handleShareMatch}
             disabled={sharing}
-            className="jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#4A2F27] bg-[#F2B8A8] px-4 py-1.5 font-display text-sm sm:text-base font-bold text-[#4A2F27] hover:bg-[#F5C5B7] dark:border-[#24160F] dark:bg-[#9E655E] dark:text-[#FAF0E8] dark:hover:bg-[#AC736B] shadow-bakery-sm disabled:opacity-70"
+            className="jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#4A2F27] bg-[#F2B8A8] px-4 py-1.5 font-display text-sm sm:text-base font-bold text-[#4A2F27] hover:bg-[#F5C5B7] dark:border-[#0B0F1A] dark:bg-[#4A3248] dark:text-[#E6D6E3] dark:hover:bg-[#573B55] shadow-bakery-sm disabled:opacity-70"
           >
             <Share2 className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
             <span>{sharing ? t.baking : t.shareMatch}</span>
@@ -239,7 +239,7 @@ export function FriendCompareCard({
             type="button"
             onClick={handleSaveMatch}
             disabled={saving}
-            className="jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#4A2F27] bg-[#D99A5B] px-4 py-1.5 font-display text-sm sm:text-base font-bold text-[#4A2F27] hover:bg-[#E0A467] dark:border-[#24160F] dark:bg-[#B87A48] dark:text-[#1A110E] dark:hover:bg-[#C68856] shadow-bakery-sm disabled:opacity-70"
+            className="jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#4A2F27] bg-[#D99A5B] px-4 py-1.5 font-display text-sm sm:text-base font-bold text-[#4A2F27] hover:bg-[#E0A467] dark:border-[#0B0F1A] dark:bg-[#3A4D6F] dark:text-[#E8ECF5] dark:hover:bg-[#465C82] shadow-bakery-sm disabled:opacity-70"
           >
             {saved ? (
               <>
@@ -257,7 +257,7 @@ export function FriendCompareCard({
           <button
             type="button"
             onClick={handleCopyChallenge}
-            className="jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-4 py-1.5 font-display text-sm sm:text-base font-bold text-[#4A2F27] hover:bg-[#C7D6B0] dark:border-[#C89D6C]/45 dark:bg-[#2B2131] dark:text-[#EAE0D5] dark:hover:bg-[#293829] shadow-bakery-sm"
+            className="jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-4 py-1.5 font-display text-sm sm:text-base font-bold text-[#4A2F27] hover:bg-[#C7D6B0] dark:border-[#364461] dark:bg-[#1A2233] dark:text-[#D8DCE6] dark:hover:bg-[#222C42] shadow-bakery-sm"
           >
             {copiedLink ? (
               <>

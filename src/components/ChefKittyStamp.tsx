@@ -107,14 +107,14 @@ export function ChefKittyArt({
             {/* Drooping cozy plum-navy nightcap with stars & fluffy pom-pom */}
             <path
               d="M26 30 C27 14 44 8 56 14 C65 18 70 25 71 33 C66 30 62 28 58 30 Z"
-              fill="#463866"
-              stroke="#241932"
+              fill="#33415C"
+              stroke="#141A29"
               strokeWidth="2.6"
               strokeLinejoin="round"
             />
-            <circle cx="40" cy="19" r="1.7" fill="#E8C98F" />
-            <circle cx="51" cy="17" r="1.4" fill="#E8C98F" />
-            <circle cx="58" cy="23" r="1.3" fill="#DDD0EE" />
+            <circle cx="40" cy="19" r="1.7" fill="#D5C4A1" />
+            <circle cx="51" cy="17" r="1.4" fill="#D5C4A1" />
+            <circle cx="58" cy="23" r="1.3" fill="#C5D0E4" />
             {/* Folded soft cream brim */}
             <rect
               x="25"
@@ -122,12 +122,12 @@ export function ChefKittyArt({
               width="36"
               height="7"
               rx="3.5"
-              fill="#EAE0D5"
-              stroke="#241932"
+              fill="#D8DCE6"
+              stroke="#141A29"
               strokeWidth="2.5"
             />
             {/* Fluffy pom-pom dangling at tip */}
-            <circle cx="71" cy="34" r="4.6" fill="#EAE0D5" stroke="#241932" strokeWidth="2.4" />
+            <circle cx="71" cy="34" r="4.6" fill="#D8DCE6" stroke="#141A29" strokeWidth="2.4" />
             <circle cx="69.5" cy="32.5" r="1.4" fill="#FFFBF2" opacity="0.8" />
           </g>
         ) : isCrown ? (
@@ -203,7 +203,7 @@ export function ChefKittyArt({
           {/* Tiny golden sleepy moon sticker beside hat */}
           <path
             d="M68 22 A8 8 0 1 0 72 34 A6 6 0 1 1 68 22 Z"
-            fill="#F6DFAA"
+            fill="#DFCA99"
             stroke="#4A2F27"
             strokeWidth="1.7"
             strokeLinejoin="round"
@@ -311,8 +311,8 @@ export function ChefKittyStamp({
       <div
         className={`relative inline-flex items-center gap-3 rounded-full border-2 px-4 py-1.5 shadow-bakery-sm transition-colors duration-200 ${
           chaotic
-            ? 'border-[#4A2F27]/40 bg-[#FFFBF2]/92 text-[#4A2F27] dark:border-[#C89D6C]/35 dark:bg-[#271C28]/92 dark:text-[#EAE0D5] -rotate-1'
-            : 'border-[#4A2F27]/18 bg-[#FFFBF2]/85 text-[#4A2F27] dark:border-[#C89D6C]/22 dark:bg-[#211926]/90 dark:text-[#EAE0D5]'
+            ? 'border-[#4A2F27]/40 bg-[#FFFBF2]/92 text-[#4A2F27] dark:border-[#6A7F9E]/45 dark:bg-[#1C1828]/92 dark:text-[#D8DCE6] -rotate-1'
+            : 'border-[#4A2F27]/18 bg-[#FFFBF2]/85 text-[#4A2F27] dark:border-[#364461] dark:bg-[#131926]/92 dark:text-[#D8DCE6]'
         }`}
       >
         {/* Cute floating purr bubble */}
@@ -321,11 +321,11 @@ export function ChefKittyStamp({
             key={tapCount}
             role="status"
             aria-live="polite"
-            className="animate-speech-pop pointer-events-none absolute -top-10 start-3 z-20 whitespace-nowrap rounded-xl border-2 border-[#4A2F27] bg-[#FFFBF2] px-3 py-1 font-display text-sm font-semibold text-[#4A2F27] dark:border-[#C89D6C]/70 dark:bg-[#2B2131] dark:text-[#EAE0D5] shadow-bakery-sm"
+            className="animate-speech-pop pointer-events-none absolute -top-10 start-3 z-20 whitespace-nowrap rounded-xl border-2 border-[#4A2F27] bg-[#FFFBF2] px-3 py-1 font-display text-sm font-semibold text-[#4A2F27] dark:border-[#556788] dark:bg-[#1A2233] dark:text-[#D8DCE6] shadow-bakery-sm"
           >
             {bubbleText}
             <span
-              className="absolute -bottom-[6px] start-5 h-2.5 w-2.5 rotate-45 border-e-2 border-b-2 border-[#4A2F27] bg-[#FFFBF2] dark:border-[#C89D6C]/70 dark:bg-[#2B2131]"
+              className="absolute -bottom-[6px] start-5 h-2.5 w-2.5 rotate-45 border-e-2 border-b-2 border-[#4A2F27] bg-[#FFFBF2] dark:border-[#556788] dark:bg-[#1A2233]"
               aria-hidden="true"
             />
           </div>
@@ -340,7 +340,7 @@ export function ChefKittyStamp({
         >
           {isSleepy && (
             <span
-              className="animate-sleepy-zzz pointer-events-none absolute -top-2 end-0 font-display text-xs font-bold text-[#DCBA87]"
+              className="animate-sleepy-zzz pointer-events-none absolute -top-2 end-0 font-display text-xs font-bold text-[#B8A88D]"
               aria-hidden="true"
             >
               z
@@ -352,10 +352,10 @@ export function ChefKittyStamp({
         </button>
 
         <div className="pe-1 text-start leading-snug">
-          <p className="font-display text-base font-bold text-[#4A2F27] dark:text-[#EAE0D5]">
+          <p className="font-display text-base font-bold text-[#4A2F27] dark:text-[#D8DCE6]">
             © 2026 M&amp;M
           </p>
-          <p className="text-base font-semibold text-[#6C4B40] dark:text-[#B8A49B]">
+          <p className="text-base font-semibold text-[#6C4B40] dark:text-[#94A0B8]">
             {chaotic ? t.footerChaotic : isSleepy ? t.footerSleepy : t.footerCozy}
           </p>
         </div>

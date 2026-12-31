@@ -681,34 +681,60 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
             </p>
 
             {/* Glowing cozy oven window */}
-            <div className="relative mt-3 flex h-36 w-56 items-center justify-center rounded-3xl border-[4px] border-[#4A2F27] bg-[#4C342B] p-3 shadow-bakery-sm dark:border-[#556788] dark:bg-[#1E2638]">
+            <div className="relative mt-3 flex w-56 flex-col items-center rounded-3xl border-[4px] border-[#4A2F27] bg-[#4C342B] p-2.5 shadow-bakery-sm dark:border-[#556788] dark:bg-[#253048]">
+              {/* Subtle handle bar & retro knob strip matching main BakeryOven */}
+              <div className="mb-2 flex w-full items-center justify-between px-1.5" aria-hidden="true">
+                <div className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full border-[1.5px] border-[#4A2F27] bg-[#D99A5B] dark:border-[#0B0F1A] dark:bg-[#8A7B65]" />
+                  <span className="h-2.5 w-2.5 rounded-full border-[1.5px] border-[#4A2F27] bg-[#C7D6B0] dark:border-[#0B0F1A] dark:bg-[#496F66]" />
+                </div>
+                <span className="h-2 w-20 rounded-full border-[1.5px] border-[#4A2F27] bg-[#FFFBF2] dark:border-[#0B0F1A] dark:bg-[#8FA2C4]" />
+                <span className="h-2.5 w-2.5 rounded-full border-[1.5px] border-[#4A2F27] bg-[#D99A5B] dark:border-[#0B0F1A] dark:bg-[#8A7B65]" />
+              </div>
               <div
-                className="flex h-full w-full items-center justify-center rounded-2xl border-2 border-[#4A2F27]/60 transition-colors"
+                className="relative flex h-28 w-full items-center justify-center rounded-2xl border-2 border-[#4A2F27]/60 dark:border-[#0B0F1A] transition-colors"
                 style={{
                   backgroundColor: isDark
                     ? inSweetSpot
-                      ? '#9C8260'
-                      : '#5E4D42'
+                      ? '#9A8565'
+                      : '#5E4E42'
                     : inSweetSpot
                       ? '#F7D388'
                       : '#E5AE70',
                 }}
               >
+                {/* Soft window reflection sheen */}
+                <span
+                  className="pointer-events-none absolute top-2.5 left-3 h-1 w-4 rounded-full bg-[#FFFBF2]/70 dark:bg-[#C5D0E4]/35"
+                  aria-hidden="true"
+                />
                 <div className="relative h-24 w-24">
                   <svg width="96" height="96" viewBox="0 0 176 176" fill="none" aria-hidden="true">
                     <circle
                       cx="88"
                       cy="88"
                       r="66"
-                      fill={needlePos > SWEET_MAX ? '#C78A52' : inSweetSpot ? '#E8BA7E' : '#F3DAB2'}
+                      fill={
+                        isDark
+                          ? needlePos > SWEET_MAX
+                            ? '#A87749'
+                            : inSweetSpot
+                              ? '#C99F6E'
+                              : '#D5BE9A'
+                          : needlePos > SWEET_MAX
+                            ? '#C78A52'
+                            : inSweetSpot
+                              ? '#E8BA7E'
+                              : '#F3DAB2'
+                      }
                       stroke={isDark ? '#141A29' : '#4A2F27'}
                       strokeWidth="6"
                     />
-                    <circle cx="62" cy="70" r="7" fill="#4A2F27" />
-                    <circle cx="114" cy="70" r="7" fill="#4A2F27" />
+                    <circle cx="62" cy="70" r="7" fill={isDark ? '#141A29' : '#4A2F27'} />
+                    <circle cx="114" cy="70" r="7" fill={isDark ? '#141A29' : '#4A2F27'} />
                     <path
                       d="M78 82 Q88 92 98 82"
-                      stroke="#4A2F27"
+                      stroke={isDark ? '#141A29' : '#4A2F27'}
                       strokeWidth="5"
                       strokeLinecap="round"
                     />
@@ -770,25 +796,31 @@ export function BakeTreatModal({ onClose, onUnlockChange }: BakeTreatModalProps)
                     cy="88"
                     r="66"
                     fill={
-                      outcome === 'golden'
-                        ? '#E8BA7E'
-                        : outcome === 'early'
-                          ? '#F3DAB2'
-                          : '#C98F59'
+                      isDark
+                        ? outcome === 'golden'
+                          ? '#C99F6E'
+                          : outcome === 'early'
+                            ? '#D5BE9A'
+                            : '#A87749'
+                        : outcome === 'golden'
+                          ? '#E8BA7E'
+                          : outcome === 'early'
+                            ? '#F3DAB2'
+                            : '#C98F59'
                     }
-                    stroke="#4A2F27"
+                    stroke={isDark ? '#141A29' : '#4A2F27'}
                     strokeWidth="5.5"
                   />
-                  <circle cx="62" cy="70" r="6.5" fill="#4A2F27" />
-                  <circle cx="114" cy="70" r="6.5" fill="#4A2F27" />
+                  <circle cx="62" cy="70" r="6.5" fill={isDark ? '#141A29' : '#4A2F27'} />
+                  <circle cx="114" cy="70" r="6.5" fill={isDark ? '#141A29' : '#4A2F27'} />
                   <path
                     d="M78 82 Q88 92 98 82"
-                    stroke="#4A2F27"
+                    stroke={isDark ? '#141A29' : '#4A2F27'}
                     strokeWidth="4.5"
                     strokeLinecap="round"
                   />
-                  <ellipse cx="52" cy="82" rx="7.5" ry="4.2" fill="#F2B8A8" opacity="0.78" />
-                  <ellipse cx="124" cy="82" rx="7.5" ry="4.2" fill="#F2B8A8" opacity="0.78" />
+                  <ellipse cx="52" cy="82" rx="7.5" ry="4.2" fill={isDark ? '#B88B96' : '#F2B8A8'} opacity="0.72" />
+                  <ellipse cx="124" cy="82" rx="7.5" ry="4.2" fill={isDark ? '#B88B96' : '#F2B8A8'} opacity="0.72" />
                   {renderCookieSprinkles(sprinkles.slice(-24), isDark, false)}
                 </svg>
               </div>

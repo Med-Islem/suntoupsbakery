@@ -14,6 +14,11 @@ export const DESSERT_CRUMB_COLORS: Record<DessertId, { fill: string; speck: stri
   10: { fill: '#FBEED4', speck: '#C9945E' },
   11: { fill: '#6E4234', speck: '#4A2F27' },
   12: { fill: '#F6D8A4', speck: '#C77938' },
+  13: { fill: '#C8D8A8', speck: '#708A51' },
+  14: { fill: '#FBF0D6', speck: '#E08A7B' },
+  15: { fill: '#F2C98A', speck: '#B8773A' },
+  16: { fill: '#E4A86B', speck: '#8F4D26' },
+  17: { fill: '#6C567E', speck: '#4A2F27' },
 };
 
 interface BiteCluster {
@@ -83,6 +88,31 @@ const BITE_CLUSTERS: Record<DessertId, [BiteCluster, BiteCluster, BiteCluster]> 
     { x: 148, y: 94, teeth: [{ dx: -5, dy: -11, r: 10 }, { dx: 1, dy: 0, r: 11.5 }, { dx: -5, dy: 11, r: 9.5 }] },
     { x: 52, y: 94, teeth: [{ dx: 5, dy: -11, r: 10 }, { dx: -1, dy: 0, r: 11.5 }, { dx: 5, dy: 11, r: 9.5 }] },
     { x: 148, y: 142, teeth: [{ dx: -4, dy: -9, r: 9.5 }, { dx: 2, dy: 1, r: 11 }, { dx: -6, dy: 10, r: 9.5 }] },
+  ],
+  13: [
+    { x: 146, y: 78, teeth: [{ dx: -6, dy: -10, r: 9.5 }, { dx: 1, dy: 0, r: 11 }, { dx: -4, dy: 11, r: 9.5 }] },
+    { x: 54, y: 80, teeth: [{ dx: 6, dy: -10, r: 9.5 }, { dx: -1, dy: 0, r: 11 }, { dx: 4, dy: 11, r: 9.5 }] },
+    { x: 146, y: 142, teeth: [{ dx: -4, dy: -9, r: 9.5 }, { dx: 2, dy: 1, r: 10.5 }, { dx: -6, dy: 10, r: 9 }] },
+  ],
+  14: [
+    { x: 150, y: 96, teeth: [{ dx: -6, dy: -10, r: 9.5 }, { dx: 1, dy: 0, r: 11 }, { dx: -5, dy: 11, r: 9.5 }] },
+    { x: 48, y: 98, teeth: [{ dx: 6, dy: -10, r: 9.5 }, { dx: -1, dy: 0, r: 11 }, { dx: 5, dy: 11, r: 9.5 }] },
+    { x: 149, y: 146, teeth: [{ dx: -4, dy: -9, r: 9.5 }, { dx: 2, dy: 1, r: 10.5 }, { dx: -6, dy: 10, r: 9 }] },
+  ],
+  15: [
+    { x: 152, y: 94, teeth: [{ dx: -6, dy: -10, r: 9.5 }, { dx: 1, dy: 0, r: 11 }, { dx: -4, dy: 11, r: 9.5 }] },
+    { x: 48, y: 94, teeth: [{ dx: 6, dy: -10, r: 9.5 }, { dx: -1, dy: 0, r: 11 }, { dx: 4, dy: 11, r: 9.5 }] },
+    { x: 148, y: 132, teeth: [{ dx: -4, dy: -9, r: 9 }, { dx: 2, dy: 1, r: 10 }, { dx: -5, dy: 10, r: 8.5 }] },
+  ],
+  16: [
+    { x: 136, y: 66, teeth: [{ dx: -5, dy: -9, r: 9 }, { dx: 2, dy: 0, r: 10.5 }, { dx: -3, dy: 10, r: 9 }] },
+    { x: 64, y: 66, teeth: [{ dx: 5, dy: -9, r: 9 }, { dx: -2, dy: 0, r: 10.5 }, { dx: 3, dy: 10, r: 9 }] },
+    { x: 142, y: 140, teeth: [{ dx: -4, dy: -9, r: 9 }, { dx: 2, dy: 1, r: 10.5 }, { dx: -5, dy: 10, r: 9 }] },
+  ],
+  17: [
+    { x: 148, y: 74, teeth: [{ dx: -6, dy: -10, r: 9.5 }, { dx: 1, dy: 0, r: 11 }, { dx: -5, dy: 11, r: 9.5 }] },
+    { x: 52, y: 74, teeth: [{ dx: 6, dy: -10, r: 9.5 }, { dx: -1, dy: 0, r: 11 }, { dx: 5, dy: 11, r: 9.5 }] },
+    { x: 148, y: 140, teeth: [{ dx: -4, dy: -9, r: 9.5 }, { dx: 2, dy: 1, r: 10.5 }, { dx: -5, dy: 10, r: 9 }] },
   ],
 };
 
@@ -188,6 +218,29 @@ function renderDessertBodyClipShape(id: DessertId) {
           <rect x="46" y="76" width="108" height="34" rx="17" />
         </>
       );
+    case 13:
+      return <ellipse cx="100" cy="112" rx="58" ry="52" />;
+    case 14:
+      return (
+        <>
+          <rect x="42" y="92" width="116" height="68" rx="12" />
+          <path d="M42 94 L124 58 L158 94 Z" />
+        </>
+      );
+    case 15:
+      return (
+        <path d="M36 132 C34 90 62 66 100 66 C138 66 166 90 164 132 C164 148 150 154 140 146 C130 138 118 134 100 134 C82 134 70 138 60 146 C50 154 36 148 36 132 Z" />
+      );
+    case 16:
+      return (
+        <>
+          <rect x="50" y="54" width="38" height="106" rx="16" transform="rotate(-10 69 107)" />
+          <rect x="108" y="58" width="38" height="102" rx="16" transform="rotate(10 127 109)" />
+          <rect x="66" y="114" width="68" height="46" rx="12" />
+        </>
+      );
+    case 17:
+      return <rect x="44" y="58" width="112" height="102" rx="22" />;
   }
 }
 
@@ -228,6 +281,11 @@ const SPRINKLE_BOUNDS: Record<DessertId, { x: number; y: number; w: number; h: n
   10: { x: 58, y: 68, w: 84, h: 26 },  // Cheesecake top wedge
   11: { x: 52, y: 60, w: 96, h: 26 },  // Brownie fudge top
   12: { x: 58, y: 76, w: 84, h: 20 },  // Pancake syrup top
+  13: { x: 58, y: 64, w: 84, h: 26 },  // Matcha roll sponge rim
+  14: { x: 56, y: 68, w: 88, h: 24 },  // Shortcake whipped cream top
+  15: { x: 54, y: 70, w: 92, h: 28 },  // Croissant golden ridge
+  16: { x: 58, y: 60, w: 84, h: 36 },  // Churros sugar shafts
+  17: { x: 54, y: 64, w: 92, h: 30 },  // Midnight waffle upper grid
 };
 
 function renderSprinkleClipShape(id: DessertId) {
@@ -261,6 +319,21 @@ function renderSprinkleClipShape(id: DessertId) {
       return <path d="M42 88 L61 58 H139 L158 88 Z" />;
     case 12:
       return <rect x="48" y="77" width="104" height="24" rx="12" />;
+    case 13:
+      return <ellipse cx="100" cy="112" rx="54" ry="48" />;
+    case 14:
+      return <path d="M46 92 L124 60 L154 92 Z" />;
+    case 15:
+      return <path d="M40 128 C38 92 64 68 100 68 C136 68 162 92 160 128 Z" />;
+    case 16:
+      return (
+        <>
+          <rect x="52" y="56" width="34" height="100" rx="14" transform="rotate(-10 69 106)" />
+          <rect x="110" y="60" width="34" height="96" rx="14" transform="rotate(10 127 108)" />
+        </>
+      );
+    case 17:
+      return <rect x="48" y="62" width="104" height="94" rx="18" />;
   }
 }
 
@@ -1075,6 +1148,235 @@ export function DessertArt({
               cheekGap={8}
               blink={blink}
               mood="happy"
+              bites={bites}
+            />
+          </g>
+        )}
+
+        {id === 13 && (
+          /* 13. Matcha Roll Cake — The Quiet Aesthetic Icon */
+          <g>
+            {/* Soft ceramic plate */}
+            <ellipse cx="100" cy="164" rx="68" ry="11" fill={CREAM_HI} stroke={STROKE} strokeWidth="3.8" />
+            {/* Tiny back matcha sponge body */}
+            <ellipse cx="100" cy="112" rx="58" ry="52" fill="#8DA66C" stroke={STROKE} strokeWidth="4.2" />
+            {/* Inner soft matcha ring highlight */}
+            <ellipse cx="100" cy="112" rx="45" ry="40" fill="#B6C997" stroke={STROKE} strokeWidth="2.4" opacity="0.7" />
+            {/* Fluffy cream swirl center */}
+            <ellipse cx="100" cy="112" rx="37" ry="33" fill={CREAM_HI} stroke={STROKE} strokeWidth="3.4" />
+            {/* Delicate swiss-roll spiral curve */}
+            <path
+              d="M72 95 C80 78 122 76 128 102 C133 125 110 139 88 134 C72 130 66 113 76 100"
+              fill="none"
+              stroke="#9EB37E"
+              strokeWidth="6"
+              strokeLinecap="round"
+            />
+            {/* Top whipped dollop & tiny green tea leaf */}
+            <path
+              d="M116 56 C128 50 136 60 124 66 C116 68 112 61 116 56 Z"
+              fill="#7A9459"
+              stroke={STROKE}
+              strokeWidth="2.8"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M84 62 C82 48 98 44 104 52 C110 44 124 50 116 64 Z"
+              fill={CREAM_HI}
+              stroke={STROKE}
+              strokeWidth="3.4"
+              strokeLinejoin="round"
+            />
+            {/* Subtle matcha dust dots */}
+            <circle cx="62" cy="84" r="2.2" fill="#637A46" opacity="0.6" />
+            <circle cx="138" cy="138" r="2.2" fill="#637A46" opacity="0.6" />
+            <circle cx="142" cy="88" r="1.8" fill="#637A46" opacity="0.5" />
+            <CuteFace
+              cx={100}
+              cy={113}
+              eyeGap={16}
+              eyeRadius={4.6}
+              cheekGap={7}
+              cheekRx={7.2}
+              cheekRy={4.2}
+              blink={blink}
+              mood="calm"
+              bites={bites}
+            />
+          </g>
+        )}
+
+        {id === 14 && (
+          /* 14. Strawberry Shortcake — The Soft Main Character */
+          <g>
+            {/* Dainty cream plate */}
+            <ellipse cx="100" cy="162" rx="70" ry="12" fill={CREAM_HI} stroke={STROKE} strokeWidth="3.8" />
+            {/* Layered sponge cake body */}
+            <rect x="42" y="92" width="116" height="68" rx="12" fill="#FBE8C8" stroke={STROKE} strokeWidth="4.2" />
+            {/* Middle strawberry cream layer */}
+            <rect x="44" y="128" width="112" height="12" fill="#F2B8A8" />
+            <rect x="44" y="140" width="112" height="7" fill={CREAM_HI} />
+            <line x1="42" y1="128" x2="158" y2="128" stroke={STROKE} strokeWidth="2.8" />
+            <line x1="42" y1="147" x2="158" y2="147" stroke={STROKE} strokeWidth="2.8" />
+            {/* Soft frosting top wedge with scalloped drips */}
+            <path
+              d="M42 94 L124 58 L158 94 C150 104 140 94 132 100 C122 106 112 94 100 94 C88 94 78 106 68 100 C60 94 50 104 42 94 Z"
+              fill={CREAM_HI}
+              stroke={STROKE}
+              strokeWidth="4"
+              strokeLinejoin="round"
+            />
+            {/* Glossy pink strawberry crown */}
+            <path
+              d="M84 66 C84 50 100 43 108 46 C116 49 120 62 110 73 C102 80 86 78 84 66 Z"
+              fill="#E67A6F"
+              stroke={STROKE}
+              strokeWidth="3.4"
+              strokeLinejoin="round"
+            />
+            <path d="M97 50 L102 41 L107 49 L115 47 L110 53" fill="#9EB37E" stroke={STROKE} strokeWidth="2.2" strokeLinejoin="round" />
+            <circle cx="95" cy="60" r="1.4" fill="#FFFBF2" opacity="0.85" />
+            <circle cx="104" cy="65" r="1.4" fill="#FFFBF2" opacity="0.85" />
+            <circle cx="99" cy="70" r="1.2" fill="#FFFBF2" opacity="0.8" />
+            {/* Soft main-character face */}
+            <CuteFace
+              cx={100}
+              cy={113}
+              eyeGap={19}
+              eyeRadius={4.7}
+              cheekOpacity={0.95}
+              blink={blink}
+              mood="happy"
+              bites={bites}
+            />
+          </g>
+        )}
+
+        {id === 15 && (
+          /* 15. Croissant — The Flaky Perfectionist */
+          <g>
+            <ellipse cx="100" cy="158" rx="64" ry="11" fill="#4A2F27" opacity="0.11" />
+            {/* Curved golden croissant silhouette */}
+            <path
+              d="M36 132 C34 90 62 66 100 66 C138 66 166 90 164 132 C164 148 150 154 140 146 C130 138 118 134 100 134 C82 134 70 138 60 146 C50 154 36 148 36 132 Z"
+              fill="#E3A864"
+              stroke={STROKE}
+              strokeWidth="4.4"
+              strokeLinejoin="round"
+            />
+            {/* Flaky golden segment folds */}
+            <path d="M62 78 C58 98 58 118 66 140" stroke={STROKE} strokeWidth="3.4" strokeLinecap="round" opacity="0.7" fill="none" />
+            <path d="M138 78 C142 98 142 118 134 140" stroke={STROKE} strokeWidth="3.4" strokeLinecap="round" opacity="0.7" fill="none" />
+            {/* Bright toasted center puff */}
+            <path
+              d="M72 72 C82 65 118 65 128 72 C133 88 131 112 125 134 C112 132 88 132 75 134 C69 112 67 88 72 72 Z"
+              fill="#F0BC76"
+              stroke={STROKE}
+              strokeWidth="3"
+              opacity="0.78"
+            />
+            {/* Butter sheen highlights */}
+            <path d="M84 78 Q100 72 116 78" stroke="#FFFBF2" strokeWidth="3.5" strokeLinecap="round" opacity="0.65" fill="none" />
+            <path d="M48 106 Q52 96 58 90" stroke="#FFFBF2" strokeWidth="2.8" strokeLinecap="round" opacity="0.55" fill="none" />
+            <CuteFace
+              cx={100}
+              cy={106}
+              eyeGap={18}
+              eyeRadius={4.7}
+              cheekGap={7.5}
+              blink={blink}
+              mood="calm"
+              bites={bites}
+            />
+          </g>
+        )}
+
+        {id === 16 && (
+          /* 16. Churros — The Spontaneous Side-Quest */
+          <g>
+            <ellipse cx="100" cy="162" rx="64" ry="11" fill="#4A2F27" opacity="0.11" />
+            {/* Left leaning crispy churro */}
+            <g transform="rotate(-11 72 108)">
+              <rect x="52" y="54" width="38" height="106" rx="16" fill="#DC9A5C" stroke={STROKE} strokeWidth="4.2" />
+              <line x1="63" y1="62" x2="63" y2="148" stroke="#B66B36" strokeWidth="3" strokeLinecap="round" />
+              <line x1="79" y1="62" x2="79" y2="148" stroke="#F6D09E" strokeWidth="2.6" strokeLinecap="round" opacity="0.78" />
+            </g>
+            {/* Right leaning crispy churro */}
+            <g transform="rotate(11 128 108)">
+              <rect x="110" y="56" width="38" height="104" rx="16" fill="#E3A468" stroke={STROKE} strokeWidth="4.2" />
+              <line x1="121" y1="64" x2="121" y2="148" stroke="#B66B36" strokeWidth="3" strokeLinecap="round" />
+              <line x1="137" y1="64" x2="137" y2="148" stroke="#F6D09E" strokeWidth="2.6" strokeLinecap="round" opacity="0.78" />
+            </g>
+            {/* Cinnamon-sugar sparkles */}
+            <circle cx="52" cy="78" r="2.2" fill="#FFFBF2" stroke={STROKE} strokeWidth="1" />
+            <circle cx="150" cy="84" r="2.4" fill="#FFFBF2" stroke={STROKE} strokeWidth="1" />
+            <circle cx="98" cy="72" r="2.5" fill="#E5B26B" stroke={STROKE} strokeWidth="1" />
+            {/* Cute shared dipping cocoa cup up front! */}
+            <path
+              d="M66 116 H134 L126 156 Q100 162 74 156 Z"
+              fill="#7A4C3E"
+              stroke={STROKE}
+              strokeWidth="4"
+              strokeLinejoin="round"
+            />
+            <ellipse cx="100" cy="116" rx="34" ry="8" fill="#59352B" stroke={STROKE} strokeWidth="3.6" />
+            <ellipse cx="92" cy="115" rx="9" ry="2.2" fill="#A67462" opacity="0.7" />
+            {/* Cheeky grin on the warm cocoa dip */}
+            <CuteFace
+              cx={100}
+              cy={136}
+              eyeGap={13}
+              eyeRadius={3.8}
+              cheekGap={6.5}
+              cheekRx={6}
+              cheekRy={3.5}
+              cheekOpacity={0.9}
+              blink={blink}
+              mood="goofy"
+              bites={bites}
+            />
+          </g>
+        )}
+
+        {id === 17 && (
+          /* 17. Midnight Waffle — Secret Menu Legend */
+          <g>
+            {/* Starry lavender shadow */}
+            <ellipse cx="100" cy="164" rx="64" ry="11" fill="#564270" opacity="0.18" />
+            {/* Rounded square dark-cocoa midnight waffle */}
+            <rect x="44" y="58" width="112" height="102" rx="22" fill="#6D5783" stroke={STROKE} strokeWidth="4.4" />
+            {/* Cozy waffle pockets grid */}
+            <g fill="#534069" opacity="0.82">
+              <rect x="58" y="72" width="18" height="16" rx="4" />
+              <rect x="91" y="72" width="18" height="16" rx="4" />
+              <rect x="124" y="72" width="18" height="16" rx="4" />
+              <rect x="58" y="132" width="18" height="16" rx="4" />
+              <rect x="91" y="132" width="18" height="16" rx="4" />
+              <rect x="124" y="132" width="18" height="16" rx="4" />
+            </g>
+            {/* Cream crescent moon pat on top center */}
+            <path
+              d="M100 42 C87 42 78 51 78 62 C78 72 88 79 100 79 C91 74 88 64 93 55 C95 50 100 46 108 45 C106 43 103 42 100 42 Z"
+              fill="#F8E7C4"
+              stroke={STROKE}
+              strokeWidth="3.2"
+              strokeLinejoin="round"
+            />
+            {/* Floating golden sugar stars */}
+            <path d="M128 46 L131 53 L138 56 L131 59 L128 66 L125 59 L118 56 L125 53 Z" fill="#F2C87B" stroke={STROKE} strokeWidth="2" strokeLinejoin="round" />
+            <circle cx="64" cy="54" r="3.6" fill="#F2C87B" stroke={STROKE} strokeWidth="1.8" />
+            <circle cx="144" cy="96" r="2.6" fill="#FFFBF2" opacity="0.88" />
+            <circle cx="56" cy="108" r="2.4" fill="#FFFBF2" opacity="0.82" />
+            {/* Tiny warm face band for high readability */}
+            <rect x="60" y="96" width="80" height="32" rx="14" fill="#8C74A3" opacity="0.92" />
+            <CuteFace
+              cx={100}
+              cy={110}
+              eyeGap={19}
+              eyeRadius={4.8}
+              cheekOpacity={0.95}
+              blink={blink}
+              mood="cheeky"
               bites={bites}
             />
           </g>

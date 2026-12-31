@@ -1,27 +1,40 @@
 import { useEffect, useState } from 'react';
-import { BookOpen } from 'lucide-react';
-import { DESSERTS, type DessertId, type QuizMode } from '../data/quizData';
+import { BookOpen, Sparkles } from 'lucide-react';
+import { DESSERTS, type Dessert, type DessertId, type QuizMode } from '../data/quizData';
 import { bakeryAudio } from '../utils/bakeryAudio';
-import { loadUnlockedStickers } from '../utils/stickerBook';
+import { countRegularUnlocked, loadUnlockedStickers, type HatId } from '../utils/stickerBook';
 import { ChefKittyStamp } from './ChefKittyStamp';
 import { DessertArt } from './DessertArt';
 import { DisplayCaseModal } from './DisplayCaseModal';
+import { FortuneCookieModal } from './FortuneCookieModal';
 import { SprinklesBackground } from './SprinklesBackground';
 
 interface WelcomeScreenProps {
   mode: QuizMode;
+  challengerDessert?: Dessert | null;
+  selectedHat: HatId;
+  onHatChange: (hat: HatId) => void;
   onModeChange: (mode: QuizMode) => void;
   onStart: () => void;
 }
 
-const MASCOT_ROTATION: DessertId[] = [1, 7, 3, 4, 12, 9];
+const MASCOT_ROTATION: DessertId[] = [1, 7, 13, 3, 14, 4, 15, 12, 16, 9];
 
-export function WelcomeScreen({ mode, onModeChange, onStart }: WelcomeScreenProps) {
+export function WelcomeScreen({
+  mode,
+  challengerDessert = null,
+  selectedHat,
+  onHatChange,
+  onModeChange,
+  onStart,
+}: WelcomeScreenProps) {
   const [mascotIndex, setMascotIndex] = useState(0);
   const [showStickers, setShowStickers] = useState(false);
+  const [showFortune, setShowFortune] = useState(false);
   const [hasDodged, setHasDodged] = useState(false);
   const [isDodging, setIsDodging] = useState(false);
   const unlockedIds = loadUnlockedStickers();
+  const regularCount = countRegularUnlocked(unlockedIds);
   const mascotId = MASCOT_ROTATION[mascotIndex];
   const mascotDessert = DESSERTS[mascotId];
   const isChaotic = mode === 'chaotic';
@@ -89,6 +102,16 @@ export function WelcomeScreen({ mode, onModeChange, onStart }: WelcomeScreenProp
           </div>
         )}
 
+        {/* Challenge link banner when opened via ?from=<slug> */}
+        {challengerDessert && (
+          <div className="animate-speech-pop mb-4 flex max-w-md items-center gap-3 rounded-3xl border-[2.5px] border-[#4A2F27] bg-[#FFFBF2] px-4 py-2.5 text-left shadow-bakery-sm">
+            <DessertArt id={challengerDessert.id} size={46} className="h-11 w-11 shrink-0" />
+            <p className="font-display text-sm sm:text-base font-bold leading-snug text-[#4A2F27]">
+              A <span className="text-[#9B5E2A]">{challengerDessert.name}</span> challenged you — find out which dessert you are!
+            </p>
+          </div>
+        )}
+
         {/* Title */}
         <h1
           className={`font-display text-[clamp(2.4rem,7vw,3.85rem)] font-bold leading-[1.06] tracking-tight text-[#4A2F27] transition-transform duration-300 ${
@@ -101,15 +124,15 @@ export function WelcomeScreen({ mode, onModeChange, onStart }: WelcomeScreenProp
         {/* Friendly short intro */}
         <p className="mt-4 max-w-md text-[17px] sm:text-lg font-semibold leading-relaxed text-[#6C4B40]">
           {isChaotic
-            ? 'Fifteen extra-silly, slightly unhinged questions involving ducks, raccoons, and singing toasters.'
-            : 'A silly, cozy 15-question personality quiz to find out which sweet treat matches your whole vibe.'}
+            ? 'Sixteen extra-silly, slightly unhinged questions involving ducks, raccoons, and singing toasters.'
+            : 'A silly, cozy 16-question personality quiz to find out which sweet treat matches your whole vibe.'}
         </p>
 
         {/* Quiet unboxed metadata */}
         <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-base font-semibold text-[#6C4B40]/90">
-          <span>15 quick questions</span>
+          <span>16 quick questions</span>
           <span aria-hidden="true">·</span>
-          <span>12 desserts</span>
+          <span>16 desserts + 1 secret</span>
           <span aria-hidden="true">·</span>
           <span>About 3 minutes</span>
         </div>
@@ -186,9 +209,21 @@ export function WelcomeScreen({ mode, onModeChange, onStart }: WelcomeScreenProp
           )}
         </div>
 
-        {/* Returning visitor sticker book shortcut */}
-        {unlockedIds.length > 0 && (
-          <div className="mt-4">
+        {/* Daily fortune cookie & returning sticker book shortcuts */}
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              setShowFortune(true);
+              bakeryAudio.playPop();
+            }}
+            className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#4A2F27] bg-[#F8E7C4] px-4 py-1.5 font-display text-base font-bold text-[#4A2F27] hover:bg-[#FBF0D9] shadow-bakery-sm"
+          >
+            <Sparkles className="h-4 w-4 stroke-[2.5] text-[#9B5E2A]" aria-hidden="true" />
+            <span>Crack a cookie</span>
+          </button>
+
+          {unlockedIds.length > 0 && (
             <button
               type="button"
               onClick={() => {
@@ -198,10 +233,10 @@ export function WelcomeScreen({ mode, onModeChange, onStart }: WelcomeScreenProp
               className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#4A2F27]/45 bg-[#FFFBF2] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:border-[#4A2F27] hover:bg-[#C7D6B0] tabular-nums"
             >
               <BookOpen className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
-              <span>Sticker book ({unlockedIds.length}/12)</span>
+              <span>Sticker book ({regularCount}/16)</span>
             </button>
-          </div>
-        )}
+          )}
+        </div>
 
         {/* Gentle interaction hint */}
         <p className="mt-5 text-base font-medium text-[#6C4B40]/85">
@@ -210,7 +245,7 @@ export function WelcomeScreen({ mode, onModeChange, onStart }: WelcomeScreenProp
             : `Psst: tap the ${mascotDessert.name.toLowerCase()} to meet more friends.`}
         </p>
 
-        <ChefKittyStamp chaotic={isChaotic} />
+        <ChefKittyStamp chaotic={isChaotic} hat={selectedHat} />
       </main>
 
       {showStickers && (
@@ -218,9 +253,13 @@ export function WelcomeScreen({ mode, onModeChange, onStart }: WelcomeScreenProp
           currentDessertId={unlockedIds[unlockedIds.length - 1] ?? 1}
           unlockedIds={unlockedIds}
           initialTab="stickers"
+          selectedHat={selectedHat}
+          onHatChange={onHatChange}
           onClose={() => setShowStickers(false)}
         />
       )}
+
+      {showFortune && <FortuneCookieModal onClose={() => setShowFortune(false)} />}
     </div>
   );
 }

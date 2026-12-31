@@ -53,7 +53,7 @@ export function BakingTrayProgress({ total, filled, chaotic = false }: BakingTra
         }`}
       >
         <div
-          className={`grid grid-cols-15 gap-0.5 sm:gap-1.5 rounded-xl border-2 px-1 py-1.5 sm:px-2 sm:py-2 place-items-center ${
+          className={`grid grid-cols-[repeat(16,minmax(0,1fr))] gap-0.5 sm:gap-1 rounded-xl border-2 px-1 py-1.5 sm:px-2 sm:py-2 place-items-center ${
             chaotic ? 'bg-[#FFF7EA] border-[#C89477]' : 'bg-[#FFFBF2] border-[#C8B08E]'
           }`}
         >
@@ -66,7 +66,7 @@ export function BakingTrayProgress({ total, filled, chaotic = false }: BakingTra
             return (
               <div
                 key={idx}
-                className={`relative flex h-4.5 w-4.5 sm:h-6 sm:w-6 items-center justify-center rounded-full border border-dashed sm:border-2 ${
+                className={`relative flex h-4 w-4 sm:h-5.5 sm:w-5.5 items-center justify-center rounded-full border border-dashed sm:border-2 ${
                   chaotic ? 'border-[#D6A58C]' : 'border-[#D6BE9C]'
                 }`}
               >
@@ -76,12 +76,12 @@ export function BakingTrayProgress({ total, filled, chaotic = false }: BakingTra
                     onClick={() => handleCookieSquish(idx)}
                     aria-label={`Squish cookie ${idx + 1}`}
                     style={chaotic ? { transform: `rotate(${tiltDeg}deg)` } : undefined}
-                    className="flex h-4.5 w-4.5 sm:h-6 sm:w-6 cursor-pointer items-center justify-center rounded-full focus-visible:outline-offset-2"
+                    className="flex h-4 w-4 sm:h-5.5 sm:w-5.5 cursor-pointer items-center justify-center rounded-full focus-visible:outline-offset-2"
                   >
                     <svg
                       key={squishKey}
                       viewBox="0 0 28 28"
-                      className={`h-4 w-4 sm:h-5.5 sm:w-5.5 transition-transform hover:scale-115 ${
+                      className={`h-3.5 w-3.5 sm:h-5 sm:w-5 transition-transform hover:scale-115 ${
                         squishKey > 0
                           ? chaotic
                             ? 'animate-chaos-spin'

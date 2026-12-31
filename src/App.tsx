@@ -11,10 +11,12 @@ import { ResultScreen } from './components/ResultScreen';
 import { SprinklesBackground } from './components/SprinklesBackground';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { bakeryAudio } from './utils/bakeryAudio';
+import { loadSelectedHat, type HatId } from './utils/stickerBook';
 import {
   CHAOTIC_QUESTIONS,
   QUIZ_QUESTIONS,
   calculateDessertResult,
+  getDessertBySlug,
   shuffleOptions,
   type Dessert,
   type DessertId,
@@ -44,6 +46,15 @@ export default function App() {
   );
   const [result, setResult] = useState<Dessert | null>(null);
   const [soundOn, setSoundOn] = useState(false);
+  const [selectedHat, setSelectedHat] = useState<HatId>(() => loadSelectedHat());
+  const [challengerDessert] = useState<Dessert | null>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      return getDessertBySlug(params.get('from'));
+    } catch {
+      return null;
+    }
+  });
 
   useEffect(() => {
     bakeryAudio.setMode(mode);
@@ -85,7 +96,7 @@ export default function App() {
       setCurrentIndex((prev) => prev + 1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      setResult(calculateDessertResult(answersRef.current, questions));
+      setResult(calculateDessertResult(answersRef.current, questions, mode));
       setScreen('baking');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -148,6 +159,9 @@ export default function App() {
       {screen === 'welcome' && (
         <WelcomeScreen
           mode={mode}
+          challengerDessert={challengerDessert}
+          selectedHat={selectedHat}
+          onHatChange={setSelectedHat}
           onModeChange={setMode}
           onStart={startFreshQuiz}
         />
@@ -176,6 +190,9 @@ export default function App() {
         <ResultScreen
           dessert={result}
           mode={mode}
+          challengerDessert={challengerDessert}
+          selectedHat={selectedHat}
+          onHatChange={setSelectedHat}
           onRestart={startFreshQuiz}
           onHome={handleHome}
         />

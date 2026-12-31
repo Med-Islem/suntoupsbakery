@@ -17,24 +17,35 @@ import { DESSERT_CARD_THEMES } from '../data/dessertThemes';
 import { DESSERTS, type Dessert, type DessertId, type QuizMode } from '../data/quizData';
 import { bakeryAudio } from '../utils/bakeryAudio';
 import {
-  SHARE_SITE_LINK,
+  buildChallengeUrl,
   buildReceiptCardPngBlob,
   buildResultCardPngBlob,
   downloadReceiptCardPng,
   downloadResultCardPng,
 } from '../utils/exportResultCard';
-import { unlockSticker } from '../utils/stickerBook';
+import { countRegularUnlocked, unlockSticker, type HatId } from '../utils/stickerBook';
 import { CardPatternLayer, CornerMotif } from './CardThemeDecor';
 import { ChefKittyStamp } from './ChefKittyStamp';
 import { ConfettiBurst } from './ConfettiBurst';
 import { DESSERT_CRUMB_COLORS, DessertArt, type TossedSprinkle } from './DessertArt';
 import { DisplayCaseModal } from './DisplayCaseModal';
 import { FriendCompareCard } from './FriendCompareCard';
+import {
+  DRINK_OPTIONS,
+  TOPPING_OPTIONS,
+  DrinkArt,
+  ToppingArt,
+  type DrinkId,
+  type ToppingId,
+} from './PairingArt';
 import { ReceiptCardView } from './ReceiptCardView';
 
 interface ResultScreenProps {
   dessert: Dessert;
   mode: QuizMode;
+  challengerDessert?: Dessert | null;
+  selectedHat: HatId;
+  onHatChange: (hat: HatId) => void;
   onRestart: () => void;
   onHome: () => void;
 }
@@ -48,7 +59,15 @@ const CRUMB_VECTORS = [
   { x: '-6px', s: 5 },
 ];
 
-export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenProps) {
+export function ResultScreen({
+  dessert,
+  mode,
+  challengerDessert = null,
+  selectedHat,
+  onHatChange,
+  onRestart,
+  onHome,
+}: ResultScreenProps) {
   const [playerName, setPlayerName] = useState('');
   const [copied, setCopied] = useState(false);
   const [savedCard, setSavedCard] = useState(false);
@@ -59,6 +78,8 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
   const [bites, setBites] = useState(0);
   const [crumbBurstKey, setCrumbBurstKey] = useState(0);
   const [tossedSprinkles, setTossedSprinkles] = useState<TossedSprinkle[]>([]);
+  const [selectedDrink, setSelectedDrink] = useState<DrinkId>('none');
+  const [selectedToppings, setSelectedToppings] = useState<ToppingId[]>([]);
   const [modalTab, setModalTab] = useState<'display' | 'stickers' | null>(null);
   const [cardStyle, setCardStyle] = useState<'postcard' | 'receipt'>('postcard');
   const [unlockedIds, setUnlockedIds] = useState<DessertId[]>([]);
@@ -85,6 +106,15 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
   const rival = DESSERTS[dessert.rivalId];
   const crumbPalette = DESSERT_CRUMB_COLORS[dessert.id];
   const theme = DESSERT_CARD_THEMES[dessert.id];
+  const regularCount = countRegularUnlocked(unlockedIds);
+  const challengeUrl = buildChallengeUrl(dessert);
+
+  const toggleTopping = (id: ToppingId) => {
+    setSelectedToppings((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+    bakeryAudio.playPop();
+  };
 
   const ribbonLabel = cleanName
     ? mode === 'chaotic'
@@ -142,12 +172,16 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
             mode,
             playerName: cleanName,
             bites,
+            hat: selectedHat,
             dessertSvgEl: dessertSvgRef.current,
           })
         : await downloadResultCardPng({
             dessert,
             mode,
             playerName: cleanName,
+            drink: selectedDrink,
+            toppings: selectedToppings,
+            hat: selectedHat,
             dessertSvgEl: dessertSvgRef.current,
             friendSvgEl: friendSvgRef.current,
             rivalSvgEl: rivalSvgRef.current,
@@ -167,13 +201,11 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
     return [
       `${lead}${mode === 'chaotic' ? ' (Chaotic mode)' : ''}`,
       dessert.summary,
-      `Fluffiness: ${dessert.fluffiness}% · Chaos level: ${dessert.chaosLabel}`,
-      `Best time to eat me: ${dessert.bestTimeToEat}`,
+      `Sweetness ${dessert.stats.sweetness}% · Spice ${dessert.stats.spice}% · Fluff ${dessert.stats.fluff}% · Chaos ${dessert.stats.chaos}%`,
+      `Order: ${dessert.order.drink} | Vibe: ${dessert.order.songVibe} | Red flag: ${dessert.order.redFlag}`,
       `Superpower: ${dessert.superpower}`,
-      `Weakness: ${dessert.weakness}`,
-      `Best dessert friend: ${bestFriend.name}`,
-      `Bakery rival: ${rival.name}`,
-      `Take the quiz at Suntoup’s Bakery: ${SHARE_SITE_LINK}`,
+      `Best dessert friend: ${bestFriend.name} · Rival: ${rival.name}`,
+      `Take the quiz & compare with me: ${challengeUrl}`,
     ].join('\n');
   };
 
@@ -193,12 +225,16 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
                 mode,
                 playerName: cleanName,
                 bites,
+                hat: selectedHat,
                 dessertSvgEl: dessertSvgRef.current,
               })
             : await buildResultCardPngBlob({
                 dessert,
                 mode,
                 playerName: cleanName,
+                drink: selectedDrink,
+                toppings: selectedToppings,
+                hat: selectedHat,
                 dessertSvgEl: dessertSvgRef.current,
                 friendSvgEl: friendSvgRef.current,
                 rivalSvgEl: rivalSvgRef.current,
@@ -218,14 +254,14 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
           await navigator.share({
             title: 'Suntoup’s Bakery · Which Dessert Are You?',
             text: shortLead,
-            url: SHARE_SITE_LINK,
+            url: challengeUrl,
             files: [file],
           });
         } else {
           await navigator.share({
             title: 'Suntoup’s Bakery · Which Dessert Are You?',
             text: shortLead,
-            url: SHARE_SITE_LINK,
+            url: challengeUrl,
           });
         }
         setSharedStatus('shared');
@@ -382,6 +418,7 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
               mode={mode}
               playerName={cleanName}
               bites={bites}
+              hat={selectedHat}
               tossedSprinkles={tossedSprinkles}
               svgRef={dessertSvgRef}
               onBounce={() => {
@@ -510,6 +547,31 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
 
               <ConfettiBurst />
 
+              {/* Selected Café Drink beside the doily */}
+              {selectedDrink !== 'none' && (
+                <div className="animate-speech-pop pointer-events-none absolute -right-4 sm:-right-8 bottom-3 z-20 drop-shadow-[0_6px_10px_rgba(74,47,39,0.16)]">
+                  <DrinkArt id={selectedDrink} size={64} />
+                </div>
+              )}
+
+              {/* Selected Extra Toppings tucked around the doily */}
+              {selectedToppings.map((tid, idx) => {
+                const posClasses = [
+                  '-left-4 sm:-left-7 top-4 -rotate-12',
+                  '-left-6 sm:-left-9 bottom-8 rotate-6',
+                  '-right-2 sm:-right-6 top-4 rotate-12',
+                  'left-4 -bottom-2 -rotate-6',
+                ];
+                return (
+                  <div
+                    key={tid}
+                    className={`animate-speech-pop pointer-events-none absolute z-20 drop-shadow-[0_4px_8px_rgba(74,47,39,0.14)] ${posClasses[idx % posClasses.length]}`}
+                  >
+                    <ToppingArt id={tid} size={46} />
+                  </div>
+                );
+              })}
+
               {/* Falling crumbs when bitten */}
               {crumbBurstKey > 0 && (
                 <div
@@ -558,7 +620,7 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
             </div>
 
             {/* Playful Sprinkle & Bite easter egg buttons */}
-            <div className="mb-5 flex flex-wrap items-center justify-center gap-2.5">
+            <div className="mb-3 flex flex-wrap items-center justify-center gap-2.5">
               <button
                 type="button"
                 onClick={handleTossSprinkles}
@@ -585,6 +647,58 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
                 <Sparkles className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
                 <span>Mood boost</span>
               </button>
+            </div>
+
+            {/* Drink & Topping Pairing Bar (renders live & onto exported Postcard PNG!) */}
+            <div className="mx-auto mb-5 max-w-lg rounded-2xl border-2 border-[#4A2F27]/18 bg-[#FFFBF2]/90 px-3.5 py-2.5 text-center shadow-bakery-sm">
+              <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[#6C4B40]">
+                Pair a drink &amp; extra toppings
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                {DRINK_OPTIONS.map((opt) => {
+                  const active = selectedDrink === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedDrink(opt.id);
+                        bakeryAudio.playPop();
+                      }}
+                      aria-pressed={active}
+                      className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors ${
+                        active
+                          ? 'border-[#4A2F27] bg-[#F8E7C4] text-[#4A2F27]'
+                          : 'border-[#4A2F27]/20 bg-[#FFFBF2] text-[#6C4B40] hover:border-[#4A2F27]/60'
+                      }`}
+                    >
+                      {opt.id !== 'none' && <DrinkArt id={opt.id} size={18} />}
+                      <span>{opt.shortLabel}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5">
+                {TOPPING_OPTIONS.map((opt) => {
+                  const active = selectedToppings.includes(opt.id);
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => toggleTopping(opt.id)}
+                      aria-pressed={active}
+                      className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors ${
+                        active
+                          ? 'border-[#4A2F27] bg-[#DCE7CB] text-[#4A2F27]'
+                          : 'border-[#4A2F27]/20 bg-[#FFFBF2] text-[#6C4B40] hover:border-[#4A2F27]/60'
+                      }`}
+                    >
+                      <ToppingArt id={opt.id} size={18} />
+                      <span>{opt.shortLabel}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Dessert name & cute cream title pill */}
@@ -638,6 +752,32 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
               </div>
             </div>
 
+            {/* 4-Stat Personality Mini Meter */}
+            <div className="mt-3.5 grid grid-cols-2 gap-x-5 gap-y-3 rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-4 text-left shadow-bakery-sm">
+              {[
+                { label: 'Sweetness', value: dessert.stats.sweetness, color: '#E68A7B' },
+                { label: 'Spice', value: dessert.stats.spice, color: '#D99A5B' },
+                { label: 'Fluff', value: dessert.stats.fluff, color: '#9EB37E' },
+                { label: 'Chaos', value: dessert.stats.chaos, color: '#8B79A8' },
+              ].map((stat) => (
+                <div key={stat.label}>
+                  <div className="flex items-center justify-between text-sm font-bold">
+                    <span className="font-display text-[#4A2F27]">{stat.label}</span>
+                    <span className="text-[#6C4B40] tabular-nums">{stat.value}%</span>
+                  </div>
+                  <div
+                    className="mt-1 h-2.5 w-full overflow-hidden rounded-full border border-[#4A2F27]/20"
+                    style={{ backgroundColor: theme.cardBg }}
+                  >
+                    <div
+                      className="h-full rounded-full transition-all duration-300"
+                      style={{ width: `${stat.value}%`, backgroundColor: stat.color }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
             {/* Superpower & Weakness */}
             <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-left">
               <div
@@ -670,6 +810,28 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
                 <p className="mt-1.5 text-base font-semibold leading-relaxed text-[#4A2F27]">
                   {dessert.weakness}
                 </p>
+              </div>
+            </div>
+
+            {/* Official Bakery Order */}
+            <div className="mt-3.5 rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-4 sm:p-5 text-left shadow-bakery-sm">
+              <h2 className="mb-2.5 font-display text-base font-bold uppercase tracking-wider text-[#6C4B40]">
+                Official Bakery Order
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {[
+                  { label: 'Café Drink', value: dessert.order.drink },
+                  { label: 'Comfort Song Vibe', value: dessert.order.songVibe },
+                  { label: 'Ideal Weather', value: dessert.order.weather },
+                  { label: 'Red Flag', value: dessert.order.redFlag },
+                ].map((item) => (
+                  <div key={item.label}>
+                    <p className="font-display text-xs font-bold uppercase tracking-wider" style={{ color: theme.titleColor }}>
+                      {item.label}
+                    </p>
+                    <p className="text-base font-bold text-[#4A2F27]">{item.value}</p>
+                  </div>
+                ))}
               </div>
             </div>
 
@@ -790,7 +952,12 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
         </div>
 
         {/* Compare with a friend panel */}
-        <FriendCompareCard myDessertId={dessert.id} />
+        <FriendCompareCard
+          myDessertId={dessert.id}
+          unlockedIds={unlockedIds}
+          initialFriendId={challengerDessert?.id}
+          hat={selectedHat}
+        />
 
         {/* Display case, Sticker book & home links */}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3.5">
@@ -803,7 +970,7 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
             className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#4A2F27] bg-[#C7D6B0] px-4 py-2 text-base font-bold text-[#4A2F27] hover:bg-[#D5E1C2] shadow-bakery-sm tabular-nums"
           >
             <BookOpen className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
-            <span>Sticker book ({unlockedIds.length}/12)</span>
+            <span>Sticker book ({regularCount}/16)</span>
           </button>
 
           <button
@@ -815,7 +982,7 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
             className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#4A2F27]/40 bg-[#FFFBF2] px-4 py-2 text-base font-bold text-[#4A2F27] hover:border-[#4A2F27] hover:bg-[#F8E7C4]"
           >
             <LayoutGrid className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
-            <span>See all 12 desserts</span>
+            <span>See all 16 desserts</span>
           </button>
 
           <button
@@ -827,7 +994,7 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
           </button>
         </div>
 
-        <ChefKittyStamp chaotic={isChaotic} />
+        <ChefKittyStamp chaotic={isChaotic} hat={selectedHat} />
       </main>
 
       {modalTab !== null && (
@@ -835,6 +1002,8 @@ export function ResultScreen({ dessert, mode, onRestart, onHome }: ResultScreenP
           currentDessertId={dessert.id}
           unlockedIds={unlockedIds}
           initialTab={modalTab}
+          selectedHat={selectedHat}
+          onHatChange={onHatChange}
           onClose={() => setModalTab(null)}
         />
       )}

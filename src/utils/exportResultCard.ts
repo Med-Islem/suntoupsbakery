@@ -1,7 +1,14 @@
 import QRCode from 'qrcode';
-import { RECEIPT_EXTRAS } from '../data/bakeryExtras';
+import { RECEIPT_EXTRAS, getFriendVerdict } from '../data/bakeryExtras';
 import { DESSERT_CARD_THEMES, type CornerMotifKind, type DessertCardTheme } from '../data/dessertThemes';
-import { DESSERTS, type Dessert, type QuizMode } from '../data/quizData';
+import { DESSERTS, getDessertSlug, type Dessert, type QuizMode } from '../data/quizData';
+import {
+  DRINK_SVG_MARKUP,
+  TOPPING_SVG_MARKUP,
+  type DrinkId,
+  type ToppingId,
+} from '../components/PairingArt';
+import type { HatId } from './stickerBook';
 
 /**
  * Live public domain stamped subtly onto downloaded Postcard & Bakery Receipt PNGs.
@@ -9,59 +16,89 @@ import { DESSERTS, type Dessert, type QuizMode } from '../data/quizData';
 export const SHARE_SITE_URL = 'suntoupsbakery.netlify.app';
 export const SHARE_SITE_LINK = 'https://suntoupsbakery.netlify.app';
 
-const SUNTOUP_SEAL_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 88 88" fill="none">
-  <rect x="8" y="68" width="12" height="7" rx="3.5" fill="#D99A5B" stroke="#4A2F27" stroke-width="2.8"/>
-  <rect x="68" y="68" width="12" height="7" rx="3.5" fill="#D99A5B" stroke="#4A2F27" stroke-width="2.8"/>
-  <rect x="18" y="65" width="52" height="13" rx="5" fill="#E9C393" stroke="#4A2F27" stroke-width="3"/>
-  <path d="M66 64 C77 62 79 49 71 46 C67 45 66 50 69 52" stroke="#4A2F27" stroke-width="6.5" stroke-linecap="round"/>
-  <path d="M66 64 C77 62 79 49 71 46 C67 45 66 50 69 52" stroke="#F3B77B" stroke-width="3.2" stroke-linecap="round"/>
-  <path d="M24 41 L20 22 Q20 19 24 21 L36 31 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2" stroke-linejoin="round"/>
-  <path d="M25 36 L24 26 L31 32 Z" fill="#F2B8A8"/>
-  <path d="M64 41 L68 22 Q68 19 64 21 L52 31 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2" stroke-linejoin="round"/>
-  <path d="M63 36 L64 26 L57 32 Z" fill="#F2B8A8"/>
-  <path d="M20 54 C20 35 30 28 44 28 C58 28 68 35 68 54 C68 65 62 69 44 69 C26 69 20 65 20 54 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2"/>
-  <ellipse cx="44" cy="57" rx="14" ry="8.5" fill="#FFFBF2"/>
-  <path d="M39 30 V35 M44 29 V36 M49 30 V35" stroke="#D98B4E" stroke-width="2.6" stroke-linecap="round"/>
-  <path d="M31 28 C26 24 27 16 34 15 C36 9 43 8 44 12 C45 8 52 9 54 15 C61 16 62 24 57 28 Z" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.8" stroke-linejoin="round"/>
-  <rect x="33" y="25" width="22" height="6" rx="3" fill="#F8E7C4" stroke="#4A2F27" stroke-width="2.6"/>
-  <ellipse cx="27" cy="54" rx="5.2" ry="3.2" fill="#F2B8A8" opacity="0.9"/>
-  <ellipse cx="61" cy="54" rx="5.2" ry="3.2" fill="#F2B8A8" opacity="0.9"/>
-  <circle cx="34" cy="48" r="3.4" fill="#4A2F27"/><circle cx="32.9" cy="46.9" r="1.2" fill="#FFFBF2"/>
-  <circle cx="54" cy="48" r="3.4" fill="#4A2F27"/><circle cx="52.9" cy="46.9" r="1.2" fill="#FFFBF2"/>
-  <path d="M42.2 53 L45.8 53 L44 55.2 Z" fill="#E68A7B" stroke="#4A2F27" stroke-width="1.2" stroke-linejoin="round"/>
-  <path d="M39.5 57.5 Q42 60.5 44 57.5 Q46 60.5 48.5 57.5" fill="none" stroke="#4A2F27" stroke-width="2.1" stroke-linecap="round"/>
-  <ellipse cx="32" cy="67" rx="5.5" ry="4" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.6"/>
-  <ellipse cx="56" cy="67" rx="5.5" ry="4" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.6"/>
-</svg>`;
+export function buildChallengeUrl(dessert: Dessert): string {
+  return `${SHARE_SITE_LINK}/?from=${getDessertSlug(dessert.id)}`;
+}
 
-const SUNTOUP_CHAOTIC_SEAL_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 88 88" fill="none">
-  <rect x="8" y="68" width="12" height="7" rx="3.5" fill="#D99A5B" stroke="#4A2F27" stroke-width="2.8"/>
-  <rect x="68" y="68" width="12" height="7" rx="3.5" fill="#D99A5B" stroke="#4A2F27" stroke-width="2.8"/>
-  <rect x="18" y="65" width="52" height="13" rx="5" fill="#E9C393" stroke="#4A2F27" stroke-width="3"/>
-  <path d="M66 64 C77 62 79 49 71 46 C67 45 66 50 69 52" stroke="#4A2F27" stroke-width="6.5" stroke-linecap="round"/>
-  <path d="M66 64 C77 62 79 49 71 46 C67 45 66 50 69 52" stroke="#F3B77B" stroke-width="3.2" stroke-linecap="round"/>
-  <path d="M24 41 L20 22 Q20 19 24 21 L36 31 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2" stroke-linejoin="round"/>
-  <path d="M25 36 L24 26 L31 32 Z" fill="#F2B8A8"/>
-  <path d="M64 41 L68 22 Q68 19 64 21 L52 31 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2" stroke-linejoin="round"/>
-  <path d="M63 36 L64 26 L57 32 Z" fill="#F2B8A8"/>
-  <path d="M20 54 C20 35 30 28 44 28 C58 28 68 35 68 54 C68 65 62 69 44 69 C26 69 20 65 20 54 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2"/>
-  <ellipse cx="44" cy="57" rx="14" ry="8.5" fill="#FFFBF2"/>
-  <path d="M39 30 V35 M44 29 V36 M49 30 V35" stroke="#D98B4E" stroke-width="2.6" stroke-linecap="round"/>
-  <g transform="rotate(-13 44 27)">
-    <path d="M31 28 C26 24 27 16 34 15 C36 9 43 8 44 12 C45 8 52 9 54 15 C61 16 62 24 57 28 Z" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.8" stroke-linejoin="round"/>
-    <rect x="33" y="25" width="22" height="6" rx="3" fill="#F2B8A8" stroke="#4A2F27" stroke-width="2.6"/>
-  </g>
-  <path d="M66 36 C69.5 41.5 69.5 44.5 66 44.5 C62.5 44.5 62.5 41.5 66 36 Z" fill="#C7D6B0" stroke="#4A2F27" stroke-width="1.8"/>
-  <path d="M13 18 L17 24 M19 14 L20 21" stroke="#B85A43" stroke-width="2.6" stroke-linecap="round"/>
-  <ellipse cx="27" cy="54" rx="5.2" ry="3.2" fill="#F2B8A8" opacity="0.9"/>
-  <ellipse cx="61" cy="54" rx="5.2" ry="3.2" fill="#F2B8A8" opacity="0.9"/>
-  <circle cx="34" cy="48" r="5" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.4"/><circle cx="34" cy="48" r="2" fill="#4A2F27"/>
-  <circle cx="54" cy="48" r="5" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.4"/><circle cx="54" cy="48" r="2" fill="#4A2F27"/>
-  <path d="M42.2 53 L45.8 53 L44 55.2 Z" fill="#E68A7B" stroke="#4A2F27" stroke-width="1.2" stroke-linejoin="round"/>
-  <ellipse cx="44" cy="59" rx="3.2" ry="3.6" fill="#4A2F27"/>
-  <ellipse cx="32" cy="67" rx="5.5" ry="4" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.6"/>
-  <ellipse cx="56" cy="67" rx="5.5" ry="4" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.6"/>
-</svg>`;
+function getSuntoupSealSvg(chaotic: boolean, hat: HatId = 'classic'): string {
+  const isGolden = hat === 'golden';
+  const isCrown = hat === 'crown';
+
+  const hatSvg = isCrown
+    ? `<g>
+        <path d="M28 29 L29 14 L38 22 L44 10 L50 22 L59 14 L60 29 Z" fill="#E67A6F" stroke="#4A2F27" stroke-width="2.6" stroke-linejoin="round"/>
+        <circle cx="44" cy="11" r="2.6" fill="#9EB37E" stroke="#4A2F27" stroke-width="1.8"/>
+        <circle cx="38" cy="24" r="1.4" fill="#FFFBF2"/>
+        <circle cx="50" cy="24" r="1.4" fill="#FFFBF2"/>
+        <rect x="30" y="25" width="28" height="5.5" rx="2.75" fill="#F8E7C4" stroke="#4A2F27" stroke-width="2.4"/>
+      </g>`
+    : `<g>
+        <path d="M31 28 C26 24 27 16 34 15 C36 9 43 8 44 12 C45 8 52 9 54 15 C61 16 62 24 57 28 Z" fill="${isGolden ? '#F2C87B' : '#FFFBF2'}" stroke="#4A2F27" stroke-width="2.8" stroke-linejoin="round"/>
+        <rect x="33" y="25" width="22" height="6" rx="3" fill="${isGolden ? '#D99A5B' : chaotic ? '#F2B8A8' : '#F8E7C4'}" stroke="#4A2F27" stroke-width="2.6"/>
+        ${isGolden ? '<path d="M40 16 L43 13 L46 16" stroke="#FFFBF2" stroke-width="2" stroke-linecap="round"/>' : ''}
+      </g>`;
+
+  const eyesSvg = chaotic
+    ? `<circle cx="34" cy="48" r="5" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.4"/><circle cx="34" cy="48" r="2" fill="#4A2F27"/>
+       <circle cx="54" cy="48" r="5" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.4"/><circle cx="54" cy="48" r="2" fill="#4A2F27"/>`
+    : `<circle cx="34" cy="48" r="3.4" fill="#4A2F27"/><circle cx="32.9" cy="46.9" r="1.2" fill="#FFFBF2"/>
+       <circle cx="54" cy="48" r="3.4" fill="#4A2F27"/><circle cx="52.9" cy="46.9" r="1.2" fill="#FFFBF2"/>`;
+
+  const mouthSvg = chaotic
+    ? `<ellipse cx="44" cy="59" rx="3.2" ry="3.6" fill="#4A2F27"/>`
+    : `<path d="M39.5 57.5 Q42 60.5 44 57.5 Q46 60.5 48.5 57.5" fill="none" stroke="#4A2F27" stroke-width="2.1" stroke-linecap="round"/>`;
+
+  const chaosDecor = chaotic
+    ? `<path d="M66 36 C69.5 41.5 69.5 44.5 66 44.5 C62.5 44.5 62.5 41.5 66 36 Z" fill="#C7D6B0" stroke="#4A2F27" stroke-width="1.8"/>
+       <path d="M13 18 L17 24 M19 14 L20 21" stroke="#B85A43" stroke-width="2.6" stroke-linecap="round"/>`
+    : '';
+
+  const shadesSvg =
+    hat === 'sunglasses'
+      ? `<g>
+          <rect x="26" y="42" width="14" height="10" rx="4" fill="#4A2F27" stroke="#4A2F27" stroke-width="1.5"/>
+          <rect x="48" y="42" width="14" height="10" rx="4" fill="#4A2F27" stroke="#4A2F27" stroke-width="1.5"/>
+          <line x1="40" y1="45" x2="48" y2="45" stroke="#4A2F27" stroke-width="2.6" stroke-linecap="round"/>
+          <line x1="29" y1="45" x2="34" y2="49" stroke="#FFFBF2" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>
+          <line x1="51" y1="45" x2="56" y2="49" stroke="#FFFBF2" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>
+        </g>`
+      : '';
+
+  const bowtieSvg =
+    hat === 'bowtie'
+      ? `<g>
+          <path d="M44 63 L34 58 L34 68 Z" fill="#E68A7B" stroke="#4A2F27" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M44 63 L54 58 L54 68 Z" fill="#E68A7B" stroke="#4A2F27" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="44" cy="63" r="3" fill="#FFFBF2" stroke="#4A2F27" stroke-width="1.8"/>
+        </g>`
+      : '';
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 88 88" fill="none">
+    <rect x="8" y="68" width="12" height="7" rx="3.5" fill="#D99A5B" stroke="#4A2F27" stroke-width="2.8"/>
+    <rect x="68" y="68" width="12" height="7" rx="3.5" fill="#D99A5B" stroke="#4A2F27" stroke-width="2.8"/>
+    <rect x="18" y="65" width="52" height="13" rx="5" fill="#E9C393" stroke="#4A2F27" stroke-width="3"/>
+    <path d="M66 64 C77 62 79 49 71 46 C67 45 66 50 69 52" stroke="#4A2F27" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M66 64 C77 62 79 49 71 46 C67 45 66 50 69 52" stroke="#F3B77B" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M24 41 L20 22 Q20 19 24 21 L36 31 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M25 36 L24 26 L31 32 Z" fill="#F2B8A8"/>
+    <path d="M64 41 L68 22 Q68 19 64 21 L52 31 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M63 36 L64 26 L57 32 Z" fill="#F2B8A8"/>
+    <path d="M20 54 C20 35 30 28 44 28 C58 28 68 35 68 54 C68 65 62 69 44 69 C26 69 20 65 20 54 Z" fill="#F3B77B" stroke="#4A2F27" stroke-width="3.2"/>
+    <ellipse cx="44" cy="57" rx="14" ry="8.5" fill="#FFFBF2"/>
+    <path d="M39 30 V35 M44 29 V36 M49 30 V35" stroke="#D98B4E" stroke-width="2.6" stroke-linecap="round"/>
+    <g${chaotic ? ' transform="rotate(-13 44 27)"' : ''}>${hatSvg}</g>
+    ${chaosDecor}
+    <ellipse cx="27" cy="54" rx="5.2" ry="3.2" fill="#F2B8A8" opacity="0.9"/>
+    <ellipse cx="61" cy="54" rx="5.2" ry="3.2" fill="#F2B8A8" opacity="0.9"/>
+    ${eyesSvg}
+    <path d="M42.2 53 L45.8 53 L44 55.2 Z" fill="#E68A7B" stroke="#4A2F27" stroke-width="1.2" stroke-linejoin="round"/>
+    ${mouthSvg}
+    ${shadesSvg}
+    ${bowtieSvg}
+    <ellipse cx="32" cy="67" rx="5.5" ry="4" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.6"/>
+    <ellipse cx="56" cy="67" rx="5.5" ry="4" fill="#FFFBF2" stroke="#4A2F27" stroke-width="2.6"/>
+  </svg>`;
+}
 
 function drawChaosCertifiedStamp(
   ctx: CanvasRenderingContext2D,
@@ -495,6 +532,9 @@ export interface ExportCardOptions {
   dessert: Dessert;
   mode: QuizMode;
   playerName?: string;
+  drink?: DrinkId;
+  toppings?: ToppingId[];
+  hat?: HatId;
   dessertSvgEl: SVGSVGElement | null;
   friendSvgEl?: SVGSVGElement | null;
   rivalSvgEl?: SVGSVGElement | null;
@@ -510,6 +550,9 @@ export async function buildResultCardPngBlob({
   dessert,
   mode,
   playerName = '',
+  drink = 'none',
+  toppings = [],
+  hat = 'classic',
   dessertSvgEl,
   friendSvgEl = null,
   rivalSvgEl = null,
@@ -521,15 +564,12 @@ export async function buildResultCardPngBlob({
     }
 
     const cleanName = playerName.trim().slice(0, 24);
-    // Internal layout assumes width=1080 with card at x=64..1016, y=66..(height-70).
-    // When sharing with the themed QR code, add 44px of footer room so it breathes nicely.
-    // Give equal 20px warm bakery margins around the rounded 8px border stroke (100% opaque).
     const width = 1080;
-    const height = includeQr ? 1430 : 1386;
+    const height = includeQr ? 1634 : 1586;
     const offsetX = 40;
     const offsetY = 42;
     const exportWidth = 1000;
-    const exportHeight = includeQr ? 1342 : 1298;
+    const exportHeight = includeQr ? 1548 : 1500;
 
     const canvas = document.createElement('canvas');
     canvas.width = exportWidth;
@@ -591,19 +631,23 @@ export async function buildResultCardPngBlob({
     ctx.fillText(
       mode === 'chaotic'
         ? 'Which Dessert Are You?  ·  Chaotic mode'
-        : 'Which Dessert Are You?',
+        : dessert.isSecret
+          ? 'SECRET MENU UNLOCKED'
+          : 'Which Dessert Are You?',
       width / 2,
       134
     );
 
-    // Personalized ribbon badge ("Baked for Maya!" / "Fresh from the bakery!")
+    // Personalized ribbon badge
     const ribbonText = cleanName
       ? mode === 'chaotic'
         ? `Chaotic order for ${cleanName}!`
         : `Baked for ${cleanName}!`
       : mode === 'chaotic'
         ? 'Fresh chaotic order!'
-        : 'Fresh from the bakery!';
+        : dessert.isSecret
+          ? 'Midnight Secret Order!'
+          : 'Fresh from the bakery!';
 
     ctx.font = '700 32px Fredoka, system-ui, sans-serif';
     const ribbonTextW = ctx.measureText(ribbonText).width;
@@ -649,17 +693,40 @@ export async function buildResultCardPngBlob({
     ctx.fillText(ribbonText, width / 2, ribbonY + 38, ribbonW - 44);
 
     // Scalloped cream doily medallion behind dessert
-    const doilyY = 390;
-    drawScallopedDoily(ctx, width / 2, doilyY, 138, theme.accentStroke, 20);
+    const doilyY = 374;
+    drawScallopedDoily(ctx, width / 2, doilyY, 132, theme.accentStroke, 20);
 
     // Draw hero dessert SVG
     if (dessertSvgEl) {
       try {
         const img = await loadSvgElementToImage(dessertSvgEl, 420);
-        ctx.drawImage(img, width / 2 - 140, doilyY - 140, 280, 280);
+        ctx.drawImage(img, width / 2 - 132, doilyY - 132, 264, 264);
       } catch {
         // Keep warm scalloped doily if SVG export fails
       }
+    }
+
+    // Selected Café Drink resting right beside the doily!
+    if (drink !== 'none') {
+      await drawSvgMarkup(ctx, DRINK_SVG_MARKUP[drink], width / 2 + 128, doilyY + 26, 98, 98);
+    }
+
+    // Selected Extra Toppings tucked playfully around the doily!
+    const toppingSlots = [
+      { x: width / 2 - 208, y: doilyY - 94 },
+      { x: width / 2 - 216, y: doilyY + 24 },
+      { x: width / 2 + 132, y: doilyY - 92 },
+      { x: width / 2 - 140, y: doilyY + 86 },
+    ];
+    for (let i = 0; i < toppings.length && i < toppingSlots.length; i++) {
+      await drawSvgMarkup(
+        ctx,
+        TOPPING_SVG_MARKUP[toppings[i]],
+        toppingSlots[i].x,
+        toppingSlots[i].y,
+        74,
+        74
+      );
     }
 
     // Little decorative sparkle dots around doily
@@ -677,13 +744,13 @@ export async function buildResultCardPngBlob({
     // Dessert name
     ctx.fillStyle = '#4A2F27';
     ctx.textAlign = 'center';
-    ctx.font = '700 66px Fredoka, system-ui, sans-serif';
-    ctx.fillText(dessert.name, width / 2, 598);
+    ctx.font = '700 62px Fredoka, system-ui, sans-serif';
+    ctx.fillText(dessert.name, width / 2, 570);
 
     // Cute cream title pill underneath dessert name
-    ctx.font = '600 32px Fredoka, system-ui, sans-serif';
+    ctx.font = '600 30px Fredoka, system-ui, sans-serif';
     const titleW = Math.min(width - 240, ctx.measureText(dessert.title).width + 64);
-    drawRoundedRect(ctx, (width - titleW) / 2, 616, titleW, 52, 26);
+    drawRoundedRect(ctx, (width - titleW) / 2, 588, titleW, 50, 25);
     ctx.fillStyle = '#FFFBF2';
     ctx.fill();
     ctx.lineWidth = 3.5;
@@ -691,20 +758,20 @@ export async function buildResultCardPngBlob({
     ctx.stroke();
 
     ctx.fillStyle = theme.titleColor;
-    ctx.fillText(dessert.title, width / 2, 653, titleW - 30);
+    ctx.fillText(dessert.title, width / 2, 623, titleW - 30);
 
     // Short cozy summary
     ctx.fillStyle = '#4A2F27';
-    ctx.font = '600 25px Nunito, system-ui, sans-serif';
+    ctx.font = '600 24px Nunito, system-ui, sans-serif';
     const descLines = wrapText(ctx, dessert.summary, 760);
-    descLines.slice(0, 1).forEach((ln) => ctx.fillText(ln, width / 2, 704));
+    descLines.slice(0, 1).forEach((ln) => ctx.fillText(ln, width / 2, 674));
 
     // Three cute mini Baking Report cards
     const cardGap = 18;
     const trioX = 122;
     const trioW = (width - 244 - cardGap * 2) / 3;
-    const trioY = 730;
-    const trioH = 122;
+    const trioY = 700;
+    const trioH = 114;
 
     const reportItems = [
       { label: 'Fluffiness', value: `${dessert.fluffiness}%`, bar: true },
@@ -713,7 +780,7 @@ export async function buildResultCardPngBlob({
     ];
     reportItems.forEach((item, idx) => {
       const cx = trioX + idx * (trioW + cardGap);
-      drawRoundedRect(ctx, cx, trioY, trioW, trioH, 24);
+      drawRoundedRect(ctx, cx, trioY, trioW, trioH, 22);
       ctx.fillStyle = '#FFFBF2';
       ctx.fill();
       ctx.lineWidth = 3.5;
@@ -722,18 +789,18 @@ export async function buildResultCardPngBlob({
 
       ctx.textAlign = 'center';
       ctx.fillStyle = '#6C4B40';
-      ctx.font = '700 20px Nunito, system-ui, sans-serif';
-      ctx.fillText(item.label, cx + trioW / 2, trioY + 34);
+      ctx.font = '700 19px Nunito, system-ui, sans-serif';
+      ctx.fillText(item.label, cx + trioW / 2, trioY + 32);
 
       if (item.bar) {
         ctx.fillStyle = '#4A2F27';
-        ctx.font = '700 32px Fredoka, system-ui, sans-serif';
-        ctx.fillText(item.value, cx + trioW / 2, trioY + 74);
+        ctx.font = '700 30px Fredoka, system-ui, sans-serif';
+        ctx.fillText(item.value, cx + trioW / 2, trioY + 69);
 
         const barW = trioW - 54;
         const barX = cx + 27;
-        const barY = trioY + 90;
-        drawRoundedRect(ctx, barX, barY, barW, 14, 7);
+        const barY = trioY + 84;
+        drawRoundedRect(ctx, barX, barY, barW, 13, 6.5);
         ctx.fillStyle = theme.cardBg;
         ctx.fill();
         ctx.lineWidth = 2;
@@ -741,63 +808,139 @@ export async function buildResultCardPngBlob({
         ctx.stroke();
 
         const fillW = Math.max(16, (barW * dessert.fluffiness) / 100);
-        drawRoundedRect(ctx, barX, barY, fillW, 14, 7);
+        drawRoundedRect(ctx, barX, barY, fillW, 13, 6.5);
         ctx.fillStyle = theme.barFill;
         ctx.fill();
       } else {
         ctx.fillStyle = '#4A2F27';
-        ctx.font = '700 21px Fredoka, system-ui, sans-serif';
+        ctx.font = '700 20px Fredoka, system-ui, sans-serif';
         const lines = wrapText(ctx, item.value, trioW - 30).slice(0, 2);
-        const startY = lines.length === 1 ? trioY + 78 : trioY + 67;
-        lines.forEach((ln, lIdx) => ctx.fillText(ln, cx + trioW / 2, startY + lIdx * 26));
+        const startY = lines.length === 1 ? trioY + 72 : trioY + 62;
+        lines.forEach((ln, lIdx) => ctx.fillText(ln, cx + trioW / 2, startY + lIdx * 24));
       }
+    });
+
+    // 4-Stat Personality Mini Meter (2x2 clean cream card)
+    const statY = 832;
+    const statH = 112;
+    drawRoundedRect(ctx, 122, statY, width - 244, statH, 24);
+    ctx.fillStyle = '#FFFBF2';
+    ctx.fill();
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = 'rgba(74, 47, 39, 0.22)';
+    ctx.stroke();
+
+    const statDefs: Array<{ label: string; value: number; fill: string }> = [
+      { label: 'Sweetness', value: dessert.stats.sweetness, fill: '#E68A7B' },
+      { label: 'Spice', value: dessert.stats.spice, fill: '#D99A5B' },
+      { label: 'Fluff', value: dessert.stats.fluff, fill: '#9EB37E' },
+      { label: 'Chaos', value: dessert.stats.chaos, fill: '#B87A9E' },
+    ];
+    statDefs.forEach((s, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const cellW = (width - 244 - 72) / 2;
+      const sx = 152 + col * (cellW + 14);
+      const sy = statY + 34 + row * 48;
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#4A2F27';
+      ctx.font = '700 18px Fredoka, system-ui, sans-serif';
+      ctx.fillText(s.label, sx, sy);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#6C4B40';
+      ctx.font = '700 17px Nunito, system-ui, sans-serif';
+      ctx.fillText(`${s.value}%`, sx + cellW, sy);
+
+      drawRoundedRect(ctx, sx, sy + 9, cellW, 13, 6.5);
+      ctx.fillStyle = theme.cardBg;
+      ctx.fill();
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = 'rgba(74, 47, 39, 0.2)';
+      ctx.stroke();
+
+      drawRoundedRect(ctx, sx, sy + 9, Math.max(14, (cellW * s.value) / 100), 13, 6.5);
+      ctx.fillStyle = s.fill;
+      ctx.fill();
     });
 
     // Side-by-side Superpower & Weakness cards
     const halfGap = 18;
     const halfW = (width - 244 - halfGap) / 2;
-    const swY = 874;
-    const swH = 148;
+    const swY = 962;
+    const swH = 136;
 
-    drawRoundedRect(ctx, 122, swY, halfW, swH, 26);
+    drawRoundedRect(ctx, 122, swY, halfW, swH, 24);
     ctx.fillStyle = theme.superpowerBg;
     ctx.fill();
     ctx.lineWidth = 3.5;
     ctx.strokeStyle = 'rgba(74, 47, 39, 0.22)';
     ctx.stroke();
-    drawHeart(ctx, 122 + halfW - 30, swY + 30, 8, '#FFFBF2', 'rgba(74, 47, 39, 0.45)', 2);
+    drawHeart(ctx, 122 + halfW - 30, swY + 28, 7.5, '#FFFBF2', 'rgba(74, 47, 39, 0.45)', 2);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = '#4A2F27';
-    ctx.font = '700 24px Fredoka, system-ui, sans-serif';
-    ctx.fillText('Superpower', 148, swY + 40);
-    ctx.font = '600 21px Nunito, system-ui, sans-serif';
+    ctx.font = '700 22px Fredoka, system-ui, sans-serif';
+    ctx.fillText('Superpower', 148, swY + 36);
+    ctx.font = '600 20px Nunito, system-ui, sans-serif';
     wrapText(ctx, dessert.superpower, halfW - 52)
       .slice(0, 3)
-      .forEach((ln, i) => ctx.fillText(ln, 148, swY + 74 + i * 27));
+      .forEach((ln, i) => ctx.fillText(ln, 148, swY + 67 + i * 25));
 
     const weakX = 122 + halfW + halfGap;
-    drawRoundedRect(ctx, weakX, swY, halfW, swH, 26);
+    drawRoundedRect(ctx, weakX, swY, halfW, swH, 24);
     ctx.fillStyle = theme.weaknessBg;
     ctx.fill();
     ctx.lineWidth = 3.5;
     ctx.strokeStyle = 'rgba(74, 47, 39, 0.22)';
     ctx.stroke();
-    drawHeart(ctx, weakX + halfW - 30, swY + 30, 8, '#FFFBF2', 'rgba(74, 47, 39, 0.45)', 2);
+    drawHeart(ctx, weakX + halfW - 30, swY + 28, 7.5, '#FFFBF2', 'rgba(74, 47, 39, 0.45)', 2);
 
     ctx.fillStyle = '#4A2F27';
-    ctx.font = '700 24px Fredoka, system-ui, sans-serif';
-    ctx.fillText('Weakness', weakX + 26, swY + 40);
-    ctx.font = '600 21px Nunito, system-ui, sans-serif';
+    ctx.font = '700 22px Fredoka, system-ui, sans-serif';
+    ctx.fillText('Weakness', weakX + 26, swY + 36);
+    ctx.font = '600 20px Nunito, system-ui, sans-serif';
     wrapText(ctx, dessert.weakness, halfW - 52)
       .slice(0, 3)
-      .forEach((ln, i) => ctx.fillText(ln, weakX + 26, swY + 74 + i * 27));
+      .forEach((ln, i) => ctx.fillText(ln, weakX + 26, swY + 67 + i * 25));
+
+    // Official Bakery Order strip (2x2)
+    const ordY = 1116;
+    const ordH = 112;
+    drawRoundedRect(ctx, 122, ordY, width - 244, ordH, 24);
+    ctx.fillStyle = '#FFFBF2';
+    ctx.fill();
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = 'rgba(74, 47, 39, 0.22)';
+    ctx.stroke();
+
+    const orderItems = [
+      { label: 'Café drink', value: dessert.order.drink },
+      { label: 'Song vibe', value: dessert.order.songVibe },
+      { label: 'Ideal weather', value: dessert.order.weather },
+      { label: 'Red flag', value: dessert.order.redFlag },
+    ];
+    orderItems.forEach((item, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const cellW = (width - 244 - 72) / 2;
+      const ox = 152 + col * (cellW + 14);
+      const oy = ordY + 38 + row * 46;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = theme.titleColor;
+      ctx.font = '700 15px Fredoka, system-ui, sans-serif';
+      ctx.fillText(item.label.toUpperCase(), ox, oy - 12, cellW);
+      ctx.fillStyle = '#4A2F27';
+      ctx.font = '700 18px Nunito, system-ui, sans-serif';
+      ctx.fillText(item.value, ox, oy + 10, cellW);
+    });
 
     // Cute Best Friend & Bakery Rival mini-cards with actual mini dessert art!
-    const frY = 1042;
-    const frH = 112;
+    const frY = 1246;
+    const frH = 104;
 
-    drawRoundedRect(ctx, 122, frY, halfW, frH, 26);
+    drawRoundedRect(ctx, 122, frY, halfW, frH, 24);
     ctx.fillStyle = '#FFFBF2';
     ctx.fill();
     ctx.lineWidth = 3.5;
@@ -807,20 +950,20 @@ export async function buildResultCardPngBlob({
     if (friendSvgEl) {
       try {
         const fImg = await loadSvgElementToImage(friendSvgEl, 140);
-        ctx.drawImage(fImg, 136, frY + 14, 84, 84);
+        ctx.drawImage(fImg, 136, frY + 11, 82, 82);
       } catch {
         // Text remains cleanly visible
       }
     }
     ctx.textAlign = 'left';
     ctx.fillStyle = '#6C4B40';
-    ctx.font = '700 19px Nunito, system-ui, sans-serif';
-    ctx.fillText('Best friend', friendSvgEl ? 230 : 148, frY + 46);
+    ctx.font = '700 18px Nunito, system-ui, sans-serif';
+    ctx.fillText('Best friend', friendSvgEl ? 228 : 148, frY + 42);
     ctx.fillStyle = '#4A2F27';
-    ctx.font = '700 25px Fredoka, system-ui, sans-serif';
-    ctx.fillText(friend.name, friendSvgEl ? 230 : 148, frY + 78, halfW - (friendSvgEl ? 124 : 46));
+    ctx.font = '700 24px Fredoka, system-ui, sans-serif';
+    ctx.fillText(friend.name, friendSvgEl ? 228 : 148, frY + 73, halfW - (friendSvgEl ? 120 : 46));
 
-    drawRoundedRect(ctx, weakX, frY, halfW, frH, 26);
+    drawRoundedRect(ctx, weakX, frY, halfW, frH, 24);
     ctx.fillStyle = '#FFFBF2';
     ctx.fill();
     ctx.lineWidth = 3.5;
@@ -830,17 +973,17 @@ export async function buildResultCardPngBlob({
     if (rivalSvgEl) {
       try {
         const rImg = await loadSvgElementToImage(rivalSvgEl, 140);
-        ctx.drawImage(rImg, weakX + 14, frY + 14, 84, 84);
+        ctx.drawImage(rImg, weakX + 14, frY + 11, 82, 82);
       } catch {
         // Text remains cleanly visible
       }
     }
     ctx.fillStyle = '#6C4B40';
-    ctx.font = '700 19px Nunito, system-ui, sans-serif';
-    ctx.fillText('Bakery rival', rivalSvgEl ? weakX + 108 : weakX + 26, frY + 46);
+    ctx.font = '700 18px Nunito, system-ui, sans-serif';
+    ctx.fillText('Bakery rival', rivalSvgEl ? weakX + 106 : weakX + 26, frY + 42);
     ctx.fillStyle = '#4A2F27';
-    ctx.font = '700 25px Fredoka, system-ui, sans-serif';
-    ctx.fillText(rival.name, rivalSvgEl ? weakX + 108 : weakX + 26, frY + 78, halfW - (rivalSvgEl ? 124 : 46));
+    ctx.font = '700 24px Fredoka, system-ui, sans-serif';
+    ctx.fillText(rival.name, rivalSvgEl ? weakX + 106 : weakX + 26, frY + 73, halfW - (rivalSvgEl ? 120 : 46));
 
     // Soft dashed ticket divider above Suntoup seal
     ctx.save();
@@ -848,8 +991,8 @@ export async function buildResultCardPngBlob({
     ctx.setLineDash([8, 8]);
     ctx.lineWidth = 2.5;
     ctx.strokeStyle = 'rgba(74, 47, 39, 0.22)';
-    ctx.moveTo(156, 1178);
-    ctx.lineTo(width - 156, 1178);
+    ctx.moveTo(156, 1374);
+    ctx.lineTo(width - 156, 1374);
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.restore();
@@ -864,22 +1007,16 @@ export async function buildResultCardPngBlob({
       : '© 2026 M&M · Baked with Suntoup';
     ctx.font = '700 22px Fredoka, system-ui, sans-serif';
     const stampTextW = ctx.measureText(stampText).width;
+    const sealMarkup = getSuntoupSealSvg(isChaotic, hat);
 
     if (includeQr) {
       // Split footer: Suntoup seal + site URL on left, dessert-themed scannable QR stamp on right
       const iconSize = 50;
       const iconGap = 12;
       const leftX = 184;
-      const stampIconY = 1212;
+      const stampIconY = 1408;
 
-      await drawSvgMarkup(
-        ctx,
-        isChaotic ? SUNTOUP_CHAOTIC_SEAL_SVG : SUNTOUP_SEAL_SVG,
-        leftX,
-        stampIconY,
-        iconSize,
-        iconSize
-      );
+      await drawSvgMarkup(ctx, sealMarkup, leftX, stampIconY, iconSize, iconSize);
 
       ctx.textAlign = 'left';
       ctx.fillStyle = '#4A2F27';
@@ -898,22 +1035,22 @@ export async function buildResultCardPngBlob({
       ctx.setLineDash([6, 7]);
       ctx.lineWidth = 2.5;
       ctx.strokeStyle = theme.accentStroke;
-      ctx.moveTo(732, 1202);
-      ctx.lineTo(732, 1310);
+      ctx.moveTo(732, 1398);
+      ctx.lineTo(732, 1506);
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.restore();
 
-      // Dessert-themed rounded QR badge on the right (high-contrast theme ink on cream)
+      // Dessert-themed rounded QR badge pointing to challenge link (?from=<slug>)
       const qrBoxSize = 98;
       const qrBoxX = 782;
-      const qrBoxY = 1196;
+      const qrBoxY = 1392;
       const qrSize = 84;
       const qrX = qrBoxX + (qrBoxSize - qrSize) / 2;
       const qrY = qrBoxY + (qrBoxSize - qrSize) / 2;
 
       try {
-        const qrDataUrl = await QRCode.toDataURL(SHARE_SITE_LINK, {
+        const qrDataUrl = await QRCode.toDataURL(buildChallengeUrl(dessert), {
           width: 240,
           margin: 1,
           color: {
@@ -955,16 +1092,9 @@ export async function buildResultCardPngBlob({
       const iconSize = 48;
       const iconGap = 12;
       const stampStartX = (width - (iconSize + iconGap + stampTextW)) / 2;
-      const stampIconY = SHARE_SITE_URL ? 1192 : 1206;
+      const stampIconY = SHARE_SITE_URL ? 1394 : 1408;
 
-      await drawSvgMarkup(
-        ctx,
-        isChaotic ? SUNTOUP_CHAOTIC_SEAL_SVG : SUNTOUP_SEAL_SVG,
-        stampStartX,
-        stampIconY,
-        iconSize,
-        iconSize
-      );
+      await drawSvgMarkup(ctx, sealMarkup, stampStartX, stampIconY, iconSize, iconSize);
 
       ctx.textAlign = 'left';
       ctx.fillStyle = '#4A2F27';
@@ -1007,6 +1137,7 @@ export interface ExportReceiptOptions {
   mode: QuizMode;
   playerName?: string;
   bites?: number;
+  hat?: HatId;
   dessertSvgEl: SVGSVGElement | null;
 }
 
@@ -1018,6 +1149,7 @@ export async function buildReceiptCardPngBlob({
   mode,
   playerName = '',
   bites = 0,
+  hat = 'classic',
   dessertSvgEl,
 }: ExportReceiptOptions): Promise<GeneratedCardPng | null> {
   try {
@@ -1245,7 +1377,7 @@ export async function buildReceiptCardPngBlob({
 
     await drawSvgMarkup(
       ctx,
-      isChaoticReceipt ? SUNTOUP_CHAOTIC_SEAL_SVG : SUNTOUP_SEAL_SVG,
+      getSuntoupSealSvg(isChaoticReceipt, hat),
       stampStartX,
       stampY,
       iconSize,
@@ -1279,6 +1411,225 @@ export async function buildReceiptCardPngBlob({
 
 export async function downloadReceiptCardPng(options: ExportReceiptOptions): Promise<boolean> {
   const result = await buildReceiptCardPngBlob(options);
+  if (!result) return false;
+  triggerBlobDownload(result.blob, result.fileName);
+  return true;
+}
+
+export interface ExportMatchCardOptions {
+  myDessert: Dessert;
+  friendDessert: Dessert;
+  hat?: HatId;
+  mySvgEl: SVGSVGElement | null;
+  friendSvgEl: SVGSVGElement | null;
+  includeQr?: boolean;
+}
+
+/**
+ * Builds an opaque Bestie / Couple Match PNG card comparing two desserts side-by-side.
+ */
+export async function buildMatchCardPngBlob({
+  myDessert,
+  friendDessert,
+  hat = 'classic',
+  mySvgEl,
+  friendSvgEl,
+  includeQr = false,
+}: ExportMatchCardOptions): Promise<GeneratedCardPng | null> {
+  try {
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
+
+    const verdict = getFriendVerdict(myDessert.id, friendDessert.id);
+    const leftTheme = DESSERT_CARD_THEMES[myDessert.id];
+    const rightTheme = DESSERT_CARD_THEMES[friendDessert.id];
+
+    const width = 1000;
+    const height = includeQr ? 820 : 760;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    // 100% opaque warm bakery background (no black Instagram edges!)
+    ctx.fillStyle = '#FFF6E9';
+    ctx.fillRect(0, 0, width, height);
+
+    // Main card with soft warm shadow
+    ctx.save();
+    ctx.shadowColor = 'rgba(74, 47, 39, 0.14)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
+    drawRoundedRect(ctx, 32, 32, width - 64, height - 64, 46);
+    ctx.fillStyle = '#FFFBF2';
+    ctx.fill();
+    ctx.restore();
+
+    // Soft split pastel wash inside card
+    ctx.save();
+    drawRoundedRect(ctx, 32, 32, width - 64, height - 64, 46);
+    ctx.clip();
+    ctx.fillStyle = leftTheme.cardBg;
+    ctx.fillRect(32, 32, (width - 64) / 2, height - 64);
+    ctx.fillStyle = rightTheme.cardBg;
+    ctx.fillRect(width / 2, 32, (width - 64) / 2, height - 64);
+    ctx.restore();
+
+    drawRoundedRect(ctx, 32, 32, width - 64, height - 64, 46);
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = '#4A2F27';
+    ctx.stroke();
+
+    // Inner dashed frame
+    ctx.save();
+    drawRoundedRect(ctx, 56, 56, width - 112, height - 112, 34);
+    ctx.setLineDash([10, 9]);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(74, 47, 39, 0.22)';
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // Header
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#6C4B40';
+    ctx.font = '700 22px Nunito, system-ui, sans-serif';
+    ctx.fillText('SUNTOUP’S BAKERY · VIBE MATCH', width / 2, 108);
+
+    // Compatibility pill header
+    drawRoundedRect(ctx, width / 2 - 200, 128, 400, 52, 26);
+    ctx.fillStyle = '#FFFBF2';
+    ctx.fill();
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = '#4A2F27';
+    ctx.stroke();
+    ctx.fillStyle = '#4A2F27';
+    ctx.font = '700 26px Fredoka, system-ui, sans-serif';
+    ctx.fillText(verdict.badge, width / 2, 163, 370);
+
+    // Two cream medallions flanking compatibility score
+    const medallionY = 336;
+    drawScallopedDoily(ctx, 252, medallionY, 108, leftTheme.accentStroke, 16);
+    drawScallopedDoily(ctx, width - 252, medallionY, 108, rightTheme.accentStroke, 16);
+
+    if (mySvgEl) {
+      try {
+        const img = await loadSvgElementToImage(mySvgEl, 300);
+        ctx.drawImage(img, 252 - 102, medallionY - 102, 204, 204);
+      } catch {
+        // Safe fallback
+      }
+    }
+    if (friendSvgEl) {
+      try {
+        const img = await loadSvgElementToImage(friendSvgEl, 300);
+        ctx.drawImage(img, width - 252 - 102, medallionY - 102, 204, 204);
+      } catch {
+        // Safe fallback
+      }
+    }
+
+    // Center heart & score badge
+    drawRoundedRect(ctx, width / 2 - 74, medallionY - 56, 148, 112, 30);
+    ctx.fillStyle = '#FFFBF2';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#4A2F27';
+    ctx.stroke();
+
+    ctx.fillStyle = '#9B5E2A';
+    ctx.font = '700 44px Fredoka, system-ui, sans-serif';
+    ctx.fillText(`${verdict.score}%`, width / 2, medallionY + 4);
+    ctx.fillStyle = '#6C4B40';
+    ctx.font = '700 18px Nunito, system-ui, sans-serif';
+    ctx.fillText('vibe match', width / 2, medallionY + 34);
+
+    // Dessert names under medallions
+    ctx.fillStyle = '#4A2F27';
+    ctx.font = '700 32px Fredoka, system-ui, sans-serif';
+    ctx.fillText(myDessert.name, 252, 492, 280);
+    ctx.fillText(friendDessert.name, width - 252, 492, 280);
+
+    // Verdict copy card
+    drawRoundedRect(ctx, 96, 520, width - 192, 108, 24);
+    ctx.fillStyle = '#FFFBF2';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(74, 47, 39, 0.22)';
+    ctx.stroke();
+
+    ctx.fillStyle = '#4A2F27';
+    ctx.font = '600 22px Nunito, system-ui, sans-serif';
+    const lines = wrapText(ctx, verdict.line, width - 260).slice(0, 2);
+    const startY = lines.length === 1 ? 582 : 566;
+    lines.forEach((ln, idx) => ctx.fillText(ln, width / 2, startY + idx * 30));
+
+    // Footer
+    const footerY = height - (includeQr ? 112 : 90);
+    if (includeQr) {
+      await drawSvgMarkup(ctx, getSuntoupSealSvg(false, hat), 116, footerY - 14, 46, 46);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#4A2F27';
+      ctx.font = '700 20px Fredoka, system-ui, sans-serif';
+      ctx.fillText('© 2026 M&M · Suntoup’s Bakery', 174, footerY + 12);
+      ctx.fillStyle = '#6C4B40';
+      ctx.font = '700 18px Nunito, system-ui, sans-serif';
+      ctx.fillText(SHARE_SITE_URL, 174, footerY + 38);
+
+      try {
+        const qrDataUrl = await QRCode.toDataURL(buildChallengeUrl(myDessert), {
+          width: 180,
+          margin: 1,
+          color: { dark: '#4A2F27', light: '#FFFBF2' },
+          errorCorrectionLevel: 'M',
+        });
+        const qSize = 72;
+        const qx = width - 178;
+        const qy = footerY - 30;
+        drawRoundedRect(ctx, qx - 6, qy - 6, qSize + 12, qSize + 12, 16);
+        ctx.fillStyle = '#FFFBF2';
+        ctx.fill();
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = '#4A2F27';
+        ctx.stroke();
+
+        await new Promise<void>((resolve) => {
+          const qrImg = new Image();
+          qrImg.onload = () => {
+            ctx.drawImage(qrImg, qx, qy, qSize, qSize);
+            resolve();
+          };
+          qrImg.onerror = () => resolve();
+          qrImg.src = qrDataUrl;
+        });
+      } catch {
+        // Keep clean footer if QR fails
+      }
+    } else {
+      const label = `© 2026 M&M · ${SHARE_SITE_URL}`;
+      ctx.font = '700 20px Fredoka, system-ui, sans-serif';
+      const tw = ctx.measureText(label).width;
+      const sx = (width - (40 + 10 + tw)) / 2;
+      await drawSvgMarkup(ctx, getSuntoupSealSvg(false, hat), sx, footerY - 12, 40, 40);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#4A2F27';
+      ctx.fillText(label, sx + 50, footerY + 15);
+    }
+
+    const fileName = `dessert-match-${getDessertSlug(myDessert.id)}-${getDessertSlug(friendDessert.id)}.png`;
+    const blob = await canvasToBlob(canvas);
+    if (!blob) return null;
+    return { blob, fileName };
+  } catch {
+    return null;
+  }
+}
+
+export async function downloadMatchCardPng(options: ExportMatchCardOptions): Promise<boolean> {
+  const result = await buildMatchCardPngBlob(options);
   if (!result) return false;
   triggerBlobDownload(result.blob, result.fileName);
   return true;

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { bakeryAudio } from '../utils/bakeryAudio';
+import { loadSelectedHat, type HatId } from '../utils/stickerBook';
 
 const PURR_LINES = [
   'purr!',
@@ -19,6 +20,7 @@ interface ChefKittyArtProps {
   size?: number;
   blink?: boolean;
   chaotic?: boolean;
+  hat?: HatId;
   className?: string;
 }
 
@@ -30,8 +32,11 @@ export function ChefKittyArt({
   size = 56,
   blink = true,
   chaotic = false,
+  hat = 'classic',
   className = '',
 }: ChefKittyArtProps) {
+  const isGoldenHat = hat === 'golden';
+  const isCrown = hat === 'crown';
   return (
     <svg
       width={size}
@@ -104,16 +109,47 @@ export function ChefKittyArt({
       <path d="M44 29 V36" stroke="#D98B4E" strokeWidth="2.6" strokeLinecap="round" />
       <path d="M49 30 V35" stroke="#D98B4E" strokeWidth="2.6" strokeLinecap="round" />
 
-      {/* Tiny puffy baker's hat nestled cleanly between ears (crooked in chaotic mode!) */}
+      {/* Hat / crown accessory nestled cleanly between ears (crooked in chaotic mode!) */}
       <g className={chaotic ? 'animate-chaos-hat' : undefined} transform={chaotic ? 'rotate(-13 44 27)' : undefined}>
-        <path
-          d="M31 28 C26 24 27 16 34 15 C36 9 43 8 44 12 C45 8 52 9 54 15 C61 16 62 24 57 28 Z"
-          fill="#FFFBF2"
-          stroke="#4A2F27"
-          strokeWidth="2.8"
-          strokeLinejoin="round"
-        />
-        <rect x="33" y="25" width="22" height="6" rx="3" fill={chaotic ? '#F2B8A8' : '#F8E7C4'} stroke="#4A2F27" strokeWidth="2.6" />
+        {isCrown ? (
+          <g>
+            {/* Dainty Strawberry Crown */}
+            <path
+              d="M28 29 L29 14 L38 22 L44 10 L50 22 L59 14 L60 29 Z"
+              fill="#E67A6F"
+              stroke="#4A2F27"
+              strokeWidth="2.6"
+              strokeLinejoin="round"
+            />
+            <circle cx="44" cy="11" r="2.6" fill="#9EB37E" stroke="#4A2F27" strokeWidth="1.8" />
+            <circle cx="38" cy="24" r="1.4" fill="#FFFBF2" />
+            <circle cx="50" cy="24" r="1.4" fill="#FFFBF2" />
+            <rect x="30" y="25" width="28" height="5.5" rx="2.75" fill="#F8E7C4" stroke="#4A2F27" strokeWidth="2.4" />
+          </g>
+        ) : (
+          <g>
+            <path
+              d="M31 28 C26 24 27 16 34 15 C36 9 43 8 44 12 C45 8 52 9 54 15 C61 16 62 24 57 28 Z"
+              fill={isGoldenHat ? '#F2C87B' : '#FFFBF2'}
+              stroke="#4A2F27"
+              strokeWidth="2.8"
+              strokeLinejoin="round"
+            />
+            <rect
+              x="33"
+              y="25"
+              width="22"
+              height="6"
+              rx="3"
+              fill={isGoldenHat ? '#D99A5B' : chaotic ? '#F2B8A8' : '#F8E7C4'}
+              stroke="#4A2F27"
+              strokeWidth="2.6"
+            />
+            {isGoldenHat && (
+              <path d="M40 16 L43 13 L46 16" stroke="#FFFBF2" strokeWidth="2" strokeLinecap="round" fill="none" />
+            )}
+          </g>
+        )}
       </g>
 
       {/* Tiny cartoon sweat drop & spark when Suntoup panics in chaotic mode */}
@@ -177,6 +213,26 @@ export function ChefKittyArt({
         <line x1="68" y1="54.5" x2="74" y2="55.5" />
       </g>
 
+      {/* Tiny sunglasses hat-shop accessory */}
+      {hat === 'sunglasses' && (
+        <g>
+          <rect x="26" y="42" width="14" height="10" rx="4" fill="#4A2F27" stroke="#4A2F27" strokeWidth="1.5" />
+          <rect x="48" y="42" width="14" height="10" rx="4" fill="#4A2F27" stroke="#4A2F27" strokeWidth="1.5" />
+          <line x1="40" y1="45" x2="48" y2="45" stroke="#4A2F27" strokeWidth="2.6" strokeLinecap="round" />
+          <line x1="29" y1="45" x2="34" y2="49" stroke="#FFFBF2" strokeWidth="1.5" strokeLinecap="round" opacity="0.55" />
+          <line x1="51" y1="45" x2="56" y2="49" stroke="#FFFBF2" strokeWidth="1.5" strokeLinecap="round" opacity="0.55" />
+        </g>
+      )}
+
+      {/* Tiny cute party bowtie accessory */}
+      {hat === 'bowtie' && (
+        <g>
+          <path d="M44 63 L34 58 L34 68 Z" fill="#E68A7B" stroke="#4A2F27" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M44 63 L54 58 L54 68 Z" fill="#E68A7B" stroke="#4A2F27" strokeWidth="2" strokeLinejoin="round" />
+          <circle cx="44" cy="63" r="3" fill="#FFFBF2" stroke="#4A2F27" strokeWidth="1.8" />
+        </g>
+      )}
+
       {/* Little paws resting cleanly on the rolling pin */}
       <ellipse cx="32" cy="67" rx="5.5" ry="4" fill="#FFFBF2" stroke="#4A2F27" strokeWidth="2.6" />
       <ellipse cx="56" cy="67" rx="5.5" ry="4" fill="#FFFBF2" stroke="#4A2F27" strokeWidth="2.6" />
@@ -188,9 +244,10 @@ export function ChefKittyArt({
  * Cozy footer stamp featuring Suntoup the chef kitty and M&M rights.
  * Tapping Suntoup makes it wiggle and purr!
  */
-export function ChefKittyStamp({ chaotic = false }: { chaotic?: boolean }) {
+export function ChefKittyStamp({ chaotic = false, hat }: { chaotic?: boolean; hat?: HatId }) {
   const [tapCount, setTapCount] = useState(0);
   const [showBubble, setShowBubble] = useState(false);
+  const resolvedHat = hat ?? loadSelectedHat();
 
   useEffect(() => {
     if (!showBubble) return;
@@ -240,7 +297,7 @@ export function ChefKittyStamp({ chaotic = false }: { chaotic?: boolean }) {
           className="cursor-pointer rounded-full p-0.5 transition-transform duration-150 hover:scale-110 focus-visible:outline-offset-2"
         >
           <div key={tapCount} className={tapCount > 0 ? (chaotic ? 'animate-chaos-spin' : 'animate-chosen-bounce') : ''}>
-            <ChefKittyArt size={46} blink chaotic={chaotic} />
+            <ChefKittyArt size={46} blink chaotic={chaotic} hat={resolvedHat} />
           </div>
         </button>
 

@@ -3,6 +3,7 @@ import QRCode from 'qrcode';
 import { RECEIPT_EXTRAS } from '../data/bakeryExtras';
 import { DESSERTS, type Dessert, type QuizMode } from '../data/quizData';
 import { SHARE_SITE_LINK, SHARE_SITE_URL } from '../utils/exportResultCard';
+import type { HatId } from '../utils/stickerBook';
 import { ChefKittyArt } from './ChefKittyStamp';
 import { DessertArt, type TossedSprinkle } from './DessertArt';
 
@@ -11,6 +12,7 @@ interface ReceiptCardViewProps {
   mode: QuizMode;
   playerName: string;
   bites: number;
+  hat?: HatId;
   tossedSprinkles: TossedSprinkle[];
   svgRef?: RefObject<SVGSVGElement | null>;
   onBounce: () => void;
@@ -24,6 +26,7 @@ export function ReceiptCardView({
   mode,
   playerName,
   bites,
+  hat = 'classic',
   tossedSprinkles,
   svgRef,
   onBounce,
@@ -221,7 +224,7 @@ export function ReceiptCardView({
         {/* Tiny Suntoup stamp + site URL at bottom */}
         <div className="flex flex-col items-center justify-center gap-1.5 text-center">
           <div className="flex items-center justify-center gap-2">
-            <ChefKittyArt size={38} blink chaotic={isChaotic} />
+            <ChefKittyArt size={38} blink chaotic={isChaotic} hat={hat} />
             <span className="font-display text-base font-bold text-[#4A2F27]">
               © 2026 M&amp;M · Suntoup
             </span>

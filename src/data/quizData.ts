@@ -1,4 +1,35 @@
-export type DessertId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+export type DessertId =
+  | 1
+  | 2
+  | 3
+  | 4
+  | 5
+  | 6
+  | 7
+  | 8
+  | 9
+  | 10
+  | 11
+  | 12
+  | 13
+  | 14
+  | 15
+  | 16
+  | 17;
+
+export interface DessertStats {
+  sweetness: number;
+  spice: number;
+  fluff: number;
+  chaos: number;
+}
+
+export interface BakeryOrder {
+  drink: string;
+  songVibe: string;
+  weather: string;
+  redFlag: string;
+}
 
 export interface Dessert {
   id: DessertId;
@@ -17,6 +48,9 @@ export interface Dessert {
   accentColor: string;
   glowColor: string;
   altText: string;
+  isSecret?: boolean;
+  stats: DessertStats;
+  order: BakeryOrder;
 }
 
 export interface QuizOption {
@@ -32,6 +66,14 @@ export interface QuizQuestion {
 }
 
 export type QuizMode = 'cozy' | 'chaotic';
+
+export const REGULAR_DESSERT_IDS: DessertId[] = [
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+];
+
+export const ALL_DESSERT_IDS: DessertId[] = [...REGULAR_DESSERT_IDS, 17];
+
+export const SECRET_DESSERT_ID: DessertId = 17;
 
 export const BAKING_MESSAGES: string[] = [
   'Sprinkling your secrets...',
@@ -62,6 +104,11 @@ export const MASCOT_REACTIONS: Record<DessertId, string> = {
   10: 'very organized',
   11: 'suspiciously cute',
   12: "chef's kiss!",
+  13: 'serene & lethal',
+  14: 'soft main character',
+  15: 'flaky perfection',
+  16: 'side-quest alert!',
+  17: 'SECRET MENU!!',
 };
 
 export const IDLE_MASCOT_WHISPERS: string[] = [
@@ -72,7 +119,7 @@ export const IDLE_MASCOT_WHISPERS: string[] = [
 ];
 
 /**
- * All 12 dessert results.
+ * All 16 regular desserts + secret 17th dessert (Midnight Waffle).
  * Edit text or colors here anytime without touching any UI components.
  */
 export const DESSERTS: Record<DessertId, Dessert> = {
@@ -94,6 +141,13 @@ export const DESSERTS: Record<DessertId, Dessert> = {
     accentColor: '#F2B8A8',
     glowColor: 'rgba(242, 184, 168, 0.55)',
     altText: 'A cheerful smiling cupcake with swirling strawberry frosting, colorful sprinkles, and rosy cheeks',
+    stats: { sweetness: 96, spice: 35, fluff: 94, chaos: 78 },
+    order: {
+      drink: 'Iced Strawberry Milk',
+      songVibe: 'Pop anthem you yell in the car',
+      weather: 'Sunny with surprise confetti',
+      redFlag: 'Buys candles for non-birthdays',
+    },
   },
   2: {
     id: 2,
@@ -113,6 +167,13 @@ export const DESSERTS: Record<DessertId, Dessert> = {
     accentColor: '#D99A5B',
     glowColor: 'rgba(217, 154, 91, 0.45)',
     altText: 'A cozy layered tiramisu dusted with cocoa, a tiny espresso bean on top, and sleepy smiling eyes',
+    stats: { sweetness: 68, spice: 72, fluff: 82, chaos: 42 },
+    order: {
+      drink: 'Double Oat Espresso',
+      songVibe: 'Moody café jazz at midnight',
+      weather: 'Soft rain on tall windows',
+      redFlag: 'Answers texts three hours later via sigh',
+    },
   },
   3: {
     id: 3,
@@ -132,6 +193,13 @@ export const DESSERTS: Record<DessertId, Dessert> = {
     accentColor: '#D99A5B',
     glowColor: 'rgba(248, 231, 196, 0.85)',
     altText: 'A plump swirling cinnamon roll drizzled with soft icing, blushing cheeks, and a warm smile',
+    stats: { sweetness: 92, spice: 64, fluff: 99, chaos: 28 },
+    order: {
+      drink: 'Warm Hot Cocoa',
+      songVibe: 'Acoustic blanket-fort indie',
+      weather: 'Crisp autumn scarf weather',
+      redFlag: 'Apologizes to chairs when bumping them',
+    },
   },
   4: {
     id: 4,
@@ -151,6 +219,13 @@ export const DESSERTS: Record<DessertId, Dessert> = {
     accentColor: '#C7D6B0',
     glowColor: 'rgba(199, 214, 176, 0.58)',
     altText: 'A pastel pistachio macaron sandwich with vanilla cream filling, rosy cheeks, and a proud smile',
+    stats: { sweetness: 79, spice: 30, fluff: 74, chaos: 24 },
+    order: {
+      drink: 'Iced Pistachio Matcha',
+      songVibe: 'Chic Parisian café playlist',
+      weather: 'Bright pastel spring breeze',
+      redFlag: 'Re-sorts the group chat photos by hue',
+    },
   },
   5: {
     id: 5,
@@ -170,6 +245,13 @@ export const DESSERTS: Record<DessertId, Dessert> = {
     accentColor: '#D99A5B',
     glowColor: 'rgba(217, 154, 91, 0.48)',
     altText: 'A golden round chocolate chip cookie with melty cocoa chips, rosy cheeks, and a trusty smile',
+    stats: { sweetness: 86, spice: 38, fluff: 72, chaos: 35 },
+    order: {
+      drink: 'Cold Whole Milk',
+      songVibe: 'Nostalgic road-trip singalong',
+      weather: 'Golden-hour hoodie evening',
+      redFlag: 'Carries backup chargers for everyone',
+    },
   },
   6: {
     id: 6,
@@ -189,6 +271,13 @@ export const DESSERTS: Record<DessertId, Dessert> = {
     accentColor: '#F8E7C4',
     glowColor: 'rgba(217, 154, 91, 0.42)',
     altText: 'A cute crème brûlée in a cream ramekin with caramelized sugar top, rosy cheeks, and a shy grin',
+    stats: { sweetness: 75, spice: 58, fluff: 80, chaos: 48 },
+    order: {
+      drink: 'Vanilla Cortado',
+      songVibe: 'Dramatic movie score on repeat',
+      weather: 'Candlelit drizzle after dusk',
+      redFlag: 'Says "I’m fine" with misty eyes',
+    },
   },
   7: {
     id: 7,
@@ -208,6 +297,13 @@ export const DESSERTS: Record<DessertId, Dessert> = {
     accentColor: '#F2B8A8',
     glowColor: 'rgba(242, 184, 168, 0.56)',
     altText: 'A bubbly ring donut dipped in strawberry glaze with sprinkles, rosy cheeks, and a goofy grin',
+    stats: { sweetness: 94, spice: 44, fluff: 92, chaos: 95 },
+    order: {
+      drink: 'Sprinkle-Topped Milkshake',
+      songVibe: 'Chaotic throwback banger',
+      weather: 'Windy enough to lose a hat',
+      redFlag: 'Leaves on a 5-min errand for 2 hours',
+    },
   },
   8: {
     id: 8,
@@ -227,6 +323,13 @@ export const DESSERTS: Record<DessertId, Dessert> = {
     accentColor: '#C7D6B0',
     glowColor: 'rgba(199, 214, 176, 0.55)',
     altText: 'A golden diamond piece of layered baklava topped with crushed pistachio, honey shine, and a kind smile',
+    stats: { sweetness: 84, spice: 76, fluff: 62, chaos: 34 },
+    order: {
+      drink: 'Cardamom Mint Tea',
+      songVibe: 'Warm sunset acoustic guitar',
+      weather: 'Balmy porch-lantern evening',
+      redFlag: 'Packs 4 Tupperwares after a 10-min visit',
+    },
   },
   9: {
     id: 9,
@@ -246,6 +349,13 @@ export const DESSERTS: Record<DessertId, Dessert> = {
     accentColor: '#F2B8A8',
     glowColor: 'rgba(242, 184, 168, 0.45)',
     altText: 'A fluffy cream marshmallow puff with soft rosy cheeks, sleepy happy eyes, and tiny cloud sparkles',
+    stats: { sweetness: 90, spice: 14, fluff: 100, chaos: 22 },
+    order: {
+      drink: 'Toasted Vanilla Steamer',
+      songVibe: 'Soft dreamy lo-fi synth clouds',
+      weather: 'Gentle sunbeam through curtains',
+      redFlag: 'Calls a 4-hour nap "resting my eyes"',
+    },
   },
   10: {
     id: 10,
@@ -265,6 +375,13 @@ export const DESSERTS: Record<DessertId, Dessert> = {
     accentColor: '#F8E7C4',
     glowColor: 'rgba(217, 154, 91, 0.45)',
     altText: 'A creamy slice of cheesecake on a cookie crust with a tiny strawberry crown and serene smile',
+    stats: { sweetness: 72, spice: 40, fluff: 84, chaos: 18 },
+    order: {
+      drink: 'Iced Americano',
+      songVibe: 'Crisp productive R&B focus mix',
+      weather: 'Clear skies, zero humidity',
+      redFlag: 'Has a backup spreadsheet for vacations',
+    },
   },
   11: {
     id: 11,
@@ -284,6 +401,13 @@ export const DESSERTS: Record<DessertId, Dessert> = {
     accentColor: '#D99A5B',
     glowColor: 'rgba(138, 92, 74, 0.32)',
     altText: 'A rich square chocolate brownie with glossy crinkly top, rosy cheeks, and a cheeky sweet smile',
+    stats: { sweetness: 64, spice: 82, fluff: 72, chaos: 66 },
+    order: {
+      drink: 'Dark Mocha Cold Brew',
+      songVibe: 'Bass-heavy indie rock at 1 AM',
+      weather: 'Moody thunder with warm indoor light',
+      redFlag: 'Never takes off their favorite hoodie',
+    },
   },
   12: {
     id: 12,
@@ -303,13 +427,151 @@ export const DESSERTS: Record<DessertId, Dessert> = {
     accentColor: '#D99A5B',
     glowColor: 'rgba(248, 231, 196, 0.85)',
     altText: 'A tall smiling stack of fluffy golden pancakes with a butter pat, maple syrup drip, and rosy cheeks',
+    stats: { sweetness: 88, spice: 32, fluff: 96, chaos: 54 },
+    order: {
+      drink: 'Fresh Orange Juice',
+      songVibe: 'Sunny morning kitchen dance mix',
+      weather: 'Golden Saturday sunrise',
+      redFlag: 'Starts a pep talk before 8 AM',
+    },
+  },
+  13: {
+    id: 13,
+    name: 'Matcha Roll Cake',
+    title: 'The Quiet Aesthetic Icon',
+    summary: 'Serene, artsy, secretly competitive at Mario Kart',
+    description:
+      'You radiate calm ceramic-mug energy on the outside—soft playlists, tidy corners, and great lighting wherever you stand. Then someone hands you a game controller or starts trivia night and suddenly your sweet sage aura locks in to win.',
+    superpower: 'Looking totally peaceful while quietly outscoring everyone in the room.',
+    weakness: 'Holding a mild grudge over a single red shell thrown in 2023.',
+    bestFriendId: 14,
+    rivalId: 16,
+    rivalReason: 'They turned your silent tea hour into a spontaneous street-food sprint.',
+    fluffiness: 91,
+    chaosLabel: 'Polite stealth menace',
+    bestTimeToEat: '3:33 PM beside a sunny windowsill',
+    accentColor: '#9EB37E',
+    glowColor: 'rgba(158, 179, 126, 0.52)',
+    altText: 'A soft sage-green matcha swiss roll cake slice with whipped cream swirl, rosy cheeks, and a serene smile',
+    stats: { sweetness: 62, spice: 48, fluff: 90, chaos: 38 },
+    order: {
+      drink: 'Iced Oat Matcha',
+      songVibe: 'Rainy-day Kyoto studio lo-fi',
+      weather: 'Misty green garden morning',
+      redFlag: 'Plays Mario Kart with zero mercy',
+    },
+  },
+  14: {
+    id: 14,
+    name: 'Strawberry Shortcake',
+    title: 'The Soft Main Character',
+    summary: 'Sentimental, romantic, saves concert tickets',
+    description:
+      'You live inside a warm movie montage where every song hits slightly harder and every friendship feels golden. You keep old notes in shoeboxes, photograph pretty clouds, and somehow make ordinary errands feel sweet and unforgettable.',
+    superpower: 'Remembering the exact song that was playing during your favorite memories.',
+    weakness: 'Getting emotional over a cute dog wearing tiny rain boots.',
+    bestFriendId: 13,
+    rivalId: 15,
+    rivalReason: 'They keep telling you to organize your nostalgia box into folders.',
+    fluffiness: 95,
+    chaosLabel: 'Gentle sparkle tears',
+    bestTimeToEat: '5:15 PM during golden-hour daydreaming',
+    accentColor: '#E68A7B',
+    glowColor: 'rgba(242, 184, 168, 0.6)',
+    altText: 'A dainty cream strawberry shortcake slice topped with a glossy strawberry, rosy cheeks, and a dreamy smile',
+    stats: { sweetness: 93, spice: 22, fluff: 95, chaos: 40 },
+    order: {
+      drink: 'Strawberry Cloud Latte',
+      songVibe: 'Dreamy bedroom-pop sunset ballad',
+      weather: 'Warm pink-sky evening',
+      redFlag: 'Still keeps concert wristbands from 2019',
+    },
+  },
+  15: {
+    id: 15,
+    name: 'Croissant',
+    title: 'The Flaky Perfectionist',
+    summary: 'Golden layers, dramatic sigh, Sunday life resets',
+    description:
+      'You alternate effortlessly between graceful café icon and dramatic pillow sigher. You believe deeply in good butter, crisp outfits, and completely reorganizing your entire life every Sunday evening with a fresh checklist and ambitious playlist.',
+    superpower: 'Turning total weekday burnout into a cinema-worthy Sunday reset.',
+    weakness: 'Crumbling slightly when asked "Wait, what are your weekend plans?"',
+    bestFriendId: 4,
+    rivalId: 7,
+    rivalReason: 'They ate the crisp center bite right off your plate without asking.',
+    fluffiness: 85,
+    chaosLabel: 'Artisan crumb drama',
+    bestTimeToEat: '8:05 AM warm from a paper bag',
+    accentColor: '#D99A5B',
+    glowColor: 'rgba(227, 177, 120, 0.56)',
+    altText: 'A golden curved butter croissant with layered ridges, rosy cheeks, and a slightly dramatic proud smile',
+    stats: { sweetness: 56, spice: 52, fluff: 83, chaos: 46 },
+    order: {
+      drink: 'Espresso & Sparkling Water',
+      songVibe: 'Effortless French morning vinyl',
+      weather: 'Crisp sunlit sidewalk café day',
+      redFlag: 'Deep sigh before starting simple tasks',
+    },
+  },
+  16: {
+    id: 16,
+    name: 'Churros',
+    title: 'The Spontaneous Side-Quest',
+    summary: 'Cinnamon-sugar spark, turns errands into adventures',
+    description:
+      'With you around, nobody ever goes straight home after grabbing groceries. You are pure cinnamon-sugar momentum—warm, funny, a little unhinged, and always down to follow a glowing neon sign or adopt a ridiculous new hobby at 10 PM.',
+    superpower: 'Convincing even the homebodies to come out for "just one quick snack."',
+    weakness: 'Leaving a faint trail of cinnamon sugar and wild stories everywhere.',
+    bestFriendId: 7,
+    rivalId: 13,
+    rivalReason: 'You tried to turn their peaceful tea ritual into a midnight karaoke tour.',
+    fluffiness: 76,
+    chaosLabel: 'Spicy sugar sparkler',
+    bestTimeToEat: '10:30 PM on a random walk',
+    accentColor: '#C87846',
+    glowColor: 'rgba(217, 154, 91, 0.55)',
+    altText: 'Two crispy golden cinnamon-sugar churros leaning happily together with a tiny cocoa dip and cheeky smile',
+    stats: { sweetness: 82, spice: 94, fluff: 66, chaos: 92 },
+    order: {
+      drink: 'Spiced Hot Chocolate',
+      songVibe: 'High-energy road-trip anthem',
+      weather: 'Warm night market breeze',
+      redFlag: 'Says "trust me I know a shortcut"',
+    },
+  },
+  17: {
+    id: 17,
+    name: 'Midnight Waffle',
+    title: 'The Secret Menu Legend',
+    summary: 'Rare starry wildcard unlocked by pure chaotic balance',
+    description:
+      'Whoa—you broke the bakery scale! By achieving a perfect tie in Chaotic Mode, you summoned Suntoup’s hidden Midnight Waffle. Equal parts cozy stargazer and unhinged late-night chef, you are rare, unforgettable, and thrive long after the oven light blinks out.',
+    superpower: 'Finding magic, snacks, and plot twists in the exact moment everyone else goes to sleep.',
+    weakness: 'Casually inventing three-ingredient masterpieces at 2:47 AM.',
+    bestFriendId: 11,
+    rivalId: 10,
+    rivalReason: 'You showed up at midnight with maple syrup and zero schedule.',
+    fluffiness: 98,
+    chaosLabel: 'SECRET MENU TIER',
+    bestTimeToEat: '12:00 AM under twinkling stars',
+    accentColor: '#8B79A8',
+    glowColor: 'rgba(139, 121, 168, 0.55)',
+    altText: 'A rare dark-cocoa midnight waffle dusted with golden stars, a whipped cream crescent moon, berry crown, and starry smiling eyes',
+    isSecret: true,
+    stats: { sweetness: 85, spice: 78, fluff: 94, chaos: 100 },
+    order: {
+      drink: 'Starlight Cocoa Espresso',
+      songVibe: 'Late-night synthwave stargaze',
+      weather: 'Clear velvet midnight sky',
+      redFlag: 'Bakes pancakes strictly past midnight',
+    },
   },
 };
 
 /**
- * All 15 quiz questions.
- * Each dessert (1–12) appears in exactly 5 answers for equal probability.
- * (Q10 D adjusted from 4 to 5 to keep the exact 5-per-dessert balance noted in the spec.)
+ * All 16 quiz questions.
+ * Every regular dessert (1–16) appears in EXACTLY 4 answers for equal probability.
+ * Secret Menu #17 (Midnight Waffle) unlocks only by finishing Chaotic mode with a top tie.
  */
 export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
@@ -346,90 +608,90 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     id: 4,
     prompt: 'Your room has...',
     options: [
-      { id: '4a', text: 'Fairy lights everywhere', dessertId: 1 },
-      { id: '4b', text: 'Books and one fancy mug', dessertId: 2 },
-      { id: '4c', text: 'Colour-coded everything', dessertId: 4 },
-      { id: '4d', text: '14 plushies', dessertId: 9 },
+      { id: '4a', text: 'Ceramics & leafy plants', dessertId: 13 },
+      { id: '4b', text: 'Concert tickets & soft lamps', dessertId: 14 },
+      { id: '4c', text: 'Crisp linen & golden light', dessertId: 15 },
+      { id: '4d', text: 'Souvenirs from random detours', dessertId: 16 },
     ],
   },
   {
     id: 5,
     prompt: 'In a group project you are...',
     options: [
-      { id: '5a', text: 'The secretly caring critic', dessertId: 6 },
-      { id: '5b', text: 'The leader', dessertId: 10 },
-      { id: '5c', text: 'The peacemaker', dessertId: 3 },
-      { id: '5d', text: 'The one who forgot, but has vibes', dessertId: 7 },
+      { id: '5a', text: 'Hype squad bringing stickers', dessertId: 1 },
+      { id: '5b', text: 'The reliable finisher', dessertId: 5 },
+      { id: '5c', text: 'The chill daydreamer', dessertId: 9 },
+      { id: '5d', text: 'Quiet aesthetic designer', dessertId: 13 },
     ],
   },
   {
     id: 6,
     prompt: 'Pick a superpower',
     options: [
-      { id: '6a', text: 'Turning invisible in black', dessertId: 11 },
-      { id: '6b', text: 'Making things perfect', dessertId: 4 },
-      { id: '6c', text: 'Knowing every old secret', dessertId: 8 },
-      { id: '6d', text: 'Endless energy', dessertId: 12 },
+      { id: '6a', text: 'Running purely on coffee', dessertId: 2 },
+      { id: '6b', text: 'Dramatic slow-motion glances', dessertId: 6 },
+      { id: '6c', text: 'Keeping life organized', dessertId: 10 },
+      { id: '6d', text: 'Constant golden-hour glow', dessertId: 14 },
     ],
   },
   {
     id: 7,
     prompt: 'Your phone wallpaper',
     options: [
-      { id: '7a', text: 'Confetti selfie', dessertId: 1 },
-      { id: '7b', text: 'Moody movie scene', dessertId: 11 },
-      { id: '7c', text: 'Minimal and pastel', dessertId: 4 },
-      { id: '7d', text: 'A mysterious locked door', dessertId: 6 },
+      { id: '7a', text: 'A cozy curled-up pet', dessertId: 3 },
+      { id: '7b', text: 'A blurry funny selfie', dessertId: 7 },
+      { id: '7c', text: 'Moody movie scene', dessertId: 11 },
+      { id: '7d', text: 'Minimal cream architecture', dessertId: 15 },
     ],
   },
   {
     id: 8,
     prompt: 'At a party you...',
     options: [
-      { id: '8a', text: 'Sip something elegant', dessertId: 2 },
-      { id: '8b', text: 'Try every game at once', dessertId: 7 },
-      { id: '8c', text: "Refill everyone's plate", dessertId: 12 },
-      { id: '8d', text: 'Stick with your best people', dessertId: 5 },
+      { id: '8a', text: 'Admire the colour palette', dessertId: 4 },
+      { id: '8b', text: "Refill everyone's plate", dessertId: 8 },
+      { id: '8c', text: 'Start a group game', dessertId: 12 },
+      { id: '8d', text: 'Lead a late-night snack run', dessertId: 16 },
     ],
   },
   {
     id: 9,
     prompt: 'A cat ignores you. You...',
     options: [
-      { id: '9a', text: 'Float away, unbothered', dessertId: 9 },
-      { id: '9b', text: 'Offer it a blanket', dessertId: 3 },
-      { id: '9c', text: 'Bring it a small feast', dessertId: 8 },
-      { id: '9d', text: 'Ignore it better', dessertId: 10 },
+      { id: '9a', text: 'Wave dramatically anyway', dessertId: 1 },
+      { id: '9b', text: 'Respect its mysterious vibe', dessertId: 6 },
+      { id: '9c', text: 'Sit quietly nearby', dessertId: 11 },
+      { id: '9d', text: 'Whisper "respect, tiny legend"', dessertId: 16 },
     ],
   },
   {
     id: 10,
     prompt: 'Favourite smell',
     options: [
-      { id: '10a', text: 'Birthday candles', dessertId: 1 },
-      { id: '10b', text: 'Rain on the street', dessertId: 9 },
-      { id: '10c', text: 'Fresh donuts', dessertId: 7 },
-      { id: '10d', text: 'Freshly baked bread', dessertId: 5 },
+      { id: '10a', text: 'Freshly ground espresso', dessertId: 2 },
+      { id: '10b', text: 'Fresh donuts', dessertId: 7 },
+      { id: '10c', text: 'Warm maple syrup', dessertId: 12 },
+      { id: '10d', text: 'Rain & green tea', dessertId: 13 },
     ],
   },
   {
     id: 11,
     prompt: 'Your text style',
     options: [
-      { id: '11a', text: '"k." (but with love)', dessertId: 11 },
-      { id: '11b', text: 'Long, poetic, at midnight', dessertId: 2 },
-      { id: '11c', text: 'Voice notes full of advice', dessertId: 8 },
-      { id: '11d', text: '"omw!" (and you are)', dessertId: 5 },
+      { id: '11a', text: '"Did you eat today?"', dessertId: 3 },
+      { id: '11b', text: 'Voice notes full of advice', dessertId: 8 },
+      { id: '11c', text: 'Soft emojis & drifting off', dessertId: 9 },
+      { id: '11d', text: 'Poetic captions & film pics', dessertId: 14 },
     ],
   },
   {
     id: 12,
     prompt: 'A surprise test tomorrow!',
     options: [
-      { id: '12a', text: 'Make a cozy study nest', dessertId: 3 },
-      { id: '12b', text: 'Pretend you are fine', dessertId: 6 },
+      { id: '12a', text: 'Colour-code the flashcards', dessertId: 4 },
+      { id: '12b', text: 'Grab snacks and grind', dessertId: 5 },
       { id: '12c', text: 'Make a timetable', dessertId: 10 },
-      { id: '12d', text: '"We got this!"', dessertId: 12 },
+      { id: '12d', text: 'Dramatic sigh, then ace it', dessertId: 15 },
     ],
   },
   {
@@ -437,9 +699,9 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     prompt: 'Choose a pet',
     options: [
       { id: '13a', text: 'A puppy in a bow tie', dessertId: 1 },
-      { id: '13b', text: 'A wise old tortoise', dessertId: 8 },
+      { id: '13b', text: 'A goofy golden retriever', dessertId: 7 },
       { id: '13c', text: 'A very serious cat', dessertId: 10 },
-      { id: '13d', text: 'A swan', dessertId: 4 },
+      { id: '13d', text: 'A tiny fluffy bunny', dessertId: 14 },
     ],
   },
   {
@@ -447,9 +709,9 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     prompt: 'Travel style',
     options: [
       { id: '14a', text: 'Cafés and museums', dessertId: 2 },
-      { id: '14b', text: 'Grumpy at first, then loving it', dessertId: 6 },
-      { id: '14c', text: 'Sleeping on the train', dessertId: 9 },
-      { id: '14d', text: 'Night walk with headphones', dessertId: 11 },
+      { id: '14b', text: 'Pack snacks for everyone', dessertId: 8 },
+      { id: '14c', text: 'Night walk with headphones', dessertId: 11 },
+      { id: '14d', text: 'Sunrise bakery crawl', dessertId: 15 },
     ],
   },
   {
@@ -458,15 +720,26 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     options: [
       { id: '15a', text: 'Something soft and warm', dessertId: 3 },
       { id: '15b', text: 'A classic cookie', dessertId: 5 },
-      { id: '15c', text: 'Anything with a hole', dessertId: 7 },
-      { id: '15d', text: 'A tall syrupy stack', dessertId: 12 },
+      { id: '15c', text: 'A tall syrupy stack', dessertId: 12 },
+      { id: '15d', text: 'Hot cinnamon-sugar crunch', dessertId: 16 },
+    ],
+  },
+  {
+    id: 16,
+    prompt: 'Ideal Sunday reset?',
+    options: [
+      { id: '16a', text: 'Tidy desk & matching candles', dessertId: 4 },
+      { id: '16b', text: 'One dramatic movie & tea', dessertId: 6 },
+      { id: '16c', text: 'Two blankets & zero alarms', dessertId: 9 },
+      { id: '16d', text: 'Matcha & quiet Mario Kart', dessertId: 13 },
     ],
   },
 ];
 
 /**
- * Chaotic mode: 15 extra-silly bonus questions.
- * Uses the exact same 5-per-dessert ID balance as QUIZ_QUESTIONS.
+ * Chaotic mode: 16 extra-silly bonus questions.
+ * Uses the exact same 4-per-dessert ID balance (1–16) as QUIZ_QUESTIONS.
+ * Finishing with a top-score tie unlocks Secret Menu #17 (Midnight Waffle)!
  */
 export const CHAOTIC_QUESTIONS: QuizQuestion[] = [
   {
@@ -503,90 +776,90 @@ export const CHAOTIC_QUESTIONS: QuizQuestion[] = [
     id: 104,
     prompt: 'What lives rent-free in your backpack?',
     options: [
-      { id: 'c4a', text: 'Emergency birthday candles', dessertId: 1 },
-      { id: 'c4b', text: 'A book you keep rereading', dessertId: 2 },
-      { id: 'c4c', text: 'Three identical pastel pens', dessertId: 4 },
-      { id: 'c4d', text: 'One very squishable frog plush', dessertId: 9 },
+      { id: 'c4a', text: 'A lucky mini whisk', dessertId: 13 },
+      { id: 'c4b', text: 'Old movie ticket confetti', dessertId: 14 },
+      { id: 'c4c', text: 'One immaculate emergency comb', dessertId: 15 },
+      { id: 'c4d', text: 'Emergency hot sauce packet', dessertId: 16 },
     ],
   },
   {
     id: 105,
     prompt: 'The Wi-Fi dies for 10 minutes. You...',
     options: [
-      { id: 'c5a', text: 'Stare dramatically out the window', dessertId: 6 },
-      { id: 'c5b', text: 'Restart the router efficiently', dessertId: 10 },
-      { id: 'c5c', text: 'Calm everyone with cocoa', dessertId: 3 },
-      { id: 'c5d', text: 'Accidentally start a carpet fort', dessertId: 7 },
+      { id: 'c5a', text: 'Host an indoor talent show', dessertId: 1 },
+      { id: 'c5b', text: 'Offer snacks & steady calm', dessertId: 5 },
+      { id: 'c5c', text: 'Stare blissfully at the ceiling', dessertId: 9 },
+      { id: 'c5d', text: 'Silently win offline Mario Kart', dessertId: 13 },
     ],
   },
   {
     id: 106,
     prompt: 'A wizard hands you one tiny potion',
     options: [
-      { id: 'c6a', text: 'Instant cool-lighting aura', dessertId: 11 },
-      { id: 'c6b', text: 'Zero crooked picture frames ever', dessertId: 4 },
-      { id: 'c6c', text: 'Every grandma trusts you', dessertId: 8 },
-      { id: 'c6d', text: 'Never yawn before midnight', dessertId: 12 },
+      { id: 'c6a', text: 'Never run out of coffee', dessertId: 2 },
+      { id: 'c6b', text: 'Instant mysterious cape breeze', dessertId: 6 },
+      { id: 'c6c', text: 'Zero crooked frames forever', dessertId: 10 },
+      { id: 'c6d', text: 'Permanent soft movie soundtrack', dessertId: 14 },
     ],
   },
   {
     id: 107,
     prompt: 'Your villain origin story involves...',
     options: [
-      { id: 'c7a', text: 'Banned glitter at a party', dessertId: 1 },
-      { id: 'c7b', text: 'Someone touching your hoodie', dessertId: 11 },
-      { id: 'c7c', text: 'Misaligned PowerPoint text', dessertId: 4 },
-      { id: 'c7d', text: 'A mild compliment you denied', dessertId: 6 },
+      { id: 'c7a', text: 'Someone stealing your blanket', dessertId: 3 },
+      { id: 'c7b', text: 'Missing the last sprinkle donut', dessertId: 7 },
+      { id: 'c7c', text: 'Someone touching your hoodie', dessertId: 11 },
+      { id: 'c7d', text: 'A soggy bakery paper bag', dessertId: 15 },
     ],
   },
   {
     id: 108,
     prompt: 'At a museum of cheese you...',
     options: [
-      { id: 'c8a', text: 'Critique the lighting gently', dessertId: 2 },
-      { id: 'c8b', text: 'Lose your group in 12 seconds', dessertId: 7 },
-      { id: 'c8c', text: 'Bring toothpicks for everyone', dessertId: 12 },
-      { id: 'c8d', text: 'Find the coziest bench together', dessertId: 5 },
+      { id: 'c8a', text: 'Critique the wall font gently', dessertId: 4 },
+      { id: 'c8b', text: 'Bring toothpicks & honey', dessertId: 8 },
+      { id: 'c8c', text: 'Rally the crew for brunch', dessertId: 12 },
+      { id: 'c8d', text: 'Turn the exit into a side-quest', dessertId: 16 },
     ],
   },
   {
     id: 109,
     prompt: 'A raccoon judges your outfit. You...',
     options: [
-      { id: 'c9a', text: 'Drift away like a polite ghost', dessertId: 9 },
-      { id: 'c9b', text: 'Ask if it feels chilly outside', dessertId: 3 },
-      { id: 'c9c', text: 'Feed it half a sandwich', dessertId: 8 },
-      { id: 'c9d', text: 'Judge its tail posture back', dessertId: 10 },
+      { id: 'c9a', text: 'Give it a sparkly sticker', dessertId: 1 },
+      { id: 'c9b', text: 'Pretend this look was ironic', dessertId: 6 },
+      { id: 'c9c', text: 'Stare back in hoodie silence', dessertId: 11 },
+      { id: 'c9d', text: 'Invite it to go skate downtown', dessertId: 16 },
     ],
   },
   {
     id: 110,
     prompt: 'Best unexpected smell in a hallway',
     options: [
-      { id: 'c10a', text: 'Sparklers and strawberry cake', dessertId: 1 },
-      { id: 'c10b', text: 'Fresh laundry on a sunny day', dessertId: 9 },
-      { id: 'c10c', text: 'Mystery fairground sugar clouds', dessertId: 7 },
-      { id: 'c10d', text: 'Toasted cinnamon butter', dessertId: 5 },
+      { id: 'c10a', text: 'Velvet latte & dark cocoa', dessertId: 2 },
+      { id: 'c10b', text: 'Mystery fairground sugar clouds', dessertId: 7 },
+      { id: 'c10c', text: 'Toasted maple butter', dessertId: 12 },
+      { id: 'c10d', text: 'Zen garden green tea', dessertId: 13 },
     ],
   },
   {
     id: 111,
     prompt: 'Pick a ringtone for your grandma',
     options: [
-      { id: 'c11a', text: 'One muffled bass chord', dessertId: 11 },
-      { id: 'c11b', text: 'Dramatic French accordion', dessertId: 2 },
-      { id: 'c11c', text: 'A soothing kettle whistle', dessertId: 8 },
-      { id: 'c11d', text: 'Cheerful classic ding-dong', dessertId: 5 },
+      { id: 'c11a', text: 'A cozy purring kettle hum', dessertId: 3 },
+      { id: 'c11b', text: 'Classic dinner-is-ready chime', dessertId: 8 },
+      { id: 'c11c', text: 'Sleepy music box lullaby', dessertId: 9 },
+      { id: 'c11d', text: 'Gentle acoustic harp chord', dessertId: 14 },
     ],
   },
   {
     id: 112,
     prompt: 'Your umbrella flips inside out!',
     options: [
-      { id: 'c12a', text: 'Laugh and share a friend’s', dessertId: 3 },
-      { id: 'c12b', text: 'Pretend this was your plan', dessertId: 6 },
-      { id: 'c12c', text: 'Own a backup mini umbrella', dessertId: 10 },
-      { id: 'c12d', text: 'Sprint singing through puddles', dessertId: 12 },
+      { id: 'c12a', text: 'Own a colour-matched spare', dessertId: 4 },
+      { id: 'c12b', text: 'Hold it steady for your friend', dessertId: 5 },
+      { id: 'c12c', text: 'Already checked the radar app', dessertId: 10 },
+      { id: 'c12d', text: 'Dramatic gasp, then strut anyway', dessertId: 15 },
     ],
   },
   {
@@ -594,9 +867,9 @@ export const CHAOTIC_QUESTIONS: QuizQuestion[] = [
     prompt: 'A tiny frog applies to be your roommate',
     options: [
       { id: 'c13a', text: 'Throw a welcome banner party', dessertId: 1 },
-      { id: 'c13b', text: 'Ask for its best proverb', dessertId: 8 },
+      { id: 'c13b', text: 'Lose the frog in 12 seconds', dessertId: 7 },
       { id: 'c13c', text: 'Sign a crisp chore chart', dessertId: 10 },
-      { id: 'c13d', text: 'Paint its pond pastel green', dessertId: 4 },
+      { id: 'c13d', text: 'Write its backstory in a diary', dessertId: 14 },
     ],
   },
   {
@@ -604,9 +877,9 @@ export const CHAOTIC_QUESTIONS: QuizQuestion[] = [
     prompt: 'Ideal secret hideout',
     options: [
       { id: 'c14a', text: 'Velvet booth above a café', dessertId: 2 },
-      { id: 'c14b', text: 'Tiny attic with fairy lights', dessertId: 6 },
-      { id: 'c14c', text: 'Giant hammock in the sky', dessertId: 9 },
-      { id: 'c14d', text: 'Rooftop with rainy headphones', dessertId: 11 },
+      { id: 'c14b', text: 'Pantry stacked with honey tins', dessertId: 8 },
+      { id: 'c14c', text: 'Rooftop with rainy headphones', dessertId: 11 },
+      { id: 'c14d', text: 'Attic smelling of fresh butter', dessertId: 15 },
     ],
   },
   {
@@ -615,49 +888,96 @@ export const CHAOTIC_QUESTIONS: QuizQuestion[] = [
     options: [
       { id: 'c15a', text: 'Reheat something comforting', dessertId: 3 },
       { id: 'c15b', text: 'Grab milk and one cookie', dessertId: 5 },
-      { id: 'c15c', text: 'Balance snacks like Jenga', dessertId: 7 },
-      { id: 'c15d', text: 'Accidentally cook a feast', dessertId: 12 },
+      { id: 'c15c', text: 'Accidentally cook a feast', dessertId: 12 },
+      { id: 'c15d', text: 'Fry cinnamon snacks at 1 AM', dessertId: 16 },
+    ],
+  },
+  {
+    id: 116,
+    prompt: 'A penguin hands you the aux cord',
+    options: [
+      { id: 'c16a', text: 'Curated pastel jazz playlist', dessertId: 4 },
+      { id: 'c16b', text: 'Sad banger you deny loving', dessertId: 6 },
+      { id: 'c16c', text: 'Pure gentle rain sounds', dessertId: 9 },
+      { id: 'c16d', text: 'Coconut Mall at max volume', dessertId: 13 },
     ],
   },
 ];
 
 /**
- * Adds points across all 15 answers.
- * Tie-breaker: the tied dessert chosen most recently wins.
+ * Adds points across all 16 regular desserts (1–16).
+ * Secret Menu #17 (Midnight Waffle) unlocks when finishing Chaotic mode with a top-score tie!
+ * Otherwise, tie-breaker: the tied dessert chosen most recently wins.
  */
 export function calculateDessertResult(
   answers: Record<number, DessertId>,
-  questions: QuizQuestion[] = QUIZ_QUESTIONS
+  questions: QuizQuestion[] = QUIZ_QUESTIONS,
+  mode: QuizMode = 'cozy'
 ): Dessert {
   const scores: Record<number, number> = {};
   const lastChosenAt: Record<number, number> = {};
 
-  for (let id = 1; id <= 12; id++) {
+  for (let id = 1; id <= 16; id++) {
     scores[id] = 0;
     lastChosenAt[id] = -1;
   }
 
   questions.forEach((question, index) => {
     const pickedId = answers[question.id];
-    if (pickedId) {
+    if (pickedId && pickedId >= 1 && pickedId <= 16) {
       scores[pickedId] += 1;
       lastChosenAt[pickedId] = index;
     }
   });
 
-  let winningId: DessertId = 1;
-  for (let id = 2; id <= 12; id++) {
-    const candidate = id as DessertId;
-    if (
-      scores[candidate] > scores[winningId] ||
-      (scores[candidate] === scores[winningId] &&
-        lastChosenAt[candidate] > lastChosenAt[winningId])
-    ) {
+  let maxScore = -1;
+  for (let id = 1; id <= 16; id++) {
+    if (scores[id] > maxScore) {
+      maxScore = scores[id];
+    }
+  }
+
+  const tiedTopIds: DessertId[] = [];
+  for (let id = 1; id <= 16; id++) {
+    if (scores[id] === maxScore) {
+      tiedTopIds.push(id as DessertId);
+    }
+  }
+
+  // Secret Menu unlock: Chaotic mode + top-score tie!
+  if (mode === 'chaotic' && tiedTopIds.length >= 2) {
+    return DESSERTS[SECRET_DESSERT_ID];
+  }
+
+  let winningId: DessertId = tiedTopIds[0] ?? 1;
+  for (const candidate of tiedTopIds) {
+    if (lastChosenAt[candidate] > lastChosenAt[winningId]) {
       winningId = candidate;
     }
   }
 
   return DESSERTS[winningId];
+}
+
+export function getDessertSlug(id: DessertId): string {
+  return DESSERTS[id].name
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+export function getDessertBySlug(slug: string | null): Dessert | null {
+  if (!slug) return null;
+  const clean = slug.trim().toLowerCase();
+  if (!clean) return null;
+  for (const id of ALL_DESSERT_IDS) {
+    if (getDessertSlug(id) === clean) {
+      return DESSERTS[id];
+    }
+  }
+  return null;
 }
 
 export function shuffleOptions(options: QuizOption[]): QuizOption[] {

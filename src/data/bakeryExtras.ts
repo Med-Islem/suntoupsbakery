@@ -64,7 +64,56 @@ export const PEP_TALKS: Record<DessertId, [string, string, string]> = {
     'Stack one small win today—syrup comes right after.',
     'Thank you for being everybody’s favourite morning hype person.',
   ],
+  13: [
+    'Keep sipping your tea calmly while quietly winning at life.',
+    'Peaceful energy and competitive spirit make a lethal combo.',
+    'Even a rainy afternoon looks like studio art with you in it.',
+  ],
+  14: [
+    'Romanticize the tiny stuff—it is honestly your best magic.',
+    'Soft hearts survive the loudest days and still smell like berries.',
+    'Save room in your camera roll for another pretty sky today.',
+  ],
+  15: [
+    'A dramatic sigh resets the soul. Take one, then shine.',
+    'You are flaky only in the delicious layered French way.',
+    'Sunday-reset energy works on Tuesdays too, promise.',
+  ],
+  16: [
+    'Every boring errand deserves a cinnamon-sugar detour.',
+    'Your chaotic warmth turns strangers into instant friends.',
+    'Follow the good vibes—and maybe grab extra dipping cocoa.',
+  ],
+  17: [
+    'Secret Menu status: rare, starry, and totally impossible to copy.',
+    'Your midnight ideas are somehow always your best ideas.',
+    'Keep glowing like a warm waffle light at 2 AM.',
+  ],
 };
+
+/**
+ * Cozy daily bakery fortunes for the crack-a-cookie modal on WelcomeScreen.
+ */
+export const FORTUNE_COOKIES: string[] = [
+  'A tiny snack break today will fix 73% of your mood.',
+  'Someone secretly thinks your laugh is the best sound in the room.',
+  'An unexpected detour this week leads straight to something sweet.',
+  'You are allowed to take the warm corner piece for yourself today.',
+  'A cozy song you forgot about is about to find you again.',
+  'Drink some water and pretend you live above a sunny French bakery.',
+  'Your patience is quietly paying off—golden layers take time.',
+  'Text that one friend a silly meme. They really need it today.',
+  'Good lighting and crisp socks are already on your side tomorrow.',
+  'Stop worrying about the mess—even flour clouds look pretty in sunbeams.',
+  'A random compliment you gave someone is still living rent-free in their smile.',
+  'Trust the recipe, even if the batter looks weird right now.',
+  'Tonight is officially rated 10/10 for pajamas and zero emails.',
+  'You are about to remember something small that makes you grin out loud.',
+  'Two good things are warming up in the oven just for you.',
+  'Take the scenic route home—something cute is waiting on the corner.',
+  'Your instincts are sharp today. Pick the bold sprinkle.',
+  'Rest is an ingredient, not a shortcut. Let yourself rise.',
+];
 
 /**
  * Playful whispers when Suntoup sneaks into the quiz.
@@ -169,6 +218,31 @@ export const RECEIPT_EXTRAS: Record<
     totalLine: '1 brunch & 3 cheering fans',
     orderNote: 'Golden stack energy included.',
   },
+  13: {
+    lineItem: 'Quiet tea & Mario Kart crown',
+    totalLine: '1 calm sip & 1 secret victory',
+    orderNote: 'Serene until the blue shell.',
+  },
+  14: {
+    lineItem: 'Saved ticket stub & pink ribbon',
+    totalLine: '1 golden memory & extra cream',
+    orderNote: 'Cue soft sunset soundtrack.',
+  },
+  15: {
+    lineItem: '27 crisp butter layers',
+    totalLine: '1 dramatic sigh & fresh plan',
+    orderNote: 'Do not rush Sunday morning.',
+  },
+  16: {
+    lineItem: 'Spontaneous cinnamon side-quest',
+    totalLine: '1 shortcut & 2 wild stories',
+    orderNote: 'Still warm. Grab extra napkins.',
+  },
+  17: {
+    lineItem: 'Secret menu midnight starlight',
+    totalLine: '1 rare waffle & pure chaos',
+    orderNote: 'Authorized by Suntoup at 12 AM.',
+  },
 };
 
 export interface FriendVerdict {
@@ -177,10 +251,10 @@ export interface FriendVerdict {
   line: string;
 }
 
-const SOFTIES: DessertId[] = [3, 9, 5, 6];
-const CHAOS_CREW: DessertId[] = [1, 7, 12];
-const PLANNERS: DessertId[] = [4, 10, 8];
-const COZY_MOODY: DessertId[] = [2, 11, 6];
+const SOFTIES: DessertId[] = [3, 9, 5, 6, 14];
+const CHAOS_CREW: DessertId[] = [1, 7, 12, 16, 17];
+const PLANNERS: DessertId[] = [4, 10, 8, 15, 13];
+const COZY_MOODY: DessertId[] = [2, 11, 6, 13, 17];
 
 /**
  * Generates a witty, warm friendship verdict for any pair of desserts.

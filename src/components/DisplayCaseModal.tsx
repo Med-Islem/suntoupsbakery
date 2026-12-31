@@ -1,7 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Award, Lock, X } from 'lucide-react';
-import { DESSERTS, type DessertId } from '../data/quizData';
+import { Award, Lock, Sparkles, X } from 'lucide-react';
+import { DESSERTS, REGULAR_DESSERT_IDS, SECRET_DESSERT_ID, type DessertId } from '../data/quizData';
 import { bakeryAudio } from '../utils/bakeryAudio';
+import {
+  HAT_OPTIONS,
+  countRegularUnlocked,
+  loadSelectedHat,
+  saveSelectedHat,
+  type HatId,
+} from '../utils/stickerBook';
 import { ChefKittyArt } from './ChefKittyStamp';
 import { DessertArt } from './DessertArt';
 
@@ -9,23 +16,35 @@ interface DisplayCaseModalProps {
   currentDessertId: DessertId;
   unlockedIds: DessertId[];
   initialTab?: 'display' | 'stickers';
+  selectedHat?: HatId;
+  onHatChange?: (hat: HatId) => void;
   onClose: () => void;
 }
-
-const ALL_IDS: DessertId[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
 export function DisplayCaseModal({
   currentDessertId,
   unlockedIds,
   initialTab = 'display',
+  selectedHat,
+  onHatChange,
   onClose,
 }: DisplayCaseModalProps) {
   const [tab, setTab] = useState<'display' | 'stickers'>(initialTab);
   const [selectedId, setSelectedId] = useState<DessertId>(currentDessertId);
+  const [localHat, setLocalHat] = useState<HatId>(() => selectedHat ?? loadSelectedHat(unlockedIds));
+
+  const activeHat = selectedHat ?? localHat;
   const selected = DESSERTS[selectedId];
   const friend = DESSERTS[selected.bestFriendId];
   const rival = DESSERTS[selected.rivalId];
-  const hasAll = unlockedIds.length >= 12;
+
+  const regularCount = countRegularUnlocked(unlockedIds);
+  const hasSecret = unlockedIds.includes(SECRET_DESSERT_ID);
+  const hasAllRegular = regularCount >= 16;
+
+  const displayIds: DessertId[] = hasSecret
+    ? [...REGULAR_DESSERT_IDS, SECRET_DESSERT_ID]
+    : REGULAR_DESSERT_IDS;
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -41,6 +60,13 @@ export function DisplayCaseModal({
       document.body.style.overflow = prevOverflow;
     };
   }, [onClose]);
+
+  const handleSelectHat = (hat: HatId) => {
+    setLocalHat(hat);
+    saveSelectedHat(hat);
+    onHatChange?.(hat);
+    bakeryAudio.playSprinkle();
+  };
 
   return (
     <div
@@ -62,7 +88,7 @@ export function DisplayCaseModal({
               </h2>
               <p className="text-base font-semibold text-[#6C4B40]">
                 {tab === 'stickers'
-                  ? `Collected ${unlockedIds.length} of 12 sweet stamps in this browser.`
+                  ? `Collected ${regularCount} of 16 desserts${hasSecret ? ' + the secret waffle!' : ' (+1 secret menu item).'}`
                   : 'Tap any sweet treat to peek at its profile.'}
               </p>
             </div>
@@ -112,7 +138,7 @@ export function DisplayCaseModal({
                   : 'text-[#6C4B40] hover:text-[#4A2F27]'
               }`}
             >
-              Sticker book ({unlockedIds.length}/12)
+              Sticker book ({regularCount}/16{hasSecret ? ' ★' : ''})
             </button>
           </div>
         </header>
@@ -128,21 +154,78 @@ export function DisplayCaseModal({
                     Stamp card progress
                   </span>
                   <span className="font-display text-lg font-bold text-[#9B5E2A] tabular-nums">
-                    {unlockedIds.length} / 12
+                    {regularCount} / 16
                   </span>
                 </div>
                 <div className="mt-2 h-3 w-full overflow-hidden rounded-full border-2 border-[#4A2F27]/30 bg-[#F8E7C4]">
                   <div
                     className="h-full rounded-full bg-[#C7D6B0] transition-all duration-300"
-                    style={{ width: `${(unlockedIds.length / 12) * 100}%` }}
+                    style={{ width: `${(regularCount / 16) * 100}%` }}
                   />
                 </div>
               </div>
 
-              {/* Secret reward when all 12 desserts are collected! */}
-              {hasAll && (
+              {/* Suntoup's Hat Shop powered by sticker unlocks! */}
+              <div className="mb-5 rounded-3xl border-[2.5px] border-[#4A2F27]/30 bg-[#F8E7C4]/80 p-4 shadow-bakery-sm">
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-display text-lg font-bold text-[#4A2F27]">
+                      Suntoup’s Hat Shop
+                    </h3>
+                    <p className="text-sm font-semibold text-[#6C4B40]">
+                      Unlock cute chef accessories by collecting desserts!
+                    </p>
+                  </div>
+                  <ChefKittyArt size={52} blink hat={activeHat} className="shrink-0" />
+                </div>
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                  {HAT_OPTIONS.map((option) => {
+                    const unlocked = regularCount >= option.requiredRegular;
+                    const active = activeHat === option.id;
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        disabled={!unlocked}
+                        onClick={() => unlocked && handleSelectHat(option.id)}
+                        aria-pressed={active}
+                        className={`relative flex flex-col items-center rounded-2xl border-2 px-2 py-2 text-center transition-all ${
+                          active
+                            ? 'cursor-pointer border-[#4A2F27] bg-[#FFFBF2] shadow-bakery-sm scale-[1.03]'
+                            : unlocked
+                              ? 'cursor-pointer border-[#4A2F27]/30 bg-[#FFFBF2]/75 hover:border-[#4A2F27] hover:bg-[#FFFBF2]'
+                              : 'cursor-default border-dashed border-[#4A2F27]/25 bg-[#F8E7C4]/50 opacity-75'
+                        }`}
+                      >
+                        <div className="relative">
+                          <ChefKittyArt
+                            size={44}
+                            blink={false}
+                            hat={option.id}
+                            className={unlocked ? '' : 'opacity-30 grayscale'}
+                          />
+                          {!unlocked && (
+                            <span className="absolute inset-0 flex items-center justify-center">
+                              <Lock className="h-4 w-4 text-[#4A2F27]" aria-hidden="true" />
+                            </span>
+                          )}
+                        </div>
+                        <span className="mt-1 font-display text-xs font-bold leading-tight text-[#4A2F27]">
+                          {option.label}
+                        </span>
+                        <span className="text-[11px] font-bold text-[#6C4B40]">
+                          {unlocked ? (active ? 'Wearing' : 'Wear') : `${option.requiredRegular} stamps`}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Secret reward when all 16 regular desserts are collected! */}
+              {hasAllRegular && (
                 <div className="mb-5 flex flex-col sm:flex-row items-center gap-4 rounded-3xl border-[3px] border-[#4A2F27] bg-[#F8E7C4] p-5 text-center sm:text-left shadow-bakery-sm">
-                  <ChefKittyArt size={68} blink className="shrink-0" />
+                  <ChefKittyArt size={68} blink hat="golden" className="shrink-0" />
                   <div>
                     <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#4A2F27] bg-[#E5B26B] px-3 py-0.5 font-display text-sm font-bold text-[#4A2F27]">
                       <Award className="h-4 w-4" aria-hidden="true" />
@@ -152,15 +235,15 @@ export function DisplayCaseModal({
                       Suntoup’s Golden Whisk Award
                     </h3>
                     <p className="mt-0.5 text-base font-semibold text-[#6C4B40]">
-                      You baked every single dessert in the entire bakery. Official legend status—here is a lifetime supply of warm hugs and virtual sprinkles.
+                      You baked all 16 regular desserts in the bakery! Official legend status—lifetime warm hugs and virtual sprinkles unlocked.
                     </p>
                   </div>
                 </div>
               )}
 
-              {/* Collectible stamp grid */}
+              {/* Collectible regular stamp grid (16) */}
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                {ALL_IDS.map((id) => {
+                {REGULAR_DESSERT_IDS.map((id) => {
                   const item = DESSERTS[id];
                   const isUnlocked = unlockedIds.includes(id);
                   const isMine = id === currentDessertId;
@@ -222,17 +305,60 @@ export function DisplayCaseModal({
                 })}
               </div>
 
-              {!hasAll && (
-                <p className="mt-5 text-center text-base font-semibold text-[#6C4B40]">
-                  Collect all 12 desserts to unlock Suntoup’s secret award!
-                </p>
-              )}
+              {/* Secret Menu #17 bonus slot */}
+              <div className="mt-4">
+                <button
+                  type="button"
+                  disabled={!hasSecret}
+                  onClick={() => {
+                    if (hasSecret) {
+                      setSelectedId(SECRET_DESSERT_ID);
+                      setTab('display');
+                      bakeryAudio.playSprinkle();
+                    }
+                  }}
+                  className={`flex w-full flex-col sm:flex-row items-center gap-4 rounded-3xl border-[3px] p-4 text-center sm:text-left transition-all ${
+                    hasSecret
+                      ? 'cursor-pointer border-[#4A2F27] bg-[#E6DFEE] shadow-bakery-sm hover:-translate-y-0.5'
+                      : 'cursor-default border-dashed border-[#8B79A8]/65 bg-[#EDE7F4]'
+                  }`}
+                >
+                  <div className="relative shrink-0">
+                    <DessertArt
+                      id={SECRET_DESSERT_ID}
+                      size={78}
+                      className={hasSecret ? 'h-18 w-18' : 'h-18 w-18 opacity-20 grayscale'}
+                    />
+                    {!hasSecret && (
+                      <span className="absolute inset-0 flex items-center justify-center">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#8B79A8] bg-[#FFFBF2] text-[#564270]">
+                          <Lock className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                      </span>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#564270]/45 bg-[#FFFBF2] px-3 py-0.5 font-display text-xs font-bold text-[#564270]">
+                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>SECRET MENU #17</span>
+                    </div>
+                    <h3 className="mt-1 font-display text-xl font-bold text-[#4A2F27]">
+                      {hasSecret ? DESSERTS[SECRET_DESSERT_ID].name : '??? Hidden Late-Night Treat'}
+                    </h3>
+                    <p className="text-sm font-semibold text-[#564270]">
+                      {hasSecret
+                        ? DESSERTS[SECRET_DESSERT_ID].title
+                        : 'Hint: Finish Chaotic mode with a top-score tie to summon it!'}
+                    </p>
+                  </div>
+                </button>
+              </div>
             </div>
           ) : (
             <div>
-              {/* 12 dessert grid shelves */}
+              {/* Dessert grid shelves */}
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                {ALL_IDS.map((id) => {
+                {displayIds.map((id) => {
                   const item = DESSERTS[id];
                   const isSelected = id === selectedId;
                   const isMine = id === currentDessertId;
@@ -254,6 +380,11 @@ export function DisplayCaseModal({
                       {isMine && (
                         <span className="absolute -top-2 right-1.5 rounded-full border-2 border-[#4A2F27] bg-[#C7D6B0] px-2 py-0.5 font-display text-xs font-bold leading-none text-[#4A2F27]">
                           You!
+                        </span>
+                      )}
+                      {item.isSecret && (
+                        <span className="absolute -top-2 left-1.5 rounded-full border-2 border-[#564270] bg-[#C8B9DC] px-1.5 py-0.5 font-display text-[10px] font-bold leading-none text-[#4A2F27]">
+                          ★
                         </span>
                       )}
                       <DessertArt id={id} size={76} className="h-16 w-16 sm:h-18 sm:w-18" />

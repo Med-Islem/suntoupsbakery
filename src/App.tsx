@@ -17,7 +17,7 @@ import { loadSelectedHat, type HatId } from './utils/stickerBook';
 import {
   CHAOTIC_QUESTIONS,
   QUIZ_QUESTIONS,
-  calculateDessertResult,
+  calculateDessertOutcome,
   getDessertBySlug,
   shuffleOptions,
   type Dessert,
@@ -49,6 +49,9 @@ export default function App() {
   );
   const [resultId, setResultId] = useState<DessertId | null>(
     () => restoredResult?.dessertId ?? null
+  );
+  const [secondaryId, setSecondaryId] = useState<DessertId | null>(
+    () => restoredResult?.secondaryId ?? null
   );
   const [soundOn, setSoundOn] = useState(false);
   const [selectedHat, setSelectedHat] = useState<HatId>(
@@ -89,6 +92,7 @@ export default function App() {
     setAnswers({});
     setCurrentIndex(0);
     setResultId(null);
+    setSecondaryId(null);
     setScreen('quiz');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [mode]);
@@ -108,8 +112,9 @@ export default function App() {
       setCurrentIndex((prev) => prev + 1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      const computed = calculateDessertResult(answersRef.current, questions, mode);
-      setResultId(computed.id);
+      const outcome = calculateDessertOutcome(answersRef.current, questions, mode);
+      setResultId(outcome.dessert.id);
+      setSecondaryId(outcome.secondaryId);
       setScreen('baking');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -278,6 +283,7 @@ export default function App() {
       {screen === 'result' && resultId !== null && (
         <ResultScreen
           dessertId={resultId}
+          secondaryId={secondaryId}
           mode={mode}
           challengerDessertId={challengerDessert?.id ?? null}
           selectedHat={selectedHat}

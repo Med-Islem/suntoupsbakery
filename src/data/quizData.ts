@@ -904,16 +904,22 @@ export const CHAOTIC_QUESTIONS: QuizQuestion[] = [
   },
 ];
 
+export interface DessertOutcome {
+  dessert: Dessert;
+  secondaryId: DessertId | null;
+}
+
 /**
- * Adds points across all 16 regular desserts (1–16).
+ * Adds points across all 16 regular desserts (1–16) and also identifies
+ * the runner-up dessert (score >= 1) for subtle secondary-trait nuance.
  * Secret Menu #17 (Midnight Waffle) unlocks when finishing Chaotic mode with a top-score tie!
  * Otherwise, tie-breaker: the tied dessert chosen most recently wins.
  */
-export function calculateDessertResult(
+export function calculateDessertOutcome(
   answers: Record<number, DessertId>,
   questions: QuizQuestion[] = QUIZ_QUESTIONS,
   mode: QuizMode = 'cozy'
-): Dessert {
+): DessertOutcome {
   const scores: Record<number, number> = {};
   const lastChosenAt: Record<number, number> = {};
 
@@ -946,7 +952,16 @@ export function calculateDessertResult(
 
   // Secret Menu unlock: Chaotic mode + top-score tie!
   if (mode === 'chaotic' && tiedTopIds.length >= 2) {
-    return DESSERTS[SECRET_DESSERT_ID];
+    let secretRunnerUp: DessertId = tiedTopIds[0];
+    for (const candidate of tiedTopIds) {
+      if (lastChosenAt[candidate] > lastChosenAt[secretRunnerUp]) {
+        secretRunnerUp = candidate;
+      }
+    }
+    return {
+      dessert: DESSERTS[SECRET_DESSERT_ID],
+      secondaryId: secretRunnerUp,
+    };
   }
 
   let winningId: DessertId = tiedTopIds[0] ?? 1;
@@ -956,7 +971,36 @@ export function calculateDessertResult(
     }
   }
 
-  return DESSERTS[winningId];
+  let secondaryId: DessertId | null = null;
+  let secondaryScore = 0;
+  for (let id = 1; id <= 16; id++) {
+    const candidate = id as DessertId;
+    if (candidate === winningId) continue;
+    const sc = scores[candidate];
+    if (sc <= 0) continue;
+    if (
+      sc > secondaryScore ||
+      (sc === secondaryScore &&
+        secondaryId !== null &&
+        lastChosenAt[candidate] > lastChosenAt[secondaryId])
+    ) {
+      secondaryScore = sc;
+      secondaryId = candidate;
+    }
+  }
+
+  return {
+    dessert: DESSERTS[winningId],
+    secondaryId,
+  };
+}
+
+export function calculateDessertResult(
+  answers: Record<number, DessertId>,
+  questions: QuizQuestion[] = QUIZ_QUESTIONS,
+  mode: QuizMode = 'cozy'
+): Dessert {
+  return calculateDessertOutcome(answers, questions, mode).dessert;
 }
 
 export function getDessertSlug(id: DessertId): string {

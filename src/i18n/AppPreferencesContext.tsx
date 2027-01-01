@@ -89,11 +89,11 @@ export const EN_UI = {
   langToggleAria: 'Switch language to Arabic',
   heroTitle: 'Which Dessert Are You?',
   heroIntroCozy:
-    'A silly, cozy 16-question personality quiz to find out which sweet treat matches your whole vibe.',
+    'Sixteen bite-sized questions, zero wrong crumbs — meet the sweet treat that secretly shares your whole personality.',
   heroIntroChaotic:
-    'Sixteen extra-silly, slightly unhinged questions involving ducks, raccoons, and singing toasters.',
+    'Sixteen delightfully unhinged questions involving ducks, raccoons, and singing toasters. Enter the oven at your own risk.',
   heroIntroSleepy:
-    'A sleepy midnight bakery quiz — 16 cozy questions to meet your late-night dessert twin.',
+    'Warm oven light, quiet stars, and 16 cozy questions to meet your late-night dessert twin.',
   metaQuestions: '16 quick questions',
   metaDesserts: '16 desserts + 1 secret',
   metaDuration: 'About 3 minutes',
@@ -151,7 +151,7 @@ export const EN_UI = {
   bakeWholeAgain: 'Bake whole again',
   moodBoost: 'Mood boost',
   pairHeading: 'Pair a drink & extra toppings',
-  fluffiness: 'Fluffiness',
+  fluffiness: 'Warmth',
   chaosLevel: 'Chaos level',
   bestTimeToEat: 'Best time to eat',
   statSweetness: 'Sweetness',
@@ -284,6 +284,8 @@ export const EN_UI = {
   inAppTryAnyway: 'Try downloading here anyway',
   readyToDownloadTitle: 'Your card is ready to save!',
   readyToDownloadBtn: 'Download card',
+  customizePairingBtn: 'Drink & toppings',
+  hintBadgePrefix: 'Blend:',
 };
 
 export const AR_UI: typeof EN_UI = {
@@ -302,11 +304,11 @@ export const AR_UI: typeof EN_UI = {
   langToggleAria: 'Switch language to English',
   heroTitle: 'أي حلوى تشبه شخصيتك؟',
   heroIntroCozy:
-    'اختبار شخصية لطيف وممتع من 16 سؤالاً لتكتشف أي حلوى دافئة تشبه روحك.',
+    'ستة عشر سؤالاً خفيفاً بلا إجابات خاطئة — اكتشف أي حلوى دافئة تشبه شخصيتك سراً.',
   heroIntroChaotic:
-    'ستة عشر سؤالاً مضحكاً ومجنوناً قليلاً عن البطّ والراكون والمحامص المغنية!',
+    'ستة عشر سؤالاً مضحكاً ومجنوناً قليلاً عن البطّ والراكون والمحامص المغنية. ادخل الفرن على مسؤوليتك!',
   heroIntroSleepy:
-    'اختبار المخبز الليلي النعسان — 16 سؤالاً دافئاً لتعرف توأمك الحلو آخر الليل.',
+    'ضوء فرن دافئ ونجوم هادئة — 16 سؤالاً لطيفاً لتلتقي بتوأمك الحلو آخر الليل.',
   metaQuestions: '16 سؤالاً سريعاً',
   metaDesserts: '16 حلوى + 1 سرية',
   metaDuration: 'حوالي 3 دقائق',
@@ -361,7 +363,7 @@ export const AR_UI: typeof EN_UI = {
   bakeWholeAgain: 'أعد خبزها كاملة',
   moodBoost: 'دفعة لطافة',
   pairHeading: 'أضف مشروباً وإضافات لطيفة',
-  fluffiness: 'الهشاشة',
+  fluffiness: 'الدفء',
   chaosLevel: 'مستوى الفوضى',
   bestTimeToEat: 'أفضل وقت للأكل',
   statSweetness: 'الحلاوة',
@@ -494,6 +496,8 @@ export const AR_UI: typeof EN_UI = {
   inAppTryAnyway: 'جرّب التحميل هنا على أي حال',
   readyToDownloadTitle: 'بطاقتك جاهزة للحفظ!',
   readyToDownloadBtn: 'تحميل البطاقة',
+  customizePairingBtn: 'مشروب وإضافات',
+  hintBadgePrefix: 'لمسة:',
 };
 
 function getArFriendVerdict(myId: DessertId, friendId: DessertId): FriendVerdict {

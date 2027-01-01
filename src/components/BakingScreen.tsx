@@ -49,7 +49,7 @@ export function BakingScreen({ mode, onComplete }: BakingScreenProps) {
           : '90%';
 
   return (
-    <main className="relative z-10 flex min-h-dvh w-full flex-col items-center justify-center px-5 py-10 text-center">
+    <main className="animate-screen-enter relative z-10 flex min-h-dvh w-full flex-col items-center justify-center px-5 py-10 text-center">
       <div className="flex w-full max-w-md flex-col items-center">
         {isChaotic && !isDone && (
           <div className="chaos-tape mb-2 -rotate-2 rounded-full px-4 py-0.5">

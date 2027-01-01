@@ -145,7 +145,7 @@ export function QuestionScreen({
   const trayFilled = Math.min(totalQuestions, answeredCount);
 
   return (
-    <div className="relative z-10 flex min-h-dvh w-full flex-col items-center px-3.5 pt-16 pb-4 sm:px-6 sm:pt-18 lg:pt-5">
+    <div className="animate-screen-enter relative z-10 flex min-h-dvh w-full flex-col items-center px-3.5 pt-15 pb-4 sm:px-6 sm:pt-18 lg:pt-5">
       <div className="flex w-full max-w-2xl flex-col gap-2.5 sm:gap-3.5">
         {/* Top bar: Back button + quiet title (or chaotic caution ribbon!) */}
         <header className="flex items-center justify-between gap-3 pe-0 lg:pe-0">
@@ -278,7 +278,7 @@ export function QuestionScreen({
                     ...(isChaotic ? { ['--chaos-tilt' as string]: tilt } : undefined),
                   }}
                   aria-pressed={isHighlighted}
-                  className={`group relative flex min-h-[62px] sm:min-h-[82px] w-full cursor-pointer items-center gap-3 rounded-2xl sm:rounded-3xl border-[2.5px] sm:border-[3px] px-3.5 py-2.5 sm:px-4 sm:py-3 text-start transition-colors duration-150 ${
+                  className={`group relative flex min-h-[56px] sm:min-h-[82px] w-full cursor-pointer items-center gap-3 rounded-2xl sm:rounded-3xl border-[2.5px] sm:border-[3px] px-3.5 py-2 sm:px-4 sm:py-3 text-start transition-colors duration-150 ${
                     isChaotic ? 'chaos-card-tilt ' : ''
                   }${
                     isJustChosen

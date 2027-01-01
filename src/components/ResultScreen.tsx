@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   Check,
+  ChevronDown,
+  Coffee,
   Cookie,
   Copy,
   Download,
@@ -17,6 +19,7 @@ import {
 } from 'lucide-react';
 import { DESSERT_CARD_THEMES } from '../data/dessertThemes';
 import { type DessertId, type QuizMode } from '../data/quizData';
+import { getSecondaryTrait } from '../data/secondaryTraits';
 import { useAppPreferences } from '../i18n/AppPreferencesContext';
 import { bakeryAudio } from '../utils/bakeryAudio';
 import {
@@ -68,6 +71,7 @@ import {
 
 interface ResultScreenProps {
   dessertId: DessertId;
+  secondaryId?: DessertId | null;
   mode: QuizMode;
   challengerDessertId?: DessertId | null;
   selectedHat: HatId;
@@ -87,6 +91,7 @@ const CRUMB_VECTORS = [
 
 export function ResultScreen({
   dessertId,
+  secondaryId = null,
   mode,
   challengerDessertId = null,
   selectedHat,
@@ -124,6 +129,13 @@ export function ResultScreen({
   const [selectedToppings, setSelectedToppings] = useState<ToppingId[]>(
     () => restoredResult?.toppings ?? []
   );
+  const [showPairing, setShowPairing] = useState(
+    () =>
+      Boolean(
+        (restoredResult?.drink && restoredResult.drink !== 'none') ||
+          (restoredResult?.toppings && restoredResult.toppings.length > 0)
+      )
+  );
   const [modalTab, setModalTab] = useState<'display' | 'stickers' | null>(null);
   const [showMiniGame, setShowMiniGame] = useState(false);
   const [miniProgress, setMiniProgress] = useState<MiniGameProgress>(() => loadMiniGameProgress());
@@ -150,6 +162,8 @@ export function ResultScreen({
   const autoDownloadHandledRef = useRef(false);
 
   const dessert = getDessert(dessertId);
+  const activeSecondaryId = secondaryId ?? restoredResult?.secondaryId ?? null;
+  const secondaryTrait = getSecondaryTrait(activeSecondaryId, lang);
   const pepTalks = getPepTalks(dessertId);
   const mostLikelyTo = getMostLikelyTo(dessertId);
   const receiptExtra = getReceiptExtras(dessertId);
@@ -263,6 +277,7 @@ export function ResultScreen({
     if (!isInAppBrowser()) return false;
     const targetUrl = buildExternalBrowserResultUrl({
       dessertId: dessert.id,
+      secondaryId: activeSecondaryId ?? undefined,
       mode,
       target,
       lang,
@@ -359,8 +374,9 @@ export function ResultScreen({
       ? `${cleanName} — ${dessert.name} (${dessert.title})!`
       : `${dessert.name} — ${dessert.title}!`;
 
-    return [
+    const lines = [
       `${lead}${mode === 'chaotic' ? ` · ${t.chaoticMode}` : ''}`,
+      ...(secondaryTrait ? [`${t.hintBadgePrefix} ${secondaryTrait.badge}`] : []),
       `${t.mostLikelyLabel}: ${mostLikelyTo}`,
       dessert.summary,
       `${t.statSweetness} ${dessert.stats.sweetness}% · ${t.statSpice} ${dessert.stats.spice}% · ${t.statFluff} ${dessert.stats.fluff}% · ${t.statChaos} ${dessert.stats.chaos}%`,
@@ -368,7 +384,9 @@ export function ResultScreen({
       `${t.superpower}: ${dessert.superpower}`,
       `${t.bestFriend}: ${bestFriend.name} · ${t.bakeryRival}: ${rival.name}`,
       challengeUrl,
-    ].join('\n');
+    ];
+
+    return lines.join('\n');
   };
 
   const handleShare = async () => {
@@ -493,8 +511,8 @@ export function ResultScreen({
   const isChaotic = mode === 'chaotic';
 
   return (
-    <div className="relative z-10 flex min-h-dvh w-full flex-col items-center px-4 pt-18 pb-10 sm:px-6 sm:pt-16 lg:pt-10">
-      <main className="w-full max-w-2xl">
+    <div className="relative z-10 flex min-h-dvh w-full flex-col items-center px-3.5 pt-16 pb-10 sm:px-6 sm:pt-16 lg:pt-10">
+      <main className="animate-screen-enter w-full max-w-2xl">
         {/* Celebratory Sleepy Nightcap unlock banner when finishing in Night mode! */}
         {justUnlockedNightcap && (
           <div
@@ -619,7 +637,7 @@ export function ResultScreen({
 
         {/* Alternate Bakery Receipt view */}
         {cardStyle === 'receipt' ? (
-          <div className="space-y-4">
+          <div className="animate-section-reveal space-y-4">
             <ReceiptCardView
               dessert={dessert}
               mode={mode}
@@ -666,7 +684,7 @@ export function ResultScreen({
         ) : (
         /* Main postcard result card (Moonlit Bakery night edition with soft stars!) */
         <section
-          className={`relative overflow-hidden rounded-[2.25rem] border-[3.5px] border-[#4A2F27] dark:border-[#556788] p-3 sm:p-4 shadow-bakery text-center text-[#4A2F27] dark:text-[#D8DCE6] transition-colors duration-300 ${
+          className={`animate-section-reveal relative overflow-hidden rounded-[2.25rem] border-[3.5px] border-[#4A2F27] dark:border-[#556788] p-2 sm:p-4 shadow-bakery text-center text-[#4A2F27] dark:text-[#D8DCE6] transition-colors duration-300 ${
             isChaotic ? '-rotate-[0.6deg]' : ''
           }`}
           style={{
@@ -698,7 +716,7 @@ export function ResultScreen({
 
           {/* Dashed inner pastry-ticket frame */}
           <div
-            className="relative rounded-[1.6rem] border-2 border-dashed px-4 py-7 sm:px-8 sm:py-9"
+            className="relative rounded-[1.6rem] border-2 border-dashed px-3.5 py-5 sm:px-8 sm:py-8"
             style={{
               borderColor: isDark ? 'rgba(143, 162, 196, 0.34)' : theme.frameDash,
             }}
@@ -754,9 +772,9 @@ export function ResultScreen({
             </div>
 
             {/* Hero dessert framed inside a cozy lace doily medallion */}
-            <div className="relative mx-auto my-5 flex h-56 w-56 sm:h-64 sm:w-64 items-center justify-center">
+            <div className="relative mx-auto my-4 sm:my-5 flex h-48 w-48 sm:h-60 sm:w-60 items-center justify-center">
               <div
-                className="animate-soft-glow absolute h-52 w-52 sm:h-60 sm:w-60 rounded-full"
+                className="animate-soft-glow absolute h-44 w-44 sm:h-56 sm:w-56 rounded-full"
                 style={{
                   backgroundColor: isDark ? 'rgba(143, 162, 196, 0.16)' : dessert.glowColor,
                   filter: 'blur(24px)',
@@ -765,7 +783,7 @@ export function ResultScreen({
               />
               {/* Doily circle */}
               <div
-                className="pointer-events-none absolute h-48 w-48 sm:h-56 sm:w-56 rounded-full border-[3px] border-dashed bg-[#FFFBF2]/92 dark:bg-[#232B3D] shadow-bakery-sm"
+                className="pointer-events-none absolute h-42 w-42 sm:h-52 sm:w-52 rounded-full border-[3px] border-dashed bg-[#FFFBF2]/92 dark:bg-[#232B3D] shadow-bakery-sm"
                 style={{ borderColor: isDark ? '#556788' : theme.accentStroke }}
                 aria-hidden="true"
               />
@@ -840,25 +858,66 @@ export function ResultScreen({
                     bites={bites}
                     tossedSprinkles={tossedSprinkles}
                     svgRef={dessertSvgRef}
-                    className="h-46 w-46 sm:h-54 sm:w-54 overflow-visible drop-shadow-[0_12px_16px_rgba(74,47,39,0.16)] dark:drop-shadow-[0_0_2px_rgba(216,220,230,0.38)]"
+                    className="h-40 w-40 sm:h-52 sm:w-52 overflow-visible drop-shadow-[0_12px_16px_rgba(74,47,39,0.16)] dark:drop-shadow-[0_0_2px_rgba(216,220,230,0.38)]"
                   />
                 </div>
               </button>
             </div>
 
-            {/* Playful Sprinkle & Bite easter egg buttons */}
-            <div className="mb-3 flex flex-wrap items-center justify-center gap-2.5">
+            {/* Dessert name, title pill & coherent secondary-trait blend */}
+            <h1 className="font-display text-[clamp(2rem,6vw,3.15rem)] font-bold leading-tight text-[#4A2F27] dark:text-[#D8DCE6]">
+              {dessert.name}
+            </h1>
+            <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+              <div className="inline-block rounded-full border-2 border-[#4A2F27]/20 bg-[#FFFBF2] px-4 py-1 shadow-bakery-sm dark:border-[#364461] dark:bg-[#1A2233]">
+                <p
+                  className="font-display text-base sm:text-xl font-semibold"
+                  style={{ color: isDark ? '#B8A88D' : theme.titleColor }}
+                >
+                  {dessert.title}
+                </p>
+              </div>
+              {secondaryTrait && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-dashed border-[#4A2F27]/30 bg-[#FFFBF2]/75 px-3 py-1 font-display text-xs sm:text-sm font-semibold text-[#6C4B40] dark:border-[#556788]/70 dark:bg-[#131926]/85 dark:text-[#94A0B8]">
+                  <span>{t.hintBadgePrefix}</span>
+                  <span className="text-[#4A2F27] dark:text-[#C5D0E4]">{secondaryTrait.badge}</span>
+                </span>
+              )}
+            </div>
+
+            {/* Friendly description + subtle runner-up nuance */}
+            <p className="mx-auto mt-3.5 max-w-lg text-base sm:text-[17px] font-semibold leading-relaxed text-[#4A2F27] dark:text-[#C5D0E4]">
+              {dessert.description}
+            </p>
+            {secondaryTrait && (
+              <p className="mx-auto mt-1.5 max-w-md text-sm font-medium leading-relaxed text-[#6C4B40] dark:text-[#94A0B8]">
+                {secondaryTrait.note}
+              </p>
+            )}
+
+            {/* Relatable "Most likely to..." ribbon */}
+            <div className="mx-auto mt-4 max-w-md rounded-2xl border-2 border-dashed border-[#4A2F27]/30 bg-[#F8E7C4]/85 px-4 py-2.5 shadow-bakery-sm dark:border-[#556788] dark:bg-[#1E283D]">
+              <p className="font-display text-[11px] font-bold uppercase tracking-widest text-[#9B5E2A] dark:text-[#B8A88D]">
+                ★ {t.mostLikelyLabel} ★
+              </p>
+              <p className="mt-0.5 font-display text-base sm:text-[17px] font-semibold leading-snug text-[#4A2F27] dark:text-[#D8DCE6]">
+                {mostLikelyTo}
+              </p>
+            </div>
+
+            {/* Playful interactive controls + collapsible pairing toggle */}
+            <div className="mt-4 mb-2 flex flex-wrap items-center justify-center gap-2">
               <button
                 type="button"
                 onClick={handleTossSprinkles}
-                className="jelly-btn cursor-pointer rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#F2B8A8] shadow-bakery-sm dark:border-[#364461] dark:bg-[#1A2233] dark:text-[#D8DCE6] dark:hover:bg-[#222C42]"
+                className="jelly-btn cursor-pointer rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-3.5 py-1.5 text-sm sm:text-base font-bold text-[#4A2F27] hover:bg-[#F2B8A8] shadow-bakery-sm dark:border-[#364461] dark:bg-[#1A2233] dark:text-[#D8DCE6] dark:hover:bg-[#222C42]"
               >
                 {t.tossSprinkles}
               </button>
               <button
                 type="button"
                 onClick={handleBiteToggle}
-                className="jelly-btn cursor-pointer rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#FBF0D9] shadow-bakery-sm dark:border-[#364461] dark:bg-[#1A2233] dark:text-[#D8DCE6] dark:hover:bg-[#222C42]"
+                className="jelly-btn cursor-pointer rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-3.5 py-1.5 text-sm sm:text-base font-bold text-[#4A2F27] hover:bg-[#FBF0D9] shadow-bakery-sm dark:border-[#364461] dark:bg-[#1A2233] dark:text-[#D8DCE6] dark:hover:bg-[#222C42]"
               >
                 {bites >= 3
                   ? t.bakeWholeAgain
@@ -869,7 +928,7 @@ export function ResultScreen({
               <button
                 type="button"
                 onClick={handleMoodBoost}
-                className="jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#4A2F27] bg-[#C7D6B0] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#D5E1C2] shadow-bakery-sm dark:border-[#0B0F1A] dark:bg-[#2F433D] dark:text-[#D1E3DC] dark:hover:bg-[#39514A]"
+                className="jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#4A2F27] bg-[#C7D6B0] px-3.5 py-1.5 text-sm sm:text-base font-bold text-[#4A2F27] hover:bg-[#D5E1C2] shadow-bakery-sm dark:border-[#0B0F1A] dark:bg-[#2F433D] dark:text-[#D1E3DC] dark:hover:bg-[#39514A]"
               >
                 <Sparkles className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
                 <span>{t.moodBoost}</span>
@@ -880,114 +939,115 @@ export function ResultScreen({
                   setShowMiniGame(true);
                   bakeryAudio.playPop();
                 }}
-                className="jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#4A2F27] bg-[#E8BA7E]/90 px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:bg-[#E8BA7E] shadow-bakery-sm dark:border-[#556788] dark:bg-[#222C42] dark:text-[#E8ECF5] dark:hover:bg-[#2B3854]"
+                className="jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#4A2F27] bg-[#E8BA7E]/90 px-3.5 py-1.5 text-sm sm:text-base font-bold text-[#4A2F27] hover:bg-[#E8BA7E] shadow-bakery-sm dark:border-[#556788] dark:bg-[#222C42] dark:text-[#E8ECF5] dark:hover:bg-[#2B3854]"
               >
                 <Cookie className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
                 <span>{t.bakeTreatBtn}</span>
               </button>
-            </div>
-
-            {/* Drink & Topping Pairing Bar (renders live & onto exported Postcard PNG!) */}
-            <div className="mx-auto mb-5 max-w-lg rounded-2xl border-2 border-[#4A2F27]/18 bg-[#FFFBF2]/90 px-3.5 py-2.5 text-center shadow-bakery-sm dark:border-[#364461] dark:bg-[#1A2233]/92">
-              <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[#6C4B40] dark:text-[#94A0B8]">
-                {t.pairHeading}
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-1.5">
-                {drinkOptions.map((opt) => {
-                  const active = selectedDrink === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedDrink(opt.id);
-                        bakeryAudio.playPop();
-                      }}
-                      aria-pressed={active}
-                      className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors ${
-                        active
-                          ? 'border-[#4A2F27] bg-[#F8E7C4] text-[#4A2F27] dark:border-[#8FA2C4] dark:bg-[#2B3854] dark:text-[#E8ECF5]'
-                          : 'border-[#4A2F27]/20 bg-[#FFFBF2] text-[#6C4B40] hover:border-[#4A2F27]/60 dark:border-[#2E3A54] dark:bg-[#131926] dark:text-[#94A0B8] dark:hover:border-[#556788]'
-                      }`}
-                    >
-                      {opt.id !== 'none' && <DrinkArt id={opt.id} size={18} />}
-                      <span>{opt.shortLabel}</span>
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5">
-                {toppingOptions.map((opt) => {
-                  const isLockedBonus =
-                    Boolean(opt.bonus) &&
-                    !miniProgress.unlockedToppings.includes(opt.id as BonusToppingId);
-                  const active = selectedToppings.includes(opt.id);
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      title={isLockedBonus ? t.bonusToppingLockedHint : opt.label}
-                      onClick={() => {
-                        if (isLockedBonus) {
-                          setShowMiniGame(true);
-                          bakeryAudio.playPop();
-                        } else {
-                          toggleTopping(opt.id);
-                        }
-                      }}
-                      aria-pressed={active}
-                      className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors ${
-                        active
-                          ? 'border-[#4A2F27] bg-[#DCE7CB] text-[#4A2F27] dark:border-[#3F625B] dark:bg-[#172524] dark:text-[#B8D6CE]'
-                          : isLockedBonus
-                            ? 'border-dashed border-[#9B5E2A]/45 bg-[#F8E7C4]/50 text-[#6C4B40] hover:border-[#4A2F27] dark:border-[#556788] dark:bg-[#131926] dark:text-[#94A0B8] dark:hover:border-[#8FA2C4]'
-                            : 'border-[#4A2F27]/20 bg-[#FFFBF2] text-[#6C4B40] hover:border-[#4A2F27]/60 dark:border-[#2E3A54] dark:bg-[#131926] dark:text-[#94A0B8] dark:hover:border-[#556788]'
-                      }`}
-                    >
-                      {isLockedBonus ? (
-                        <Lock className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
-                      ) : (
-                        <ToppingArt id={opt.id} size={18} />
-                      )}
-                      <span>{opt.shortLabel}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Dessert name & cute title pill */}
-            <h1 className="font-display text-[clamp(2.2rem,6vw,3.25rem)] font-bold leading-tight text-[#4A2F27] dark:text-[#D8DCE6]">
-              {dessert.name}
-            </h1>
-            <div className="mt-2 inline-block rounded-full border-2 border-[#4A2F27]/20 bg-[#FFFBF2] px-5 py-1 shadow-bakery-sm dark:border-[#364461] dark:bg-[#1A2233]">
-              <p
-                className="font-display text-lg sm:text-xl font-semibold"
-                style={{ color: isDark ? '#B8A88D' : theme.titleColor }}
+              <button
+                type="button"
+                onClick={() => {
+                  setShowPairing((prev) => !prev);
+                  bakeryAudio.playPop();
+                }}
+                aria-expanded={showPairing}
+                aria-controls="pairing-panel"
+                className={`jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 px-3.5 py-1.5 text-sm sm:text-base font-bold transition-colors ${
+                  showPairing || selectedDrink !== 'none' || selectedToppings.length > 0
+                    ? 'border-[#4A2F27] bg-[#F8E7C4] text-[#4A2F27] dark:border-[#8FA2C4] dark:bg-[#2B3854] dark:text-[#E8ECF5]'
+                    : 'border-[#4A2F27]/35 bg-[#FFFBF2]/85 text-[#6C4B40] hover:border-[#4A2F27] hover:text-[#4A2F27] dark:border-[#364461] dark:bg-[#131926] dark:text-[#94A0B8] dark:hover:border-[#556788] dark:hover:text-[#D8DCE6]'
+                }`}
               >
-                {dessert.title}
-              </p>
+                <Coffee className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+                <span>{t.customizePairingBtn}</span>
+                <ChevronDown
+                  className={`h-4 w-4 stroke-[2.5] transition-transform duration-200 ${showPairing ? 'rotate-180' : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
             </div>
 
-            {/* Cute relatable "Most likely to..." ribbon right on the card! */}
-            <div className="mx-auto mt-3.5 max-w-md rounded-2xl border-2 border-dashed border-[#4A2F27]/35 bg-[#F8E7C4]/90 px-4 py-2.5 shadow-bakery-sm dark:border-[#556788] dark:bg-[#1E283D]">
-              <p className="font-display text-[11px] font-bold uppercase tracking-widest text-[#9B5E2A] dark:text-[#B8A88D]">
-                ★ {t.mostLikelyLabel} ★
-              </p>
-              <p className="mt-0.5 font-display text-base sm:text-[17px] font-semibold leading-snug text-[#4A2F27] dark:text-[#D8DCE6]">
-                {mostLikelyTo}
-              </p>
-            </div>
+            {/* Collapsible Drink & Topping Pairing Bar (renders live & onto exported Postcard PNG!) */}
+            {showPairing && (
+              <div
+                id="pairing-panel"
+                className="animate-section-reveal mx-auto mt-2.5 mb-3 max-w-lg rounded-2xl border-2 border-[#4A2F27]/18 bg-[#FFFBF2]/92 px-3.5 py-2.5 text-center shadow-bakery-sm dark:border-[#364461] dark:bg-[#1A2233]/92"
+              >
+                <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[#6C4B40] dark:text-[#94A0B8]">
+                  {t.pairHeading}
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-1.5">
+                  {drinkOptions.map((opt) => {
+                    const active = selectedDrink === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedDrink(opt.id);
+                          bakeryAudio.playPop();
+                        }}
+                        aria-pressed={active}
+                        className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors ${
+                          active
+                            ? 'border-[#4A2F27] bg-[#F8E7C4] text-[#4A2F27] dark:border-[#8FA2C4] dark:bg-[#2B3854] dark:text-[#E8ECF5]'
+                            : 'border-[#4A2F27]/20 bg-[#FFFBF2] text-[#6C4B40] hover:border-[#4A2F27]/60 dark:border-[#2E3A54] dark:bg-[#131926] dark:text-[#94A0B8] dark:hover:border-[#556788]'
+                        }`}
+                      >
+                        {opt.id !== 'none' && <DrinkArt id={opt.id} size={18} />}
+                        <span>{opt.shortLabel}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5">
+                  {toppingOptions.map((opt) => {
+                    const isLockedBonus =
+                      Boolean(opt.bonus) &&
+                      !miniProgress.unlockedToppings.includes(opt.id as BonusToppingId);
+                    const active = selectedToppings.includes(opt.id);
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        title={isLockedBonus ? t.bonusToppingLockedHint : opt.label}
+                        onClick={() => {
+                          if (isLockedBonus) {
+                            setShowMiniGame(true);
+                            bakeryAudio.playPop();
+                          } else {
+                            toggleTopping(opt.id);
+                          }
+                        }}
+                        aria-pressed={active}
+                        className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors ${
+                          active
+                            ? 'border-[#4A2F27] bg-[#DCE7CB] text-[#4A2F27] dark:border-[#3F625B] dark:bg-[#172524] dark:text-[#B8D6CE]'
+                            : isLockedBonus
+                              ? 'border-dashed border-[#9B5E2A]/45 bg-[#F8E7C4]/50 text-[#6C4B40] hover:border-[#4A2F27] dark:border-[#556788] dark:bg-[#131926] dark:text-[#94A0B8] dark:hover:border-[#8FA2C4]'
+                              : 'border-[#4A2F27]/20 bg-[#FFFBF2] text-[#6C4B40] hover:border-[#4A2F27]/60 dark:border-[#2E3A54] dark:bg-[#131926] dark:text-[#94A0B8] dark:hover:border-[#556788]'
+                        }`}
+                      >
+                        {isLockedBonus ? (
+                          <Lock className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
+                        ) : (
+                          <ToppingArt id={opt.id} size={18} />
+                        )}
+                        <span>{opt.shortLabel}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
-            {/* Friendly description */}
-            <p className="mx-auto mt-4 max-w-lg text-[17px] font-semibold leading-relaxed text-[#4A2F27] dark:text-[#C5D0E4]">
-              {dessert.description}
-            </p>
+            {/* Divider separating hero identity from baking report details */}
+            <hr className="my-5 border-t-2 border-dashed border-[#4A2F27]/15 dark:border-[#364461]/70" />
 
             {/* Three cute Baking Report mini-cards */}
-            <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
-              <div className="rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-4 shadow-bakery-sm dark:border-[#2E3A54] dark:bg-[#1A2233]">
-                <p className="text-base font-semibold text-[#6C4B40] dark:text-[#94A0B8]">{t.fluffiness}</p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 text-center">
+              <div className="col-span-2 sm:col-span-1 rounded-2xl border-2 border-[#4A2F27]/18 bg-[#FFFBF2] p-3.5 sm:p-4 shadow-bakery-sm dark:border-[#2E3A54] dark:bg-[#1A2233]">
+                <p className="text-sm font-semibold text-[#6C4B40] dark:text-[#94A0B8]">{t.fluffiness}</p>
                 <p className="font-display text-2xl font-bold text-[#4A2F27] dark:text-[#D8DCE6] tabular-nums">
                   {dessert.fluffiness}%
                 </p>
@@ -1005,23 +1065,23 @@ export function ResultScreen({
                 </div>
               </div>
 
-              <div className="rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-4 shadow-bakery-sm dark:border-[#2E3A54] dark:bg-[#1A2233]">
-                <p className="text-base font-semibold text-[#6C4B40] dark:text-[#94A0B8]">{t.chaosLevel}</p>
-                <p className="mt-1 font-display text-lg font-bold leading-snug text-[#4A2F27] dark:text-[#D8DCE6]">
+              <div className="rounded-2xl border-2 border-[#4A2F27]/18 bg-[#FFFBF2] p-3.5 sm:p-4 shadow-bakery-sm dark:border-[#2E3A54] dark:bg-[#1A2233]">
+                <p className="text-sm font-semibold text-[#6C4B40] dark:text-[#94A0B8]">{t.chaosLevel}</p>
+                <p className="mt-1 font-display text-base sm:text-lg font-bold leading-snug text-[#4A2F27] dark:text-[#D8DCE6]">
                   {dessert.chaosLabel}
                 </p>
               </div>
 
-              <div className="rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-4 shadow-bakery-sm dark:border-[#2E3A54] dark:bg-[#1A2233]">
-                <p className="text-base font-semibold text-[#6C4B40] dark:text-[#94A0B8]">{t.bestTimeToEat}</p>
-                <p className="mt-1 font-display text-lg font-bold leading-snug text-[#4A2F27] dark:text-[#D8DCE6]">
+              <div className="rounded-2xl border-2 border-[#4A2F27]/18 bg-[#FFFBF2] p-3.5 sm:p-4 shadow-bakery-sm dark:border-[#2E3A54] dark:bg-[#1A2233]">
+                <p className="text-sm font-semibold text-[#6C4B40] dark:text-[#94A0B8]">{t.bestTimeToEat}</p>
+                <p className="mt-1 font-display text-base sm:text-lg font-bold leading-snug text-[#4A2F27] dark:text-[#D8DCE6]">
                   {dessert.bestTimeToEat}
                 </p>
               </div>
             </div>
 
             {/* 4-Stat Personality Mini Meter */}
-            <div className="mt-3.5 grid grid-cols-2 gap-x-5 gap-y-3 rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-4 text-start shadow-bakery-sm dark:border-[#2E3A54] dark:bg-[#1A2233]">
+            <div className="mt-3 grid grid-cols-2 gap-x-4 sm:gap-x-5 gap-y-2.5 sm:gap-y-3 rounded-2xl border-2 border-[#4A2F27]/18 bg-[#FFFBF2] p-3.5 sm:p-4 text-start shadow-bakery-sm dark:border-[#2E3A54] dark:bg-[#1A2233]">
               {[
                 { label: t.statSweetness, value: dessert.stats.sweetness, color: isDark ? '#A66D7D' : '#E68A7B' },
                 { label: t.statSpice, value: dessert.stats.spice, color: isDark ? '#B8986E' : '#D99A5B' },
@@ -1029,7 +1089,7 @@ export function ResultScreen({
                 { label: t.statChaos, value: dessert.stats.chaos, color: isDark ? '#8A7CA8' : '#8B79A8' },
               ].map((stat) => (
                 <div key={stat.label}>
-                  <div className="flex items-center justify-between text-sm font-bold">
+                  <div className="flex items-center justify-between text-xs sm:text-sm font-bold">
                     <span className="font-display text-[#4A2F27] dark:text-[#D8DCE6]">{stat.label}</span>
                     <span className="text-[#6C4B40] dark:text-[#94A0B8] tabular-nums">{stat.value}%</span>
                   </div>
@@ -1047,46 +1107,46 @@ export function ResultScreen({
             </div>
 
             {/* Superpower & Weakness */}
-            <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-start">
+            <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3.5 text-start">
               <div
-                className="relative rounded-2xl border-2 border-[#4A2F27]/20 dark:border-[#3F625B]/55 p-5"
+                className="relative rounded-2xl border-2 border-[#4A2F27]/18 dark:border-[#3F625B]/55 p-4 sm:p-5"
                 style={{ backgroundColor: isDark ? '#172524' : theme.superpowerBg }}
               >
                 <Heart
                   className="pointer-events-none absolute end-4 top-4 h-4 w-4 fill-[#FFFBF2] text-[#4A2F27]/40 dark:fill-[#6E948A] dark:text-[#172524]"
                   aria-hidden="true"
                 />
-                <h2 className="font-display text-lg font-bold text-[#4A2F27] dark:text-[#B8D6CE]">
+                <h2 className="font-display text-base sm:text-lg font-bold text-[#4A2F27] dark:text-[#B8D6CE]">
                   {t.superpower}
                 </h2>
-                <p className="mt-1.5 text-base font-semibold leading-relaxed text-[#4A2F27] dark:text-[#D8DCE6]">
+                <p className="mt-1 text-sm sm:text-base font-semibold leading-relaxed text-[#4A2F27] dark:text-[#D8DCE6]">
                   {dessert.superpower}
                 </p>
               </div>
 
               <div
-                className="relative rounded-2xl border-2 border-[#4A2F27]/20 dark:border-[#634864]/55 p-5"
+                className="relative rounded-2xl border-2 border-[#4A2F27]/18 dark:border-[#634864]/55 p-4 sm:p-5"
                 style={{ backgroundColor: isDark ? '#251C2A' : theme.weaknessBg }}
               >
                 <Heart
                   className="pointer-events-none absolute end-4 top-4 h-4 w-4 fill-[#FFFBF2] text-[#4A2F27]/40 dark:fill-[#A479A0] dark:text-[#251C2A]"
                   aria-hidden="true"
                 />
-                <h2 className="font-display text-lg font-bold text-[#4A2F27] dark:text-[#D7BED3]">
+                <h2 className="font-display text-base sm:text-lg font-bold text-[#4A2F27] dark:text-[#D7BED3]">
                   {t.weakness}
                 </h2>
-                <p className="mt-1.5 text-base font-semibold leading-relaxed text-[#4A2F27] dark:text-[#D8DCE6]">
+                <p className="mt-1 text-sm sm:text-base font-semibold leading-relaxed text-[#4A2F27] dark:text-[#D8DCE6]">
                   {dessert.weakness}
                 </p>
               </div>
             </div>
 
             {/* Official Bakery Order */}
-            <div className="mt-3.5 rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-4 sm:p-5 text-start shadow-bakery-sm dark:border-[#2E3A54] dark:bg-[#1A2233]">
-              <h2 className="mb-2.5 font-display text-base font-bold uppercase tracking-wider text-[#6C4B40] dark:text-[#94A0B8]">
+            <div className="mt-3 rounded-2xl border-2 border-[#4A2F27]/18 bg-[#FFFBF2] p-4 sm:p-5 text-start shadow-bakery-sm dark:border-[#2E3A54] dark:bg-[#1A2233]">
+              <h2 className="mb-2 font-display text-sm sm:text-base font-bold uppercase tracking-wider text-[#6C4B40] dark:text-[#94A0B8]">
                 {t.officialOrder}
               </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                 {[
                   { label: t.orderDrink, value: dessert.order.drink },
                   { label: t.orderSong, value: dessert.order.songVibe },
@@ -1095,55 +1155,55 @@ export function ResultScreen({
                 ].map((item) => (
                   <div key={item.label}>
                     <p
-                      className="font-display text-xs font-bold uppercase tracking-wider"
+                      className="font-display text-[11px] sm:text-xs font-bold uppercase tracking-wider"
                       style={{ color: isDark ? '#B8A88D' : theme.titleColor }}
                     >
                       {item.label}
                     </p>
-                    <p className="text-base font-bold text-[#4A2F27] dark:text-[#D8DCE6]">{item.value}</p>
+                    <p className="text-sm sm:text-base font-bold text-[#4A2F27] dark:text-[#D8DCE6]">{item.value}</p>
                   </div>
                 ))}
               </div>
             </div>
 
             {/* Best dessert friend & Bakery rival (refs also exported onto PNG card!) */}
-            <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-start">
-              <div className="flex flex-col items-center sm:items-start gap-2 rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-5 text-center sm:text-start dark:border-[#2E3A54] dark:bg-[#1A2233]">
+            <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3.5 text-start">
+              <div className="flex flex-col items-start gap-2 rounded-2xl border-2 border-[#4A2F27]/18 bg-[#FFFBF2] p-4 sm:p-5 dark:border-[#2E3A54] dark:bg-[#1A2233]">
                 <div className="flex items-center gap-3">
                   <div className="shrink-0 rounded-full dark:bg-[#232B3D] dark:p-1 dark:ring-1 dark:ring-[#556788]/60">
                     <DessertArt
                       id={bestFriend.id}
                       size={68}
                       svgRef={friendSvgRef}
-                      className="h-14 w-14 shrink-0 dark:drop-shadow-[0_0_2px_rgba(216,220,230,0.38)]"
+                      className="h-12 w-12 sm:h-14 sm:w-14 shrink-0 dark:drop-shadow-[0_0_2px_rgba(216,220,230,0.38)]"
                     />
                   </div>
                   <div>
-                    <p className="text-base font-bold text-[#6C4B40] dark:text-[#94A0B8]">{t.bestFriend}</p>
-                    <h2 className="font-display text-xl font-bold text-[#4A2F27] dark:text-[#D8DCE6]">{bestFriend.name}</h2>
+                    <p className="text-xs sm:text-sm font-bold text-[#6C4B40] dark:text-[#94A0B8]">{t.bestFriend}</p>
+                    <h2 className="font-display text-lg sm:text-xl font-bold text-[#4A2F27] dark:text-[#D8DCE6]">{bestFriend.name}</h2>
                   </div>
                 </div>
-                <p className="text-base font-semibold text-[#6C4B40] dark:text-[#C5D0E4]">
+                <p className="text-sm sm:text-base font-semibold leading-relaxed text-[#6C4B40] dark:text-[#C5D0E4]">
                   {bestFriend.title} — {bestFriend.summary}
                 </p>
               </div>
 
-              <div className="flex flex-col items-center sm:items-start gap-2 rounded-2xl border-2 border-[#4A2F27]/20 bg-[#FFFBF2] p-5 text-center sm:text-start dark:border-[#2E3A54] dark:bg-[#1A2233]">
+              <div className="flex flex-col items-start gap-2 rounded-2xl border-2 border-[#4A2F27]/18 bg-[#FFFBF2] p-4 sm:p-5 dark:border-[#2E3A54] dark:bg-[#1A2233]">
                 <div className="flex items-center gap-3">
                   <div className="shrink-0 rounded-full dark:bg-[#232B3D] dark:p-1 dark:ring-1 dark:ring-[#556788]/60">
                     <DessertArt
                       id={rival.id}
                       size={68}
                       svgRef={rivalSvgRef}
-                      className="h-14 w-14 shrink-0 dark:drop-shadow-[0_0_2px_rgba(216,220,230,0.38)]"
+                      className="h-12 w-12 sm:h-14 sm:w-14 shrink-0 dark:drop-shadow-[0_0_2px_rgba(216,220,230,0.38)]"
                     />
                   </div>
                   <div>
-                    <p className="text-base font-bold text-[#6C4B40] dark:text-[#94A0B8]">{t.bakeryRival}</p>
-                    <h2 className="font-display text-xl font-bold text-[#4A2F27] dark:text-[#D8DCE6]">{rival.name}</h2>
+                    <p className="text-xs sm:text-sm font-bold text-[#6C4B40] dark:text-[#94A0B8]">{t.bakeryRival}</p>
+                    <h2 className="font-display text-lg sm:text-xl font-bold text-[#4A2F27] dark:text-[#D8DCE6]">{rival.name}</h2>
                   </div>
                 </div>
-                <p className="text-base font-semibold text-[#6C4B40] dark:text-[#C5D0E4]">
+                <p className="text-sm sm:text-base font-semibold leading-relaxed text-[#6C4B40] dark:text-[#C5D0E4]">
                   {dessert.rivalReason}
                 </p>
               </div>
@@ -1152,22 +1212,22 @@ export function ResultScreen({
         </section>
         )}
 
-        {/* Action buttons */}
-        <div className="mt-7 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3.5">
+        {/* Action buttons (compact 2x2 grid on phones, inline row on larger screens) */}
+        <div className="mt-6 grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center justify-center gap-2.5 sm:gap-3.5">
           <button
             type="button"
             onClick={handleShare}
             disabled={sharing}
-            className="jelly-btn shadow-bakery-press inline-flex min-h-[54px] w-full sm:w-auto cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#F2B8A8] border-[3px] border-[#4A2F27] px-6 py-3 font-display text-xl font-semibold text-[#4A2F27] hover:bg-[#F5C5B7] dark:border-[#0B0F1A] dark:bg-[#4A3248] dark:text-[#E6D6E3] dark:hover:bg-[#573B55] whitespace-nowrap disabled:opacity-70"
+            className="jelly-btn shadow-bakery-press inline-flex min-h-[48px] sm:min-h-[54px] w-full sm:w-auto cursor-pointer items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-[#F2B8A8] border-[3px] border-[#4A2F27] px-3 sm:px-6 py-2.5 sm:py-3 font-display text-[15px] sm:text-xl font-semibold leading-tight text-center text-[#4A2F27] hover:bg-[#F5C5B7] dark:border-[#0B0F1A] dark:bg-[#4A3248] dark:text-[#E6D6E3] dark:hover:bg-[#573B55] whitespace-normal sm:whitespace-nowrap disabled:opacity-70"
           >
             {sharedStatus !== 'none' ? (
               <>
-                <Check className="h-5 w-5 stroke-[2.8]" aria-hidden="true" />
+                <Check className="h-4.5 w-4.5 sm:h-5 sm:w-5 stroke-[2.8] shrink-0" aria-hidden="true" />
                 <span>{sharedStatus === 'shared' ? t.shared : t.linkCopied}</span>
               </>
             ) : (
               <>
-                <Share2 className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
+                <Share2 className="h-4.5 w-4.5 sm:h-5 sm:w-5 stroke-[2.5] shrink-0" aria-hidden="true" />
                 <span>{sharing ? t.preparing : t.share}</span>
               </>
             )}
@@ -1177,16 +1237,16 @@ export function ResultScreen({
             type="button"
             onClick={handleSaveCard}
             disabled={savingCard}
-            className="jelly-btn shadow-bakery-press inline-flex min-h-[54px] w-full sm:w-auto cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#D99A5B] border-[3px] border-[#4A2F27] px-6 py-3 font-display text-xl font-semibold text-[#4A2F27] hover:bg-[#E0A467] dark:border-[#0B0F1A] dark:bg-[#3A4D6F] dark:text-[#E8ECF5] dark:hover:bg-[#465C82] whitespace-nowrap disabled:opacity-70"
+            className="jelly-btn shadow-bakery-press inline-flex min-h-[48px] sm:min-h-[54px] w-full sm:w-auto cursor-pointer items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-[#D99A5B] border-[3px] border-[#4A2F27] px-3 sm:px-6 py-2.5 sm:py-3 font-display text-[15px] sm:text-xl font-semibold leading-tight text-center text-[#4A2F27] hover:bg-[#E0A467] dark:border-[#0B0F1A] dark:bg-[#3A4D6F] dark:text-[#E8ECF5] dark:hover:bg-[#465C82] whitespace-normal sm:whitespace-nowrap disabled:opacity-70"
           >
             {savedCard ? (
               <>
-                <Check className="h-5 w-5 stroke-[2.8]" aria-hidden="true" />
+                <Check className="h-4.5 w-4.5 sm:h-5 sm:w-5 stroke-[2.8] shrink-0" aria-hidden="true" />
                 <span>{cardStyle === 'receipt' ? t.receiptSaved : t.cardSaved}</span>
               </>
             ) : (
               <>
-                <Download className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
+                <Download className="h-4.5 w-4.5 sm:h-5 sm:w-5 stroke-[2.5] shrink-0" aria-hidden="true" />
                 <span>
                   {savingCard
                     ? t.bakingPng
@@ -1201,16 +1261,16 @@ export function ResultScreen({
           <button
             type="button"
             onClick={handleCopy}
-            className="jelly-btn shadow-vanilla-btn inline-flex min-h-[54px] w-full sm:w-auto cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#F8E7C4] border-[3px] border-[#4A2F27] px-6 py-3 font-display text-xl font-semibold text-[#4A2F27] hover:bg-[#FBF0D9] dark:border-[#364461] dark:bg-[#1A2233] dark:text-[#D8DCE6] dark:hover:bg-[#222C42] whitespace-nowrap"
+            className="jelly-btn shadow-vanilla-btn inline-flex min-h-[48px] sm:min-h-[54px] w-full sm:w-auto cursor-pointer items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-[#F8E7C4] border-[3px] border-[#4A2F27] px-3 sm:px-6 py-2.5 sm:py-3 font-display text-[15px] sm:text-xl font-semibold leading-tight text-center text-[#4A2F27] hover:bg-[#FBF0D9] dark:border-[#364461] dark:bg-[#1A2233] dark:text-[#D8DCE6] dark:hover:bg-[#222C42] whitespace-normal sm:whitespace-nowrap"
           >
             {copied ? (
               <>
-                <Check className="h-5 w-5 stroke-[2.8]" aria-hidden="true" />
+                <Check className="h-4.5 w-4.5 sm:h-5 sm:w-5 stroke-[2.8] shrink-0" aria-hidden="true" />
                 <span>{t.copiedResult}</span>
               </>
             ) : (
               <>
-                <Copy className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
+                <Copy className="h-4.5 w-4.5 sm:h-5 sm:w-5 stroke-[2.5] shrink-0" aria-hidden="true" />
                 <span>{t.copyResult}</span>
               </>
             )}
@@ -1219,9 +1279,9 @@ export function ResultScreen({
           <button
             type="button"
             onClick={onRestart}
-            className="jelly-btn shadow-vanilla-btn inline-flex min-h-[54px] w-full sm:w-auto cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#FFFBF2] border-[3px] border-[#4A2F27] px-6 py-3 font-display text-xl font-semibold text-[#4A2F27] hover:bg-[#F8E7C4] dark:border-[#2E3A54] dark:bg-[#131926] dark:text-[#D8DCE6] dark:hover:bg-[#1A2233] whitespace-nowrap"
+            className="jelly-btn shadow-vanilla-btn inline-flex min-h-[48px] sm:min-h-[54px] w-full sm:w-auto cursor-pointer items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-[#FFFBF2] border-[3px] border-[#4A2F27] px-3 sm:px-6 py-2.5 sm:py-3 font-display text-[15px] sm:text-xl font-semibold leading-tight text-center text-[#4A2F27] hover:bg-[#F8E7C4] dark:border-[#2E3A54] dark:bg-[#131926] dark:text-[#D8DCE6] dark:hover:bg-[#1A2233] whitespace-normal sm:whitespace-nowrap"
           >
-            <RotateCcw className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
+            <RotateCcw className="h-4.5 w-4.5 sm:h-5 sm:w-5 stroke-[2.5] shrink-0" aria-hidden="true" />
             <span>{t.bakeAgain}</span>
           </button>
         </div>
@@ -1298,6 +1358,7 @@ export function ResultScreen({
             setMiniProgress(progress);
             if (fresh.length > 0) {
               setSelectedToppings((prev) => Array.from(new Set([...prev, ...fresh])));
+              setShowPairing(true);
             }
           }}
         />

@@ -65,14 +65,14 @@ export function WelcomeScreen({
   };
 
   return (
-    <div className="relative flex min-h-dvh w-full flex-col items-center justify-center px-5 pt-20 pb-10 sm:py-12">
+    <div className="relative flex min-h-dvh w-full flex-col items-center justify-center px-4 pt-16 pb-7 sm:px-5 sm:py-10">
       <SprinklesBackground chaotic={isChaotic} dark={isDark} />
 
-      <main className="relative z-10 flex w-full max-w-xl flex-col items-center text-center">
+      <main className="animate-screen-enter relative z-10 flex w-full max-w-xl flex-col items-center text-center">
         {/* Soft glowing mascot stage (sleepy moonlit glow & floating Zzz in dark mode!) */}
-        <div className="relative mb-5 flex items-center justify-center">
+        <div className="relative mb-2 sm:mb-3 flex items-center justify-center">
           <div
-            className="animate-soft-glow absolute h-48 w-48 sm:h-56 sm:w-56 rounded-full"
+            className="animate-soft-glow absolute h-40 w-40 sm:h-48 sm:w-48 rounded-full"
             style={{
               backgroundColor: isDark ? 'rgba(143, 162, 196, 0.16)' : mascotDessert.glowColor,
               filter: 'blur(26px)',
@@ -118,7 +118,7 @@ export function WelcomeScreen({
                 blink
                 sleepy={isSleepy}
                 label={mascotDessert.altText}
-                className={`h-44 w-44 sm:h-52 sm:w-52 drop-shadow-[0_10px_14px_rgba(74,47,39,0.16)] dark:drop-shadow-[0_0_2px_rgba(216,220,230,0.38)] transition-transform duration-300 ${
+                className={`h-36 w-36 sm:h-46 sm:w-46 drop-shadow-[0_10px_14px_rgba(74,47,39,0.16)] dark:drop-shadow-[0_0_2px_rgba(216,220,230,0.38)] transition-transform duration-300 ${
                   isChaotic
                     ? 'rotate-6 group-hover:rotate-180 group-active:scale-95'
                     : 'group-hover:scale-105 group-active:scale-95'
@@ -151,20 +151,20 @@ export function WelcomeScreen({
 
         {/* Title */}
         <h1
-          className={`font-display text-[clamp(2.35rem,7vw,3.8rem)] font-bold leading-[1.1] tracking-tight text-[#4A2F27] dark:text-[#D8DCE6] transition-transform duration-300 ${
+          className={`font-display text-[clamp(2.15rem,6.6vw,3.55rem)] font-bold leading-[1.08] tracking-tight text-[#4A2F27] dark:text-[#D8DCE6] transition-transform duration-300 ${
             isChaotic ? '-rotate-1' : ''
           }`}
         >
           {t.heroTitle}
         </h1>
 
-        {/* Friendly short intro */}
-        <p className="mt-4 max-w-md text-[17px] sm:text-lg font-semibold leading-relaxed text-[#6C4B40] dark:text-[#94A0B8]">
+        {/* Engaging concise intro */}
+        <p className="mt-2.5 max-w-md text-[15.5px] sm:text-[17px] font-semibold leading-snug text-[#6C4B40] dark:text-[#94A0B8]">
           {isChaotic ? t.heroIntroChaotic : isSleepy ? t.heroIntroSleepy : t.heroIntroCozy}
         </p>
 
         {/* Quiet unboxed metadata */}
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-base font-semibold text-[#6C4B40]/90 dark:text-[#94A0B8]/90">
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-xs sm:text-sm font-semibold text-[#6C4B40]/80 dark:text-[#94A0B8]/80">
           <span>{t.metaQuestions}</span>
           <span aria-hidden="true">·</span>
           <span>{t.metaDesserts}</span>
@@ -174,7 +174,7 @@ export function WelcomeScreen({
 
         {/* Mode toggle: Cozy vs Chaotic */}
         <div
-          className="mt-7 inline-flex items-center gap-1 rounded-full border-[2.5px] border-[#4A2F27] bg-[#F8E7C4] p-1 shadow-bakery-sm dark:border-[#364461] dark:bg-[#131926]"
+          className="mt-5 inline-flex items-center gap-1 rounded-full border-[2.5px] border-[#4A2F27] bg-[#F8E7C4] p-1 shadow-bakery-sm dark:border-[#364461] dark:bg-[#131926]"
           role="group"
           aria-label="Quiz mode"
         >
@@ -211,7 +211,7 @@ export function WelcomeScreen({
         </div>
 
         {/* Primary CTA (playfully dodges once on desktop hover in Chaotic mode!) */}
-        <div className="relative mt-6 flex flex-col items-center">
+        <div className="relative mt-4 sm:mt-5 flex flex-col items-center">
           <button
             type="button"
             onPointerEnter={handleStartPointerEnter}
@@ -226,7 +226,7 @@ export function WelcomeScreen({
                   ? { transform: 'rotate(-1.5deg)' }
                   : undefined
             }
-            className={`jelly-btn shadow-bakery-press cursor-pointer rounded-full border-[3px] border-[#4A2F27] px-9 py-4 font-display text-xl sm:text-2xl font-semibold text-[#4A2F27] dark:border-[#0B0F1A] whitespace-nowrap transition-transform duration-200 ${
+            className={`jelly-btn shadow-bakery-press cursor-pointer rounded-full border-[3px] border-[#4A2F27] px-10 py-3.5 sm:px-11 sm:py-4 font-display text-xl sm:text-2xl font-bold text-[#4A2F27] dark:border-[#0B0F1A] whitespace-nowrap transition-transform duration-200 ${
               isChaotic
                 ? 'bg-[#E99A7D] hover:bg-[#EEAA90] dark:bg-[#4A3248] dark:hover:bg-[#573B55] dark:text-[#E6D6E3]'
                 : 'bg-[#D99A5B] hover:bg-[#E0A467] dark:bg-[#3A4D6F] dark:hover:bg-[#465C82] dark:text-[#E8ECF5]'
@@ -239,24 +239,24 @@ export function WelcomeScreen({
             <span
               role="status"
               aria-live="polite"
-              className="animate-speech-pop mt-2.5 rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-3 py-0.5 font-display text-sm font-bold text-[#4A2F27] shadow-bakery-sm dark:border-[#556788] dark:bg-[#1A2233] dark:text-[#D8DCE6]"
+              className="animate-speech-pop mt-2 rounded-full border-2 border-[#4A2F27] bg-[#FFFBF2] px-3 py-0.5 font-display text-sm font-bold text-[#4A2F27] shadow-bakery-sm dark:border-[#556788] dark:bg-[#1A2233] dark:text-[#D8DCE6]"
             >
               {t.dodgeHint}
             </span>
           )}
         </div>
 
-        {/* Daily fortune cookie & returning sticker book shortcuts */}
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+        {/* Quiet secondary shortcuts so the primary CTA stays clearly dominant */}
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
             onClick={() => {
               setShowFortune(true);
               bakeryAudio.playPop();
             }}
-            className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#4A2F27] bg-[#F8E7C4] px-4 py-1.5 font-display text-base font-bold text-[#4A2F27] hover:bg-[#FBF0D9] dark:border-[#364461] dark:bg-[#1A2233] dark:text-[#D8DCE6] dark:hover:bg-[#222C42] shadow-bakery-sm"
+            className="jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#4A2F27]/28 bg-[#FFFBF2]/75 px-3.5 py-1.5 text-sm font-semibold text-[#6C4B40] hover:border-[#4A2F27]/60 hover:bg-[#F8E7C4] hover:text-[#4A2F27] dark:border-[#364461] dark:bg-[#131926]/75 dark:text-[#94A0B8] dark:hover:border-[#556788] dark:hover:bg-[#1A2233] dark:hover:text-[#D8DCE6]"
           >
-            <Sparkles className="h-4 w-4 stroke-[2.5] text-[#9B5E2A] dark:text-[#B8A88D]" aria-hidden="true" />
+            <Sparkles className="h-3.5 w-3.5 stroke-[2.2] text-[#9B5E2A]/85 dark:text-[#B8A88D]" aria-hidden="true" />
             <span>{t.crackCookie}</span>
           </button>
 
@@ -266,9 +266,9 @@ export function WelcomeScreen({
               setShowMiniGame(true);
               bakeryAudio.playPop();
             }}
-            className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#4A2F27] bg-[#E8BA7E]/85 px-4 py-1.5 font-display text-base font-bold text-[#4A2F27] hover:bg-[#E8BA7E] dark:border-[#495B7A] dark:bg-[#222B40] dark:text-[#C5D0E4] dark:hover:bg-[#2A354E] shadow-bakery-sm"
+            className="jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#4A2F27]/28 bg-[#FFFBF2]/75 px-3.5 py-1.5 text-sm font-semibold text-[#6C4B40] hover:border-[#4A2F27]/60 hover:bg-[#F8E7C4] hover:text-[#4A2F27] dark:border-[#364461] dark:bg-[#131926]/75 dark:text-[#94A0B8] dark:hover:border-[#556788] dark:hover:bg-[#1A2233] dark:hover:text-[#D8DCE6]"
           >
-            <Cookie className="h-4 w-4 stroke-[2.5] text-[#6C4B40] dark:text-[#B8A88D]" aria-hidden="true" />
+            <Cookie className="h-3.5 w-3.5 stroke-[2.2] text-[#6C4B40]/85 dark:text-[#B8A88D]" aria-hidden="true" />
             <span>{t.bakeTreatBtn}</span>
           </button>
 
@@ -279,16 +279,16 @@ export function WelcomeScreen({
                 setShowStickers(true);
                 bakeryAudio.playPop();
               }}
-              className="jelly-btn inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#4A2F27]/45 bg-[#FFFBF2] px-4 py-1.5 text-base font-bold text-[#4A2F27] hover:border-[#4A2F27] hover:bg-[#C7D6B0] dark:border-[#364461] dark:bg-[#131926] dark:text-[#D8DCE6] dark:hover:border-[#496F66] dark:hover:bg-[#233531] tabular-nums"
+              className="jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#4A2F27]/28 bg-[#FFFBF2]/75 px-3.5 py-1.5 text-sm font-semibold text-[#6C4B40] hover:border-[#4A2F27]/60 hover:bg-[#DCE7CB] hover:text-[#4A2F27] dark:border-[#364461] dark:bg-[#131926]/75 dark:text-[#94A0B8] dark:hover:border-[#496F66] dark:hover:bg-[#233531] dark:hover:text-[#CFE1DB] tabular-nums"
             >
-              <BookOpen className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+              <BookOpen className="h-3.5 w-3.5 stroke-[2.2]" aria-hidden="true" />
               <span>{t.stickerBook(regularCount)}</span>
             </button>
           )}
         </div>
 
         {/* Gentle interaction hint */}
-        <p className="mt-5 text-base font-medium text-[#6C4B40]/85 dark:text-[#94A0B8]/90">
+        <p className="mt-3.5 text-xs sm:text-sm font-medium text-[#6C4B40]/75 dark:text-[#94A0B8]/75">
           {isChaotic
             ? t.mascotHintChaotic(mascotDessert.name)
             : isSleepy

@@ -163,7 +163,7 @@ export function FriendCompareCard({
   return (
     <section
       aria-labelledby="compare-friend-heading"
-      className="mt-6 rounded-[2rem] border-[3px] border-[#4A2F27] bg-[#FFFBF2] p-5 sm:p-6 shadow-bakery-sm dark:border-[#364461] dark:bg-[#131926]"
+      className="mt-5 sm:mt-6 rounded-[2rem] border-[3px] border-[#4A2F27] bg-[#FFFBF2] p-4 sm:p-6 shadow-bakery-sm dark:border-[#364461] dark:bg-[#131926]"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-center sm:text-start">
         <div className="flex items-center justify-center sm:justify-start gap-2">
@@ -178,7 +178,7 @@ export function FriendCompareCard({
       </div>
 
       {/* Compact scrollable/grid picker */}
-      <div className="mt-4 flex flex-wrap justify-center gap-2" role="group" aria-label={t.compareSub}>
+      <div className="mt-3.5 sm:mt-4 flex flex-wrap justify-center gap-1.5 sm:gap-2" role="group" aria-label={t.compareSub}>
         {pickerIds.map((id) => {
           const item = getDessert(id);
           const active = id === friendId;
@@ -191,13 +191,13 @@ export function FriendCompareCard({
                 bakeryAudio.playPop();
               }}
               aria-pressed={active}
-              className={`jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-sm sm:text-base font-bold transition-colors ${
+              className={`jelly-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 px-2.5 py-1 sm:px-3 sm:py-1.5 text-xs sm:text-sm md:text-base font-bold transition-colors ${
                 active
                   ? 'border-[#4A2F27] bg-[#F2B8A8] text-[#4A2F27] shadow-bakery-sm dark:border-[#8FA2C4] dark:bg-[#2B3854] dark:text-[#E8ECF5]'
                   : 'border-[#4A2F27]/25 bg-[#FFF6E9] text-[#6C4B40] hover:border-[#4A2F27] hover:text-[#4A2F27] dark:border-[#2E3A54] dark:bg-[#1A2233] dark:text-[#94A0B8] dark:hover:border-[#556788] dark:hover:text-[#D8DCE6]'
               }`}
             >
-              <DessertArt id={id} size={24} className="h-6 w-6 shrink-0 dark:drop-shadow-[0_0_1.5px_rgba(216,220,230,0.34)]" />
+              <DessertArt id={id} size={24} className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 dark:drop-shadow-[0_0_1.5px_rgba(216,220,230,0.34)]" />
               <span>{item.name}</span>
             </button>
           );
@@ -207,7 +207,7 @@ export function FriendCompareCard({
       {/* Side-by-side chemistry verdict */}
       <div
         key={`${myDessertId}-${friendId}`}
-        className="animate-fade-rise mt-5 rounded-3xl border-[2.5px] border-dashed border-[#4A2F27]/30 bg-[#F8E7C4] p-5 text-center dark:border-[#364461] dark:bg-[#0E1320]"
+        className="animate-fade-rise mt-4 sm:mt-5 rounded-3xl border-[2.5px] border-dashed border-[#4A2F27]/30 bg-[#F8E7C4] p-4 sm:p-5 text-center dark:border-[#364461] dark:bg-[#0E1320]"
       >
         <div className="flex items-center justify-center gap-3 sm:gap-5">
           <div className="flex flex-col items-center">

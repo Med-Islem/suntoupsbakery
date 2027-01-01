@@ -17,6 +17,7 @@ export interface ExternalDownloadParams {
   bites?: number;
   hat?: HatId;
   friendId?: DessertId;
+  secondaryId?: DessertId | null;
 }
 
 export interface RestoredResultParams {
@@ -29,6 +30,7 @@ export interface RestoredResultParams {
   bites: number;
   hat: HatId | null;
   friendId: DessertId | null;
+  secondaryId: DessertId | null;
 }
 
 const VALID_DRINKS = new Set<DrinkId>(['none', 'matcha', 'cocoa', 'strawberryMilk', 'espresso']);
@@ -105,6 +107,9 @@ export function buildExternalBrowserResultUrl(params: ExternalDownloadParams): s
   if (params.friendId) {
     url.searchParams.set('friend', getDessertSlug(params.friendId));
   }
+  if (params.secondaryId && params.secondaryId !== 17) {
+    url.searchParams.set('sub', getDessertSlug(params.secondaryId));
+  }
 
   return url.toString();
 }
@@ -161,6 +166,7 @@ export function parseRestoredResultFromUrl(): RestoredResultParams | null {
     const hat: HatId | null = rawHat && VALID_HATS.has(rawHat) ? rawHat : null;
 
     const friendDessert = getDessertBySlug(params.get('friend'));
+    const secondaryDessert = getDessertBySlug(params.get('sub'));
 
     return {
       dessertId: dessert.id,
@@ -172,6 +178,7 @@ export function parseRestoredResultFromUrl(): RestoredResultParams | null {
       bites,
       hat,
       friendId: friendDessert?.id ?? null,
+      secondaryId: secondaryDessert && secondaryDessert.id !== 17 ? secondaryDessert.id : null,
     };
   } catch {
     return null;

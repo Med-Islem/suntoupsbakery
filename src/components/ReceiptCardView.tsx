@@ -66,7 +66,7 @@ export function ReceiptCardView({
   return (
     <section
       aria-label={`${localized.name} ${t.receipt}`}
-      className="relative mx-auto w-full max-w-md drop-shadow-[0_12px_20px_rgba(74,47,39,0.16)] dark:drop-shadow-[0_18px_34px_rgba(3,6,14,0.78)]"
+      className="animate-section-reveal relative mx-auto w-full max-w-md drop-shadow-[0_12px_20px_rgba(74,47,39,0.16)] dark:drop-shadow-[0_18px_34px_rgba(3,6,14,0.78)]"
     >
       {/* Zigzag top edge */}
       <svg viewBox="0 0 360 16" className="block w-full" preserveAspectRatio="none" aria-hidden="true">
@@ -84,7 +84,7 @@ export function ReceiptCardView({
 
       {/* Main cream (or Moonlit Bakery night) thermal-paper receipt body */}
       <div
-        className={`relative bg-[#FFFBF2] dark:bg-[#131926] px-6 py-6 sm:px-8 text-start text-[#4A2F27] dark:text-[#D8DCE6] border-x-[2.5px] border-[#4A2F27]/20 dark:border-[#364461] transition-colors duration-300 ${
+        className={`relative bg-[#FFFBF2] dark:bg-[#131926] px-4 py-5 sm:px-8 sm:py-6 text-start text-[#4A2F27] dark:text-[#D8DCE6] border-x-[2.5px] border-[#4A2F27]/20 dark:border-[#364461] transition-colors duration-300 ${
           isChaotic ? 'rotate-[0.6deg]' : ''
         }`}
       >
@@ -179,27 +179,27 @@ export function ReceiptCardView({
         <hr className="my-4 border-t-2 border-dashed border-[#4A2F27]/30 dark:border-[#364461]" />
 
         {/* Itemized personality breakdown */}
-        <div className="space-y-2.5 font-body text-base font-semibold">
-          <div className="flex items-baseline justify-between gap-3">
+        <div className="space-y-2.5 font-body text-sm sm:text-base font-semibold">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
             <span className="text-[#6C4B40] dark:text-[#94A0B8]">1× {t.fluffiness}</span>
             <span className="font-bold tabular-nums">{localized.fluffiness}%</span>
           </div>
-          <div className="flex items-baseline justify-between gap-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
             <span className="text-[#6C4B40] dark:text-[#94A0B8]">1× {t.chaosLevel}</span>
             <span className="text-end font-bold">{localized.chaosLabel}</span>
           </div>
-          <div className="flex items-baseline justify-between gap-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
             <span className="text-[#6C4B40] dark:text-[#94A0B8]">1× {t.bestTimeToEat}</span>
             <span className="text-end font-bold">{localized.bestTimeToEat}</span>
           </div>
-          <div className="flex items-baseline justify-between gap-3">
-            <span className="text-[#6C4B40] dark:text-[#94A0B8]">1× {extra.lineItem}</span>
-            <span className="font-bold">{t.receiptFree}</span>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+            <span className="text-[#6C4B40] dark:text-[#94A0B8] min-w-0">1× {extra.lineItem}</span>
+            <span className="font-bold shrink-0">{t.receiptFree}</span>
           </div>
           {bites > 0 && (
-            <div className="flex items-baseline justify-between gap-3 text-[#9B5E2A] dark:text-[#B8A88D]">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[#9B5E2A] dark:text-[#B8A88D]">
               <span>{t.receiptNibbles(bites)}</span>
-              <span className="font-bold">{t.receiptCaught}</span>
+              <span className="font-bold shrink-0">{t.receiptCaught}</span>
             </div>
           )}
         </div>
